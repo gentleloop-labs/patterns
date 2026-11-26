@@ -32,15 +32,10 @@ enum AppBootstrap {
             return .failure(.unreadable("Application Support: \(error)"))
         }
 
-        // Patterns keeps personal data on this device: the database and its
-        // SQLite sidecars, exposure materials and the pre-native snapshot all
-        // live in Application Support, so exclude the whole folder from
-        // iCloud and Finder backups. Applied on every launch; idempotent.
-        excludeFromBackup(support)
-
-        // No marker and no database: preferences restored onto a new device
-        // (Application Support is excluded from backup, so neither travels).
-        // An update over Flutter data has a database and is not matched.
+        // No marker and no database: preferences arrived without app data
+        // (for example a partial restore onto a new device). An update over
+        // Flutter data, or a full device restore, has a database and keeps
+        // its analytics identity.
         let restoredOntoNewDevice = LegacyDataSnapshot.isRestoredOntoNewDevice(supportDirectory: support, fileManager: fileManager)
 
         do {
@@ -64,9 +59,8 @@ enum AppBootstrap {
 
         let prefs = FlutterPreferences(defaults: defaults)
         if restoredOntoNewDevice {
-            // UserDefaults cannot be excluded from backup. Do not let a
-            // restored analytics identifier link this device's history to
-            // the old one.
+            // Do not let an analytics identifier that arrived without its
+            // data link this device's history to another device's.
             prefs.remove(PreferenceKey.usageAnalyticsInstallId)
             prefs.remove(PreferenceKey.usageAnalyticsQueue)
         }
@@ -95,17 +89,6 @@ enum AppBootstrap {
         } catch {
             log.fault("Database open failed: \(String(describing: error), privacy: .public)")
             return .failure(.unreadable(String(describing: error)))
-        }
-    }
-
-    private static func excludeFromBackup(_ url: URL) {
-        var values = URLResourceValues()
-        values.isExcludedFromBackup = true
-        var target = url
-        do {
-            try target.setResourceValues(values)
-        } catch {
-            log.error("Could not exclude Application Support from backup: \(String(describing: error), privacy: .public)")
         }
     }
 }

@@ -13,8 +13,7 @@ public enum LegacyDataSnapshot {
     static let manifestName = "manifest.json"
     /// Written after the first native launch on this device. It holds no
     /// user data and survives a wipe, so a fresh native install or a wiped
-    /// install never takes a snapshot of its own data. Application Support
-    /// is excluded from backup, so a restore onto a new device lacks it.
+    /// install never takes a snapshot of its own data.
     public static let bootstrapMarkerName = ".native-bootstrapped"
     /// How long a snapshot is kept before it is deleted automatically.
     public static let retention: TimeInterval = 30 * 24 * 60 * 60
@@ -121,8 +120,8 @@ public enum LegacyDataSnapshot {
         return .taken(manifest)
     }
 
-    /// True when preferences may have been restored onto a new device: the
-    /// native app has never launched here and there is no database. An
+    /// True when preferences arrived without app data: the native app has
+    /// never launched here and there is no database. An
     /// update over Flutter data has a database, so it keeps its identity.
     /// Call before the database is opened (opening creates the file).
     public static func isRestoredOntoNewDevice(supportDirectory: URL, fileManager: FileManager = .default) -> Bool {

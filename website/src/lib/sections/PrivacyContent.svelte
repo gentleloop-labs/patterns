@@ -28,7 +28,7 @@
     },
     {
       title: 'Local storage',
-      body: 'Patterns does not create accounts, upload journal entries or OCD records, provide cloud sync, or include advertising or a third-party analytics SDK. Patterns does not sell, share, or send your entries to third parties. Patterns also asks Android and iOS to leave its data out of device backups and phone-to-phone transfers, so your records are not copied to Google or iCloud backups. Because of this, moving to a new phone means making a manual export and importing it there. Manual exports go only where you choose to save them.'
+      body: 'Patterns does not create accounts, upload journal entries or OCD records, provide cloud sync, or include advertising or a third-party analytics SDK. Patterns does not sell, share, or send your entries to third parties. If you use the backup built into your phone (Google backup on Android, iCloud Backup on iPhone), Patterns data is included in it like other app data, so it can move to a new phone with you. Those backups are stored and encrypted by Google or Apple under your account, not by Patterns. Manual exports go only where you choose to save them.'
     },
     {
       title: 'Anonymous product analytics',
@@ -52,7 +52,7 @@
     },
     {
       title: 'Data deletion',
-      body: 'You can delete individual OCD events in the app. Settings also includes a Wipe all data action that deletes local journal entries, OCD events, self-help practice records, exposure materials, app preferences, pending analytics events, and the local analytics UUID from the device. Already uploaded anonymous analytics events remain only until the automatic 90-day expiry described above. Copies you exported yourself are not affected.'
+      body: 'You can delete individual OCD events in the app. Settings also includes a Wipe all data action that deletes local journal entries, OCD events, self-help practice records, exposure materials, app preferences, pending analytics events, and the local analytics UUID from the device. Already uploaded anonymous analytics events remain only until the automatic 90-day expiry described above. Copies you exported yourself, and earlier device backups, are not affected.'
     },
     {
       title: 'This website',

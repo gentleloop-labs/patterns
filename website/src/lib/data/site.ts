@@ -12,13 +12,13 @@ export const site = {
    * natively in Swift and jumped to 2.0, while Android stays on the Flutter
    * 1.x line. Never quote one platform's version for the other.
    *
-   * ios: keep in sync with MARKETING_VERSION in apple/ (2.0.0 = build 101).
+   * ios: keep in sync with MARKETING_VERSION in apple/ (2.0.1 = build 103).
    * android: keep in sync with the version in pubspec.yaml.
    */
   platforms: {
     ios: {
       name: 'iPhone',
-      version: '2.0.0',
+      version: '2.0.1',
       shortVersion: '2.0',
       requires: 'iOS 17 or later',
       build: 'Native app, written in Swift'
