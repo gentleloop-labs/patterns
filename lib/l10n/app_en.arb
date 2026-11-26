@@ -1969,6 +1969,8 @@
   "settingsReminderSetFor": "Reminder set for {time}.", "@settingsReminderSetFor": {"placeholders": {"time": {"type": "String"}}, "description": "Confirmation after the user changes the daily reminder time. Time is already locale-formatted."},
   "appUnlockReason": "Unlock Patterns to continue.", "@appUnlockReason": {"description": "Native biometric prompt reason shown when App Lock protects Patterns."},
   "appLockUnavailableDisabled": "Biometric authentication is unavailable. App lock has been turned off.", "@appLockUnavailableDisabled": {"description": "Factual App Lock recovery message when device authentication is no longer configured."},
+  "appLockTemporarilyUnavailable": "Biometric authentication is unavailable right now. Try again in a moment.", "@appLockTemporarilyUnavailable": {"description": "Retryable App Lock message when biometrics are temporarily unavailable. App Lock stays on."},
+  "appLockNeedsDeviceLock": "Set up a screen lock in your device settings to unlock Patterns.", "@appLockNeedsDeviceLock": {"description": "App Lock stays on when the device has no screen lock. Tells the person how to unlock."},
   "appUnlockFailed": "Patterns could not be unlocked. Please try again.", "@appUnlockFailed": {"description": "Retryable App Lock error. Do not imply data loss."},
   "privacyScreenLabel": "Patterns privacy screen", "@privacyScreenLabel": {"description": "Accessibility label for the full-screen privacy cover that hides personal content."},
   "unlockingAction": "Unlocking…", "@unlockingAction": {"description": "Disabled App Lock action while native authentication is in progress."},

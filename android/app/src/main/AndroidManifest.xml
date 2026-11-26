@@ -19,7 +19,16 @@
         android:label="Patterns"
         android:name="${applicationName}"
         android:localeConfig="@xml/locales_config"
-        android:icon="@mipmap/ic_launcher">
+        android:icon="@mipmap/ic_launcher"
+        android:allowBackup="false"
+        android:fullBackupContent="@xml/backup_rules"
+        android:dataExtractionRules="@xml/data_extraction_rules">
+        <!-- Patterns keeps journal entries, OCD records, exposure media and
+             preferences on this device only. Auto Backup, Google cloud
+             backup and device-to-device transfer are all disabled; moving to
+             a new phone uses the in-app ZIP export. allowBackup="false"
+             covers Android 11 and lower; on Android 12+ device transfer
+             ignores it, so data_extraction_rules excludes every domain. -->
         <activity
             android:name=".MainActivity"
             android:exported="true"

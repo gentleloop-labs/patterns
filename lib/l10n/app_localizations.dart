@@ -4301,6 +4301,18 @@ abstract class AppLocalizations {
   /// **'Biometric authentication is unavailable. App lock has been turned off.'**
   String get appLockUnavailableDisabled;
 
+  /// Retryable App Lock message when biometrics are temporarily unavailable. App Lock stays on.
+  ///
+  /// In en, this message translates to:
+  /// **'Biometric authentication is unavailable right now. Try again in a moment.'**
+  String get appLockTemporarilyUnavailable;
+
+  /// App Lock stays on when the device has no screen lock. Tells the person how to unlock.
+  ///
+  /// In en, this message translates to:
+  /// **'Set up a screen lock in your device settings to unlock Patterns.'**
+  String get appLockNeedsDeviceLock;
+
   /// Retryable App Lock error. Do not imply data loss.
   ///
   /// In en, this message translates to:

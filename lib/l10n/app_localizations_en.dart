@@ -3907,6 +3907,14 @@ class AppLocalizationsEn extends AppLocalizations {
       'Biometric authentication is unavailable. App lock has been turned off.';
 
   @override
+  String get appLockTemporarilyUnavailable =>
+      'Biometric authentication is unavailable right now. Try again in a moment.';
+
+  @override
+  String get appLockNeedsDeviceLock =>
+      'Set up a screen lock in your device settings to unlock Patterns.';
+
+  @override
   String get appUnlockFailed =>
       'Patterns could not be unlocked. Please try again.';
 

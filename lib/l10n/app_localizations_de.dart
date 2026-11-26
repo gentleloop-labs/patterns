@@ -4009,6 +4009,14 @@ class AppLocalizationsDe extends AppLocalizations {
       'Die biometrische Authentifizierung ist nicht verfügbar. Die App-Sperre wurde deaktiviert.';
 
   @override
+  String get appLockTemporarilyUnavailable =>
+      'Die biometrische Authentifizierung ist gerade nicht verfügbar. Bitte versuchen Sie es gleich noch einmal.';
+
+  @override
+  String get appLockNeedsDeviceLock =>
+      'Richten Sie in den Geräteeinstellungen eine Displaysperre ein, um Patterns zu entsperren.';
+
+  @override
   String get appUnlockFailed =>
       'Patterns konnte nicht entsperrt werden. Bitte versuchen Sie es erneut.';
 

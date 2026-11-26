@@ -1161,6 +1161,8 @@
   "settingsReminderSetFor": "Recordatorio fijado para las {time}.", "@settingsReminderSetFor": {"placeholders":{"time":{"type":"String"}}},
   "appUnlockReason": "Desbloquea Patterns para continuar.", "@appUnlockReason": {},
   "appLockUnavailableDisabled": "La autenticación biométrica no está disponible. El bloqueo de la aplicación se desactivó.", "@appLockUnavailableDisabled": {},
+  "appLockTemporarilyUnavailable": "La autenticación biométrica no está disponible en este momento. Inténtalo de nuevo en un momento.", "@appLockTemporarilyUnavailable": {},
+  "appLockNeedsDeviceLock": "Configura un bloqueo de pantalla en los ajustes del dispositivo para desbloquear Patterns.", "@appLockNeedsDeviceLock": {},
   "appUnlockFailed": "No se pudo desbloquear Patterns. Inténtalo de nuevo.", "@appUnlockFailed": {},
   "privacyScreenLabel": "Pantalla de privacidad de Patterns", "@privacyScreenLabel": {},
   "unlockingAction": "Desbloqueando…", "@unlockingAction": {},

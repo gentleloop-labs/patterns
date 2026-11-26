@@ -1161,6 +1161,8 @@
   "settingsReminderSetFor": "リマインダーを{time}に設定しました。", "@settingsReminderSetFor": {"placeholders":{"time":{"type":"String"}}},
   "appUnlockReason": "続けるにはPatternsのロックを解除してください。", "@appUnlockReason": {},
   "appLockUnavailableDisabled": "生体認証を利用できないため、アプリロックを無効にしました。", "@appLockUnavailableDisabled": {},
+  "appLockTemporarilyUnavailable": "現在、生体認証を利用できません。しばらくしてからもう一度お試しください。", "@appLockTemporarilyUnavailable": {},
+  "appLockNeedsDeviceLock": "Patternsのロックを解除するには、デバイスの設定で画面ロックを設定してください。", "@appLockNeedsDeviceLock": {},
   "appUnlockFailed": "Patternsのロックを解除できませんでした。もう一度お試しください。", "@appUnlockFailed": {},
   "privacyScreenLabel": "Patternsのプライバシー画面", "@privacyScreenLabel": {},
   "unlockingAction": "ロックを解除しています…", "@unlockingAction": {},

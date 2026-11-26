@@ -662,14 +662,43 @@ class _ExposureMaterialEditScreenState
   String? _pickedImagePath;
   bool _saving = false;
 
+  /// The temporary file of the current or last recording. It is copied into
+  /// the materials folder on save and deleted on save, re-record and close,
+  /// so no private recording lingers in the temporary folder.
+  String? _scratchPath;
+
   @override
   void dispose() {
     _titleController.dispose();
     _textController.dispose();
     _urlController.dispose();
     _timer?.cancel();
-    _recorder.dispose();
+    final scratch = _scratchPath;
+    _scratchPath = null;
+    unawaited(
+      _recorder.dispose().whenComplete(() => _deleteScratch(scratch)),
+    );
+    // Android's picker caches a private copy of a chosen image.
+    if (_pickedImagePath != null) unawaited(_clearPickerCache());
     super.dispose();
+  }
+
+  static Future<void> _clearPickerCache() async {
+    try {
+      await FilePicker.platform.clearTemporaryFiles();
+    } catch (_) {
+      // Best effort; not every platform keeps a picker cache.
+    }
+  }
+
+  static Future<void> _deleteScratch(String? path) async {
+    if (path == null) return;
+    try {
+      final file = File(path);
+      if (await file.exists()) await file.delete();
+    } catch (_) {
+      // The launch-time sweep removes anything left behind.
+    }
   }
 
   Future<void> _pickImage() async {
@@ -695,6 +724,8 @@ class _ExposureMaterialEditScreenState
       tmp.path,
       'rec_${DateTime.now().microsecondsSinceEpoch}.m4a',
     );
+    await _deleteScratch(_scratchPath);
+    _scratchPath = path;
     await _recorder.start(const RecordConfig(), path: path);
     setState(() {
       _isRecording = true;
@@ -824,6 +855,9 @@ class _ExposureMaterialEditScreenState
       );
       return;
     }
+    final scratch = _scratchPath;
+    _scratchPath = null;
+    unawaited(_deleteScratch(scratch));
     Navigator.of(context).pop();
     showAppSnackBar(context, message, type: ToastType.success);
   }

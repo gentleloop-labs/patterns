@@ -1,7 +1,8 @@
 import 'dart:async';
+import 'dart:convert';
 import 'dart:io' show Platform;
 
-import 'package:flutter/foundation.dart' show kIsWeb;
+import 'package:flutter/foundation.dart' show kIsWeb, visibleForTesting;
 import 'package:flutter/services.dart' show MethodChannel;
 import 'package:flutter/widgets.dart';
 import 'package:in_app_purchase/in_app_purchase.dart';
@@ -166,9 +167,11 @@ class ProService {
         case PurchaseStatus.purchased:
         case PurchaseStatus.restored:
           if (!_hasVerificationData(purchase)) {
-            if (purchase.pendingCompletePurchase) {
-              await _iap.completePurchase(purchase);
-            }
+            // Never complete (acknowledge) a purchase we refuse. Google Play
+            // treats an acknowledged purchase as final, so completing here
+            // would charge the user with no Pro. Left open, the store keeps
+            // redelivering it (a fixed build can still unlock it) and Play
+            // refunds it automatically if nothing acknowledges it in 3 days.
             _events.add(
               const ProError('The store could not verify this purchase.'),
             );
@@ -176,28 +179,87 @@ class ProService {
           }
           await appPreferences?.setBool(proUnlockedKey, true);
           if (purchase.pendingCompletePurchase) {
-            await _iap.completePurchase(purchase);
+            await _complete(purchase);
           }
           _events.add(
             ProSuccess(restored: purchase.status == PurchaseStatus.restored),
           );
         case PurchaseStatus.error:
           if (purchase.pendingCompletePurchase) {
-            await _iap.completePurchase(purchase);
+            await _complete(purchase);
           }
           _events.add(ProError(purchase.error?.message ?? 'Purchase failed'));
         case PurchaseStatus.canceled:
           if (purchase.pendingCompletePurchase) {
-            await _iap.completePurchase(purchase);
+            await _complete(purchase);
           }
           _events.add(const ProCanceled());
       }
     }
   }
 
+  /// Replaces the store's completePurchase call in tests.
+  @visibleForTesting
+  static Future<void> Function(PurchaseDetails purchase)?
+  completePurchaseForTesting;
+
+  static Future<void> _complete(PurchaseDetails purchase) =>
+      (completePurchaseForTesting ?? _iap.completePurchase)(purchase);
+
+  /// Runs the purchase-stream handler directly, for tests.
+  @visibleForTesting
+  static Future<void> handlePurchaseUpdatesForTesting(
+    List<PurchaseDetails> purchases,
+  ) => _onPurchaseUpdates(purchases);
+
   static bool _hasVerificationData(PurchaseDetails purchase) =>
-      purchase.verificationData.localVerificationData.trim().isNotEmpty ||
-      purchase.verificationData.serverVerificationData.trim().isNotEmpty;
+      isAcceptablePurchase(
+        source: purchase.verificationData.source,
+        productId: purchase.productID,
+        localVerificationData: purchase.verificationData.localVerificationData,
+        serverVerificationData:
+            purchase.verificationData.serverVerificationData,
+      );
+
+  /// Google Play package name the Pro purchase must belong to.
+  static const String playPackageName = 'com.maskedsyntax.patterns';
+
+  /// Local sanity checks on a store purchase before unlocking Pro.
+  ///
+  /// For Google Play the local verification data is the purchase JSON from
+  /// Play Billing: it must name this app's package and the Pro product and be
+  /// in the purchased state (0). This rejects malformed, pending or
+  /// cross-app purchase data. It is not signature verification; that needs a
+  /// server and is tracked separately. Other stores keep the existing
+  /// non-empty check.
+  @visibleForTesting
+  static bool isAcceptablePurchase({
+    required String source,
+    required String productId,
+    required String localVerificationData,
+    required String serverVerificationData,
+  }) {
+    if (productId != productIdPro) return false;
+    if (source == 'google_play') {
+      if (serverVerificationData.trim().isEmpty) return false;
+      try {
+        final decoded = jsonDecode(localVerificationData);
+        if (decoded is! Map) return false;
+        final products = decoded['productIds'];
+        final namesPro =
+            decoded['productId'] == productIdPro ||
+            (products is List && products.contains(productIdPro));
+        return decoded['packageName'] == playPackageName &&
+            namesPro &&
+            (decoded['purchaseState'] ?? 0) == 0 &&
+            decoded['purchaseToken'] == serverVerificationData;
+      } catch (_) {
+        return false;
+      }
+    }
+    return localVerificationData.trim().isNotEmpty ||
+        serverVerificationData.trim().isNotEmpty;
+  }
 }
 
 sealed class ProEvent {

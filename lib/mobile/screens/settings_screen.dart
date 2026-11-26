@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:file_picker/file_picker.dart';
@@ -425,10 +426,13 @@ class SettingsScreen extends ConsumerWidget {
         dialogTitle: strings.settingsText('importDialogTitle'),
         type: FileType.custom,
         allowedExtensions: ['zip', 'json'],
-        withData: true,
+        withData: false,
       );
       if (result == null) return;
-      final bytes = result.files.single.bytes;
+      final picked = result.files.single;
+      // Refuse an oversized file before reading it into memory.
+      BackupLimits.checkFileLength(picked.size);
+      final bytes = await _readPickedBackup(picked);
       if (bytes == null) {
         if (context.mounted) {
           _showMessage(
@@ -462,6 +466,26 @@ class SettingsScreen extends ConsumerWidget {
           strings.settingsText('importFailed'),
           type: ToastType.error,
         );
+      }
+    }
+  }
+
+  /// Reads the chosen backup. On Android the picker hands over a private
+  /// cached copy; it is deleted once its bytes are in memory so no extra
+  /// copy of the backup lingers in the app cache.
+  Future<Uint8List?> _readPickedBackup(PlatformFile picked) async {
+    try {
+      if (picked.bytes != null) return picked.bytes;
+      final path = picked.path;
+      if (path == null) return null;
+      return await File(path).readAsBytes();
+    } catch (_) {
+      return null;
+    } finally {
+      try {
+        await FilePicker.platform.clearTemporaryFiles();
+      } catch (_) {
+        // Best effort; not every platform keeps a picker cache.
       }
     }
   }
@@ -558,7 +582,7 @@ class SettingsScreen extends ConsumerWidget {
       if (isZip) {
         await DbHelper.instance.importBundle(bytes);
       } else {
-        await DbHelper.instance.importAll(utf8.decode(bytes));
+        await DbHelper.instance.restoreJsonBackup(utf8.decode(bytes));
       }
       _invalidateLocalDataProviders(ref);
       if (context.mounted) {
@@ -727,6 +751,9 @@ class SettingsScreen extends ConsumerWidget {
                 try {
                   await DbHelper.instance.clearAll();
                   await MaterialFileStore.deleteAll();
+                  await MaterialFileStore.sweepRecordingScratch(
+                    olderThan: Duration.zero,
+                  );
                   await clearLocalPreferences();
                   _invalidateLocalDataProviders(ref);
                   _invalidateLocalPreferenceProviders(ref);

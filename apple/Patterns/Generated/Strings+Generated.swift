@@ -1392,6 +1392,10 @@ extension Strings {
     var appUnlockReason: String { string("appUnlockReason") }
     /// Biometric authentication is unavailable. App lock has been turned off.
     var appLockUnavailableDisabled: String { string("appLockUnavailableDisabled") }
+    /// Biometric authentication is unavailable right now. Try again in a moment.
+    var appLockTemporarilyUnavailable: String { string("appLockTemporarilyUnavailable") }
+    /// Set up a screen lock in your device settings to unlock Patterns.
+    var appLockNeedsDeviceLock: String { string("appLockNeedsDeviceLock") }
     /// Patterns could not be unlocked. Please try again.
     var appUnlockFailed: String { string("appUnlockFailed") }
     /// Patterns privacy screen

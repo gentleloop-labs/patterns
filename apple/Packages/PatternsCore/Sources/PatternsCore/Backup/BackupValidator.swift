@@ -30,6 +30,12 @@ enum BackupValidator {
     }
 
     static func validate(_ data: JSONValue) throws {
+        // Same bound and order as Flutter's `_validateBackup`.
+        if case let .object(pairs) = data {
+            var rows = 0
+            for (_, value) in pairs { if case let .array(items) = value { rows += items.count } }
+            guard rows <= BackupLimits.maxRows else { throw BackupFormatError("Backup has too many records") }
+        }
         if let schemaVersion = data["schema_version"], !schemaVersion.isNull {
             // Older backups restore; only newer ones are refused.
             guard case let .int(version) = schemaVersion, version <= Int64(PatternsSchema.backupSchemaVersion) else {
@@ -348,6 +354,9 @@ enum BackupValidator {
         _ = try item.string("created_at")
         for key in ["text", "url", "file_name"] {
             try item.optionalString(key, "Invalid exposure material \(key)")
+        }
+        if case let .string(name)? = item["file_name"], !MaterialFileStore.isSafeFileName(name) {
+            throw BackupFormatError("Invalid exposure material file_name")
         }
         try item.optionalInt("linked_hierarchy_id", "Invalid exposure material hierarchy id")
         try item.optionalInt("linked_step_id", "Invalid exposure material step id")

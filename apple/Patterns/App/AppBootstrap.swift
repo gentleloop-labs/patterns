@@ -32,6 +32,17 @@ enum AppBootstrap {
             return .failure(.unreadable("Application Support: \(error)"))
         }
 
+        // Patterns keeps personal data on this device: the database and its
+        // SQLite sidecars, exposure materials and the pre-native snapshot all
+        // live in Application Support, so exclude the whole folder from
+        // iCloud and Finder backups. Applied on every launch; idempotent.
+        excludeFromBackup(support)
+
+        // Missing here means either the first native launch on this device
+        // or a restore of preferences onto a new device (Application Support
+        // is excluded from backup, so the marker never travels).
+        let firstLaunchOnThisDevice = !LegacyDataSnapshot.isBootstrapped(supportDirectory: support, fileManager: fileManager)
+
         do {
             let outcome = try LegacyDataSnapshot.takeIfNeeded(supportDirectory: support, fileManager: fileManager)
             log.info("Pre-native snapshot: \(String(describing: outcome), privacy: .public)")
@@ -40,8 +51,25 @@ enum AppBootstrap {
             // files are untouched either way.
             log.error("Pre-native snapshot failed: \(String(describing: error), privacy: .public)")
         }
+        do {
+            try LegacyDataSnapshot.markBootstrapped(supportDirectory: support, fileManager: fileManager)
+            if try LegacyDataSnapshot.purgeIfExpired(supportDirectory: support, fileManager: fileManager) {
+                log.info("Pre-native snapshot expired and was removed")
+            }
+        } catch {
+            log.error("Pre-native snapshot upkeep failed: \(String(describing: error), privacy: .public)")
+        }
+        RecordingScratch.sweep()
+        MaterialFileStore(supportDirectory: support).recoverInterruptedRestore(fileManager: fileManager)
 
         let prefs = FlutterPreferences(defaults: defaults)
+        if firstLaunchOnThisDevice {
+            // UserDefaults cannot be excluded from backup. Do not let a
+            // restored analytics identifier link this device's history to
+            // the old one.
+            prefs.remove(PreferenceKey.usageAnalyticsInstallId)
+            prefs.remove(PreferenceKey.usageAnalyticsQueue)
+        }
         prefs.applyLaunchMigrations()
 
         do {
@@ -67,6 +95,17 @@ enum AppBootstrap {
         } catch {
             log.fault("Database open failed: \(String(describing: error), privacy: .public)")
             return .failure(.unreadable(String(describing: error)))
+        }
+    }
+
+    private static func excludeFromBackup(_ url: URL) {
+        var values = URLResourceValues()
+        values.isExcludedFromBackup = true
+        var target = url
+        do {
+            try target.setResourceValues(values)
+        } catch {
+            log.error("Could not exclude Application Support from backup: \(String(describing: error), privacy: .public)")
         }
     }
 }

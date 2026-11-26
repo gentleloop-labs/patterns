@@ -257,6 +257,12 @@ struct SettingsScreen: View {
         let strings = model.strings
         let scoped = url.startAccessingSecurityScopedResource()
         defer { if scoped { url.stopAccessingSecurityScopedResource() } }
+        // Refuse an oversized file before reading it into memory.
+        if let size = try? url.resourceValues(forKeys: [.fileSizeKey]).fileSize,
+           (try? BackupLimits.checkFileLength(Int64(size))) == nil {
+            navigation.showToast(strings.settingsText(key: "backupInvalid"), kind: .error)
+            return
+        }
         guard let data = try? Data(contentsOf: url) else {
             navigation.showToast(strings.settingsText(key: "backupUnreadable"), kind: .error)
             return
@@ -305,7 +311,7 @@ struct SettingsScreen: View {
                     try BackupCodec.importBundle(backup.data, into: database, materials: materials)
                 } else {
                     guard let text = String(data: backup.data, encoding: .utf8) else { throw BackupFormatError("Backup is not UTF-8 text.") }
-                    try BackupCodec.importJSON(text, into: database)
+                    try BackupCodec.restoreJSON(text, into: database, materials: materials)
                 }
             }.value
             model.dataDidChange()

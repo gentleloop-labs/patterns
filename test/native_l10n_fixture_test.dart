@@ -2299,6 +2299,8 @@ void main() {
       add('settingsReminderSetFor', {'time': "Sample"}, l.settingsReminderSetFor("Sample"));
       add('appUnlockReason', const {}, l.appUnlockReason);
       add('appLockUnavailableDisabled', const {}, l.appLockUnavailableDisabled);
+      add('appLockTemporarilyUnavailable', const {}, l.appLockTemporarilyUnavailable);
+      add('appLockNeedsDeviceLock', const {}, l.appLockNeedsDeviceLock);
       add('appUnlockFailed', const {}, l.appUnlockFailed);
       add('privacyScreenLabel', const {}, l.privacyScreenLabel);
       add('unlockingAction', const {}, l.unlockingAction);

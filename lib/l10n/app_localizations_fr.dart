@@ -4031,6 +4031,14 @@ class AppLocalizationsFr extends AppLocalizations {
       'L’authentification biométrique n’est pas disponible. Le verrouillage de l’application a été désactivé.';
 
   @override
+  String get appLockTemporarilyUnavailable =>
+      'L’authentification biométrique est indisponible pour le moment. Réessayez dans un instant.';
+
+  @override
+  String get appLockNeedsDeviceLock =>
+      'Configurez un verrouillage de l’écran dans les réglages de l’appareil pour déverrouiller Patterns.';
+
+  @override
   String get appUnlockFailed =>
       'Patterns n’a pas pu être déverrouillé. Réessayez.';
 
