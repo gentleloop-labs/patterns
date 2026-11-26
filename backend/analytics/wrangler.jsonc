@@ -25,6 +25,14 @@
 				"limit": 120,
 				"period": 60
 			}
+		},
+		{
+			"name": "NETWORK_RATE_LIMITER",
+			"namespace_id": "1002",
+			"simple": {
+				"limit": 600,
+				"period": 60
+			}
 		}
 	]
 }

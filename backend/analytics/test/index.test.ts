@@ -2,8 +2,11 @@ import { env } from "cloudflare:test";
 import { beforeEach, describe, expect, it } from "vitest";
 import {
   deleteExpiredEvents,
+  networkKey,
   RETENTION_CLEANUP_DAYS,
   RETENTION_POLICY_DAYS,
+  RetentionExceededError,
+  runRetention,
 } from "../src/index";
 import worker from "../src/index";
 
@@ -175,5 +178,70 @@ describe("retention", () => {
       "SELECT received_at FROM events ORDER BY received_at",
     ).all();
     expect(result.results).toEqual([{ received_at: now - 89 * dayMs + 1 }]);
+  });
+});
+
+describe("abuse controls", () => {
+  it("limits by network before reading the body", async () => {
+    const keys: string[] = [];
+    const limited = {
+      ...env,
+      NETWORK_RATE_LIMITER: {
+        async limit({ key }: { key: string }) {
+          keys.push(key);
+          return { success: false };
+        },
+      },
+    };
+    const request = new Request("https://analytics.example/v1/events/batch", {
+      method: "POST",
+      headers: { "content-type": "application/json", "cf-connecting-ip": "203.0.113.7" },
+      body: "not even json",
+    });
+    const response = await worker.fetch(request, limited);
+    expect(response.status).toBe(429);
+    expect(keys).toHaveLength(1);
+    expect(keys[0]).not.toContain("203.0.113.7");
+    expect(keys[0]).toMatch(/^[0-9a-f]{32}$/);
+  });
+
+  it("derives a stable key that does not contain the address", async () => {
+    const make = (ip: string) =>
+      new Request("https://analytics.example/", { headers: { "cf-connecting-ip": ip } });
+    const a = await networkKey(make("198.51.100.1"));
+    expect(a).toBe(await networkKey(make("198.51.100.1")));
+    expect(a).not.toBe(await networkKey(make("198.51.100.2")));
+    expect(await networkKey(new Request("https://analytics.example/"))).toBeNull();
+  });
+});
+
+describe("retention monitoring", () => {
+  const dayMs = 24 * 60 * 60 * 1000;
+  const insert = () =>
+    env.DB.prepare(`
+      INSERT INTO events (
+        event_name, event_version, install_id, platform, app_version,
+        event_timestamp, received_at
+      ) VALUES ('app_opened', 1, ?, 'ios', '1.8.0', ?, ?)
+    `);
+
+  it("reports the oldest remaining age after cleanup", async () => {
+    const now = Date.UTC(2026, 10, 25);
+    await env.DB.batch([
+      insert().bind(validInstallId, now - 95 * dayMs, now - 95 * dayMs),
+      insert().bind(validInstallId, now - 10 * dayMs, now - 10 * dayMs),
+    ]);
+    expect(await runRetention(env.DB, now)).toBe(10);
+  });
+
+  it("fails loudly if rows past the policy survive cleanup", async () => {
+    const now = Date.UTC(2026, 10, 25);
+    await env.DB.batch([insert().bind(validInstallId, now, now - 91 * dayMs)]);
+    // A database whose delete silently does nothing, as a failed or skipped run would.
+    const stuck = {
+      prepare: (sql: string) =>
+        sql.startsWith("DELETE") ? { bind: () => ({ run: async () => ({}) }) } : env.DB.prepare(sql),
+    } as unknown as D1Database;
+    await expect(runRetention(stuck, now)).rejects.toBeInstanceOf(RetentionExceededError);
   });
 });
