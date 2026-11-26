@@ -4,6 +4,9 @@
   import { page } from '$app/stores';
   import { captureAttribution } from '$lib/utils/attribution';
   import { captureReferral } from '$lib/utils/referral';
+  import '@fontsource-variable/inter/opsz.css';
+  import '@fontsource-variable/newsreader/opsz.css';
+  import '@fontsource-variable/newsreader/opsz-italic.css';
   import '../app.css';
   import AnalyticsDebugPanel from '$lib/components/AnalyticsDebugPanel.svelte';
   import AppInstallBanner from '$lib/components/AppInstallBanner.svelte';

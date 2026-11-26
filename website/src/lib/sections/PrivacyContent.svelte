@@ -24,15 +24,15 @@
   const policyBlocks = [
     {
       title: 'What Patterns stores',
-      body: 'Patterns stores journal entries, OCD event notes, obsession or compulsion category, distress ratings, strategy notes, dates, timestamps, and basic app preferences such as theme and onboarding completion.'
+      body: 'Patterns stores journal entries, OCD event notes, obsession or compulsion category, distress ratings, strategy notes, self-help practice records, exposure materials you add (such as audio recordings and images), dates, timestamps, and basic app preferences such as theme and onboarding completion.'
     },
     {
       title: 'Local storage',
-      body: 'Patterns does not create accounts, upload journal entries or OCD records, provide cloud sync, or include advertising or a third-party analytics SDK. Patterns does not sell, share, or send your entries to third parties. Manual exports go only where you choose to save them.'
+      body: 'Patterns does not create accounts, upload journal entries or OCD records, provide cloud sync, or include advertising or a third-party analytics SDK. Patterns does not sell, share, or send your entries to third parties. Patterns also asks Android and iOS to leave its data out of device backups and phone-to-phone transfers, so your records are not copied to Google or iCloud backups. Because of this, moving to a new phone means making a manual export and importing it there. Manual exports go only where you choose to save them.'
     },
     {
       title: 'Anonymous product analytics',
-      body: 'Share Anonymous Usage Analytics is optional and off by default. If you enable it, Patterns sends a random installation UUID, coarse platform, app version, and a closed set of feature event names, schema versions, and timestamps to a first-party Cloudflare Worker and D1 database. It never sends journal entries, intrusive thoughts, obsessions, compulsions, exposures, notes, ratings, Y-BOCS answers, recovery text, price, receipts, transaction identifiers, account identifiers, advertising IDs, device fingerprints, or location. The UUID is random, is not based on your device or an account, and is used only for this service.'
+      body: 'Share Anonymous Usage Analytics is optional and off by default. If you enable it, Patterns sends a random installation UUID, coarse platform, app version, and a closed set of feature event names, schema versions, and timestamps to a first-party Cloudflare Worker and D1 database. Because every event from one installation carries the same UUID, the events can show which features that installation used and when, for example that a practice session was finished on a given day. It never sends journal entries, intrusive thoughts, obsessions, compulsions, exposures, notes, ratings, Y-BOCS answers, recovery text, price, receipts, transaction identifiers, account identifiers, advertising IDs, device fingerprints, or location. The UUID is random, is not based on your device or an account, and is used only for this service.'
     },
     {
       title: 'Analytics retention and opt-out',
@@ -44,7 +44,7 @@
     },
     {
       title: 'Export and import',
-      body: 'Manual export creates a JSON backup file in the location you choose. After export, that file may be handled by your device, cloud storage, email, or another document provider. Importing a backup replaces the current local journal and OCD entries in the app.'
+      body: 'Manual export creates an unencrypted ZIP backup in the location you choose. It contains your records as JSON plus the exposure materials they use, such as audio recordings and images, and anyone who opens the file can read it. After export, that file may be handled by your device, cloud storage, email, or another document provider. Importing a backup replaces all current local records and exposure materials in the app.'
     },
     {
       title: 'Health and safety',
@@ -52,7 +52,11 @@
     },
     {
       title: 'Data deletion',
-      body: 'You can delete individual OCD events in the app. Settings also includes a Wipe all data action that deletes local journal entries, OCD events, app preferences, pending analytics events, and the local analytics UUID from the device. Already uploaded anonymous analytics events remain only until the automatic 90-day expiry described above.'
+      body: 'You can delete individual OCD events in the app. Settings also includes a Wipe all data action that deletes local journal entries, OCD events, self-help practice records, exposure materials, app preferences, pending analytics events, and the local analytics UUID from the device. Already uploaded anonymous analytics events remain only until the automatic 90-day expiry described above. Copies you exported yourself are not affected.'
+    },
+    {
+      title: 'This website',
+      body: 'patternsocd.com does not use analytics, advertising, or tracking cookies, and it does not load fonts or scripts from other companies. The site is hosted on GitHub Pages, which, like any web host, processes your IP address and basic request details to deliver pages and keep the service secure. Patterns does not receive or use those logs.'
     }
   ];
 </script>

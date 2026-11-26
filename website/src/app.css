@@ -6,9 +6,9 @@
    uses. Gold marks actions and small signals only; it is never a background. */
 :root,
 [data-theme='dark'] {
-  --font-display: 'Newsreader', 'Iowan Old Style', Georgia, serif;
-  --font-body: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, system-ui, sans-serif;
-  --font-reading: 'Newsreader', 'Iowan Old Style', Georgia, serif;
+  --font-display: 'Newsreader Variable', 'Newsreader', 'Iowan Old Style', Georgia, serif;
+  --font-body: 'Inter Variable', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, system-ui, sans-serif;
+  --font-reading: 'Newsreader Variable', 'Newsreader', 'Iowan Old Style', Georgia, serif;
   --accent: #eec565;
   --accent-fill: #eec565;
   --accent-fill-hover: #f5d17e;
