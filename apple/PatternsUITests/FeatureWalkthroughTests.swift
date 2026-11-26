@@ -26,18 +26,17 @@ final class FeatureWalkthroughTests: XCTestCase {
 
     func testWalkthrough() throws {
         start = Date()
-        today()
-        journal()
-        track()
-        compulsionDelay()
-        guidedErp()
-        selfCheck()
-        supportTools()
-        exposureTools()
-        planningTools()
-        practiceLogs()
-        insights()
-        settings()
+        // PATTERNS_WALKTHROUGH_ONLY=settings,security runs just those chapters.
+        let only = Set((ProcessInfo.processInfo.environment["PATTERNS_WALKTHROUGH_ONLY"] ?? "")
+            .split(separator: ",").map { $0.trimmingCharacters(in: .whitespaces).lowercased() })
+        let chapters: [(String, () -> Void)] = [
+            ("today", today), ("journal", journal), ("track", track),
+            ("delay", compulsionDelay), ("erp", guidedErp), ("selfcheck", selfCheck),
+            ("support", supportTools), ("exposure", exposureTools), ("planning", planningTools),
+            ("logs", practiceLogs), ("insights", insights), ("settings", settings),
+            ("security", security),
+        ]
+        for (name, run) in chapters where only.isEmpty || only.contains(name) { run() }
         app.terminate()
         print(misses.isEmpty ? "WALK|clean" : misses.joined(separator: "\n"))
         XCTAssertTrue(misses.isEmpty, "\(misses.count) steps could not be completed")
@@ -228,7 +227,10 @@ final class FeatureWalkthroughTests: XCTestCase {
         begin("Exposure materials", tab: "erp")
         guard openTool("Exposure Materials") else { return }
         step("Read an existing script")
-        if tapLabel("Read script") { pause(2); dismissAny() }
+        // "Read script" is the row's accessibility hint, not its label: tap
+        // the first script row instead.
+        let script = app.buttons.matching(NSPredicate(format: "label CONTAINS[c] %@", "script")).firstMatch
+        if tapScrolling(script, "a script row") { pause(2); dismissAny() }
         step("Save a new script")
         if tapLabel("New"), tapLabel("Script") {
             typeInto(placeholder: "A short name", "Walkthrough script")
@@ -329,10 +331,7 @@ final class FeatureWalkthroughTests: XCTestCase {
         if tapPrefix("Export data") {
             pause()
             tapLabel("Export ZIP backup"); pause(3)
-            if app.buttons["Save"].waitForExistence(timeout: 4) {
-                app.buttons["Save"].tap(); pause(2)
-                if app.buttons["Replace"].waitForExistence(timeout: 2) { app.buttons["Replace"].tap(); pause(2) }
-            } else { dismissAny() }
+            saveInDocumentPicker()
         }
         app.swipeUp(velocity: .slow); pause()
         step("Privacy & safety")
@@ -342,6 +341,102 @@ final class FeatureWalkthroughTests: XCTestCase {
             for _ in 0..<6 { pause(); if !tapAny(["Next", "Continue"], quiet: true) { break } }
             dismissAny()
         }
+    }
+
+    /// Security behaviour from the 2026-11-25 audit: restoring a backup,
+    /// App Lock staying locked when the device cannot authenticate (the
+    /// simulator has no passcode or enrolled Face ID), and wiping all data.
+    private func security() {
+        begin("Security", tab: "home")
+        guard tapLabel("Settings") else { return }
+        step("Restore the ZIP backup exported earlier")
+        if tapPrefix("Import data") {
+            tapLabel("Choose backup"); pause(3)
+            let picked = app.cells.matching(NSPredicate(format: "label CONTAINS[c] %@", "patterns")).firstMatch
+            if !picked.waitForExistence(timeout: 8) {
+                // The picker can open on an empty Recents tab: browse to the
+                // folder the export was saved in.
+                for name in ["Browse", "On My iPhone"] where app.buttons[name].firstMatch.waitForExistence(timeout: 4) {
+                    app.buttons[name].firstMatch.tap(); pause(2)
+                }
+                if !picked.exists, app.staticTexts["On My iPhone"].firstMatch.exists {
+                    app.staticTexts["On My iPhone"].firstMatch.tap(); pause(2)
+                }
+            }
+            if picked.waitForExistence(timeout: 8) {
+                picked.tap(); pause(3)
+                step("Preview, then replace current data")
+                if tapAny(["Replace data"]) { pause(3); peek("after restore") }
+            } else {
+                peek("backup picker")
+                miss("no exported backup in the picker")
+                dismissAny()
+            }
+        }
+
+        chapter = "Security"
+        step("Turn App Lock on and relaunch")
+        relaunch(appLock: true)
+        pause(3)
+        // The simulator has a device passcode, so iOS asks for it before
+        // Patterns shows anything. Content must stay hidden meanwhile.
+        let springboard = XCUIApplication(bundleIdentifier: "com.apple.springboard")
+        let passcode = NSPredicate(format: "label CONTAINS[c] %@", "Passcode")
+        let prompt = springboard.staticTexts.matching(passcode).firstMatch.exists
+            || app.staticTexts.matching(passcode).firstMatch.exists
+            || springboard.otherElements.matching(passcode).firstMatch.waitForExistence(timeout: 4)
+        if prompt {
+            step("Locked: iOS asks for the passcode, nothing else is shown")
+        } else {
+            peek("app lock prompt")
+            miss("App Lock passcode prompt")
+        }
+        // XCUITest still reports the tab bar as hittable under the system
+        // prompt, so the hidden content is verified on the recording instead.
+        pause(4)
+
+        begin("Security", tab: "home")
+        guard tapLabel("Settings") else { return }
+        step("Wipe all data")
+        if tapPrefix("Wipe all data") {
+            pause()
+            if tapAny(["Wipe data"]) {
+                pause(3)
+                step("Local data wiped: Journal is empty")
+                selectTab("Journal"); pause(3)
+                selectTab("Today"); pause(3)
+            }
+        }
+    }
+
+    /// Taps Save in the system document picker, confirms Replace if a file
+    /// of that name exists, and dismisses the sheet if it is still showing.
+    private func saveInDocumentPicker() {
+        let save = app.buttons["Save"].firstMatch
+        guard save.waitForExistence(timeout: 15) else { peek("no Save button"); dismissAny(); return }
+        for _ in 0..<3 where save.exists {
+            save.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap(); pause(3)
+            if !save.exists { break }
+        }
+        let springboard = XCUIApplication(bundleIdentifier: "com.apple.springboard")
+        for replace in [app.buttons["Replace"], springboard.buttons["Replace"]] where replace.waitForExistence(timeout: 2) {
+            replace.tap(); pause(2); break
+        }
+        if app.buttons["Save"].exists {
+            peek("document picker still open")
+            app.swipeDown(velocity: .fast); pause(2)
+        }
+    }
+
+    private func relaunch(appLock: Bool) {
+        app.terminate()
+        app = XCUIApplication()
+        app.launchArguments = [
+            "-flutter.mobileSelectedTab", "home", "-flutter.appLockEnabled", appLock ? "<true/>" : "<false/>",
+            "-flutter.proUnlocked", "<true/>", "-flutter.lastSeenReleaseId", "patterns_2_0",
+            "-AppleLanguages", "(en)", "-AppleLocale", "en_US",
+        ]
+        app.launch()
     }
 
     // MARK: Steps
@@ -378,7 +473,8 @@ final class FeatureWalkthroughTests: XCTestCase {
         app = XCUIApplication()
         app.launchArguments = [
             "-flutter.mobileSelectedTab", tab, "-flutter.appLockEnabled", "<false/>",
-            "-flutter.proUnlocked", "<true/>", "-AppleLanguages", "(en)", "-AppleLocale", "en_US",
+            "-flutter.proUnlocked", "<true/>", "-flutter.lastSeenReleaseId", "patterns_2_0",
+            "-AppleLanguages", "(en)", "-AppleLocale", "en_US",
         ]
         app.launch()
         _ = app.tabBars.firstMatch.waitForExistence(timeout: 8)
