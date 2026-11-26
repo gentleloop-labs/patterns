@@ -121,6 +121,15 @@ public enum LegacyDataSnapshot {
         return .taken(manifest)
     }
 
+    /// True when preferences may have been restored onto a new device: the
+    /// native app has never launched here and there is no database. An
+    /// update over Flutter data has a database, so it keeps its identity.
+    /// Call before the database is opened (opening creates the file).
+    public static func isRestoredOntoNewDevice(supportDirectory: URL, fileManager: FileManager = .default) -> Bool {
+        !isBootstrapped(supportDirectory: supportDirectory, fileManager: fileManager)
+            && !fileManager.fileExists(atPath: supportDirectory.appendingPathComponent(PatternsSchema.databaseFileName).path)
+    }
+
     public static func isBootstrapped(supportDirectory: URL, fileManager: FileManager = .default) -> Bool {
         fileManager.fileExists(atPath: supportDirectory.appendingPathComponent(bootstrapMarkerName).path)
     }

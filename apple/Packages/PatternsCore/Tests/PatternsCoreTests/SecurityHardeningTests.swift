@@ -162,6 +162,22 @@ struct SecurityHardeningTests {
         #expect(!FileManager.default.fileExists(atPath: dir.url.appendingPathComponent(LegacyDataSnapshot.folderName).path))
     }
 
+    @Test("only a restore onto a new device is treated as one, not a Flutter update")
+    func restoreDetection() throws {
+        // Update over Flutter data: database present, no marker yet.
+        let updated = try TempDir()
+        try Data("db".utf8).write(to: updated.url.appendingPathComponent(PatternsSchema.databaseFileName))
+        #expect(!LegacyDataSnapshot.isRestoredOntoNewDevice(supportDirectory: updated.url))
+
+        // Restored preferences on a new device: nothing in Application Support.
+        let restored = try TempDir()
+        #expect(LegacyDataSnapshot.isRestoredOntoNewDevice(supportDirectory: restored.url))
+
+        // Any later launch on the same device.
+        try LegacyDataSnapshot.markBootstrapped(supportDirectory: restored.url)
+        #expect(!LegacyDataSnapshot.isRestoredOntoNewDevice(supportDirectory: restored.url))
+    }
+
     @Test("a snapshot expires after the retention period and can be removed")
     func snapshotExpiryAndRemoval() throws {
         let dir = try TempDir()

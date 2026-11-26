@@ -38,10 +38,10 @@ enum AppBootstrap {
         // iCloud and Finder backups. Applied on every launch; idempotent.
         excludeFromBackup(support)
 
-        // Missing here means either the first native launch on this device
-        // or a restore of preferences onto a new device (Application Support
-        // is excluded from backup, so the marker never travels).
-        let firstLaunchOnThisDevice = !LegacyDataSnapshot.isBootstrapped(supportDirectory: support, fileManager: fileManager)
+        // No marker and no database: preferences restored onto a new device
+        // (Application Support is excluded from backup, so neither travels).
+        // An update over Flutter data has a database and is not matched.
+        let restoredOntoNewDevice = LegacyDataSnapshot.isRestoredOntoNewDevice(supportDirectory: support, fileManager: fileManager)
 
         do {
             let outcome = try LegacyDataSnapshot.takeIfNeeded(supportDirectory: support, fileManager: fileManager)
@@ -63,7 +63,7 @@ enum AppBootstrap {
         MaterialFileStore(supportDirectory: support).recoverInterruptedRestore(fileManager: fileManager)
 
         let prefs = FlutterPreferences(defaults: defaults)
-        if firstLaunchOnThisDevice {
+        if restoredOntoNewDevice {
             // UserDefaults cannot be excluded from backup. Do not let a
             // restored analytics identifier link this device's history to
             // the old one.
