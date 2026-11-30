@@ -77,11 +77,10 @@ struct PrivacyGate<Content: View>: View {
         let context = LAContext()
         var supportError: NSError?
         guard context.canEvaluatePolicy(.deviceOwnerAuthentication, error: &supportError) else {
-            // No passcode or biometrics any more: turn the lock off rather
-            // than trapping the user behind a cover they cannot satisfy.
-            model.setAppLockEnabled(false)
-            locked = false
-            if supportError != nil { errorMessage = strings.appLockUnavailableDisabled }
+            // Fail closed: never turn App Lock off or reveal content because
+            // the device cannot authenticate right now. Setting a passcode
+            // again in iOS Settings lets the person unlock from the cover.
+            errorMessage = Self.unavailableMessage(for: supportError, strings: strings)
             finishAuthentication()
             return
         }
@@ -96,9 +95,8 @@ struct PrivacyGate<Content: View>: View {
                 case .biometryLockout:
                     errorMessage = strings.settingsText(key: "appLockBiometricLockout")
                 case .passcodeNotSet, .biometryNotEnrolled, .biometryNotAvailable:
-                    model.setAppLockEnabled(false)
-                    locked = false
-                    errorMessage = strings.appLockUnavailableDisabled
+                    // Fail closed, as above: the lock stays on and the cover up.
+                    errorMessage = Self.unavailableMessage(for: error, strings: strings)
                 default:
                     errorMessage = strings.appUnlockFailed
                 }
@@ -107,6 +105,17 @@ struct PrivacyGate<Content: View>: View {
             }
             finishAuthentication()
         }
+    }
+
+    /// Guidance shown on the cover when the device cannot authenticate. A
+    /// missing passcode needs the person to set one; anything else is
+    /// treated as temporary and can be retried.
+    private static func unavailableMessage(for error: Error?, strings: Strings) -> String {
+        if let code = (error as? LAError)?.code ?? (error as NSError?).flatMap({ LAError.Code(rawValue: $0.code) }),
+           code == .passcodeNotSet {
+            return strings.appLockNeedsDeviceLock
+        }
+        return strings.appLockTemporarilyUnavailable
     }
 
     /// Clears the in-flight flag on the next run loop, after the `active`

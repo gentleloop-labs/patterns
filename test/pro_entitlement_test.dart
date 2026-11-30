@@ -1,7 +1,11 @@
+import 'dart:async';
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:in_app_purchase/in_app_purchase.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:patterns/app_preferences.dart';
@@ -25,10 +29,10 @@ import 'package:patterns/widgets/pro_gate.dart';
 ///   * a restored purchase grants Pro exactly like a fresh one
 ///   * a Pro user is never shown the paywall
 ///
-/// The purchase-stream handler itself (`ProService._onPurchaseUpdates`) is not
-/// covered here: it reaches for `InAppPurchase.instance`, and injecting that
-/// would mean changing the entitlement architecture, which this release
-/// deliberately does not do. Manual StoreKit and Play runs cover it instead.
+/// The purchase-stream handler is covered for Google Play accept and refuse
+/// through `handlePurchaseUpdatesForTesting`, with the store's
+/// completePurchase call replaced. Real store behaviour still needs manual
+/// StoreKit and Play runs.
 void main() {
   setUp(() async {
     SharedPreferences.setMockInitialValues({});
@@ -297,6 +301,99 @@ void main() {
       expect(find.byType(SingleChildScrollView), findsOneWidget);
       expect(find.text('Ihre Übungsaktivitäten ansehen'), findsOneWidget);
       expect(tester.takeException(), isNull);
+    });
+  });
+
+  group('Google Play purchase acceptance', () {
+    const token = 'token-abc';
+    String json(Map<String, Object?> overrides) => jsonEncode({
+      'orderId': 'GPA.1',
+      'packageName': ProService.playPackageName,
+      'productId': ProService.productIdPro,
+      'purchaseState': 0,
+      'purchaseToken': token,
+      ...overrides,
+    });
+    bool accepts(String local, {String server = token, String? product}) =>
+        ProService.isAcceptablePurchase(
+          source: 'google_play',
+          productId: product ?? ProService.productIdPro,
+          localVerificationData: local,
+          serverVerificationData: server,
+        );
+
+    test('accepts a purchased Pro purchase for this app', () {
+      expect(accepts(json({})), isTrue);
+      expect(
+        accepts(
+          json({
+            'productId': null,
+            'productIds': [ProService.productIdPro],
+          }),
+        ),
+        isTrue,
+      );
+    });
+
+    test('rejects malformed, pending, foreign or mismatched data', () {
+      expect(accepts('not json'), isFalse);
+      expect(accepts(''), isFalse);
+      expect(accepts(json({'packageName': 'com.example.other'})), isFalse);
+      expect(accepts(json({'productId': 'other.product'})), isFalse);
+      expect(accepts(json({'purchaseState': 2})), isFalse);
+      expect(accepts(json({}), server: 'different-token'), isFalse);
+      expect(accepts(json({}), server: ''), isFalse);
+      expect(accepts(json({}), product: 'other.product'), isFalse);
+    });
+
+    group('purchase handling', () {
+      late List<PurchaseDetails> completed;
+      late List<ProEvent> events;
+      late StreamSubscription<ProEvent> listener;
+
+      setUp(() {
+        completed = [];
+        events = [];
+        ProService.completePurchaseForTesting = (p) async => completed.add(p);
+        listener = ProService.events.listen(events.add);
+      });
+
+      tearDown(() async {
+        ProService.completePurchaseForTesting = null;
+        await listener.cancel();
+      });
+
+      PurchaseDetails purchase(String local) => PurchaseDetails(
+        productID: ProService.productIdPro,
+        verificationData: PurchaseVerificationData(
+          localVerificationData: local,
+          serverVerificationData: token,
+          source: 'google_play',
+        ),
+        transactionDate: '1764100000000',
+        status: PurchaseStatus.purchased,
+      )..pendingCompletePurchase = true;
+
+      test(
+        'a refused purchase is not completed and Pro stays locked',
+        () async {
+          await ProService.handlePurchaseUpdatesForTesting([
+            purchase(json({'packageName': 'com.example.other'})),
+          ]);
+          await Future<void>.delayed(Duration.zero);
+          expect(completed, isEmpty);
+          expect(ProService.isUnlocked, isFalse);
+          expect(events.single, isA<ProError>());
+        },
+      );
+
+      test('an accepted purchase unlocks Pro and is completed', () async {
+        await ProService.handlePurchaseUpdatesForTesting([purchase(json({}))]);
+        await Future<void>.delayed(Duration.zero);
+        expect(completed, hasLength(1));
+        expect(ProService.isUnlocked, isTrue);
+        expect(events.single, isA<ProSuccess>());
+      });
     });
   });
 }

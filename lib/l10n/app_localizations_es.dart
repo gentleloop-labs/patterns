@@ -3970,6 +3970,14 @@ class AppLocalizationsEs extends AppLocalizations {
       'La autenticación biométrica no está disponible. El bloqueo de la aplicación se desactivó.';
 
   @override
+  String get appLockTemporarilyUnavailable =>
+      'La autenticación biométrica no está disponible en este momento. Inténtalo de nuevo en un momento.';
+
+  @override
+  String get appLockNeedsDeviceLock =>
+      'Configura un bloqueo de pantalla en los ajustes del dispositivo para desbloquear Patterns.';
+
+  @override
   String get appUnlockFailed =>
       'No se pudo desbloquear Patterns. Inténtalo de nuevo.';
 

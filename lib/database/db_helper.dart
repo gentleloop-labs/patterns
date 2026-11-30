@@ -10,6 +10,34 @@ import '../services/material_file_store.dart';
 
 const int _backupSchemaVersion = 10;
 
+/// Bounds for reading a backup, so a huge or hostile file is refused before
+/// it can exhaust memory. Shared with the native app (`BackupCodec`).
+class BackupLimits {
+  static const maxFileBytes = 300 * 1024 * 1024;
+  static const maxExpandedBytes = 500 * 1024 * 1024;
+  static const maxJsonBytes = 50 * 1024 * 1024;
+  static const maxEntries = 5000;
+  static const maxRows = 200000;
+
+  static void checkFileLength(int bytes) {
+    if (bytes > maxFileBytes) {
+      throw const FormatException('Backup is too large');
+    }
+  }
+
+  static void checkExpandedLength(int bytes) {
+    if (bytes > maxExpandedBytes) {
+      throw const FormatException('Backup is too large');
+    }
+  }
+
+  static void checkJsonLength(int bytes) {
+    if (bytes > maxJsonBytes) {
+      throw const FormatException('Backup data is too large');
+    }
+  }
+}
+
 class BackupSummary {
   final int journalCount;
   final int ocdCount;
@@ -1077,15 +1105,18 @@ class DbHelper {
     });
   }
 
-  /// Full backup as a zip bundle: `data.json` (all rows) plus every stored
-  /// exposure-material file under `materials/`. Lets binary media (loop tapes,
-  /// images) survive a cross-device restore.
+  /// Full backup as a zip bundle: `data.json` (all rows) plus every
+  /// exposure-material file the rows still reference, under `materials/`.
+  /// Lets binary media (loop tapes, images) survive a cross-device restore.
+  /// Unreferenced leftovers in the materials folder are never exported.
   Future<Uint8List> exportBundle() async {
     final jsonStr = await exportAll();
     final archive = Archive();
     final jsonBytes = utf8.encode(jsonStr);
     archive.addFile(ArchiveFile('data.json', jsonBytes.length, jsonBytes));
-    for (final file in await MaterialFileStore.allFiles()) {
+    for (final file in await MaterialFileStore.filesNamed(
+      await _referencedMaterialNames(),
+    )) {
       final bytes = await file.readAsBytes();
       archive.addFile(
         ArchiveFile('materials/${basename(file.path)}', bytes.length, bytes),
@@ -1095,32 +1126,113 @@ class DbHelper {
     return Uint8List.fromList(zipped!);
   }
 
-  /// Restores a zip bundle produced by [exportBundle]: imports the rows from
-  /// `data.json`, then extracts the media files back into the `materials/` dir.
-  Future<void> importBundle(Uint8List zipBytes) async {
-    final archive = ZipDecoder().decodeBytes(zipBytes);
-    final dataFile = archive.files.firstWhere(
-      (f) => f.name == 'data.json',
-      orElse: () => throw const FormatException('Backup is missing data.json'),
+  Future<List<String>> _referencedMaterialNames() async {
+    final db = await instance.database;
+    final rows = await db.rawQuery(
+      'SELECT file_name FROM exposure_materials WHERE file_name IS NOT NULL',
     );
-    await importAll(utf8.decode(dataFile.content as List<int>));
-    for (final f in archive.files) {
-      if (f.isFile && f.name.startsWith('materials/')) {
-        final base = f.name.substring('materials/'.length);
-        if (base.isEmpty) continue;
-        await MaterialFileStore.writeBytes(base, f.content as List<int>);
+    return [for (final row in rows) row['file_name'] as String];
+  }
+
+  /// Restores a zip bundle produced by [exportBundle]. Everything is
+  /// validated before anything changes. The media is staged, the rows are
+  /// replaced in one transaction, and only then does the staged media
+  /// replace the current materials folder, so a failure at any step leaves
+  /// the existing data in place and no pre-restore media survives a
+  /// successful one.
+  Future<void> importBundle(Uint8List zipBytes) async {
+    final bundle = _readBundle(zipBytes, includeMaterials: true);
+    await _restore(bundle.json, bundle.materials);
+  }
+
+  /// Restores a JSON-only backup. It replaces every record, so the current
+  /// media is removed as well.
+  Future<void> restoreJsonBackup(String jsonStr) async {
+    BackupLimits.checkJsonLength(utf8.encode(jsonStr).length);
+    await _restore(jsonStr, const {});
+  }
+
+  Future<void> _restore(String jsonStr, Map<String, List<int>> media) async {
+    final data = _decodeBackup(jsonStr);
+    _validateBackup(data);
+    final staging = await MaterialFileStore.beginStaging();
+    try {
+      for (final entry in media.entries) {
+        await MaterialFileStore.stageBytes(staging, entry.key, entry.value);
       }
+      await importAll(jsonStr);
+    } catch (_) {
+      await MaterialFileStore.discardStaging(staging);
+      rethrow;
     }
+    await MaterialFileStore.commitStaging(staging);
   }
 
   /// Preview a zip bundle without writing anything.
   static BackupSummary previewBundle(Uint8List zipBytes) {
-    final archive = ZipDecoder().decodeBytes(zipBytes);
+    return previewBackup(_readBundle(zipBytes, includeMaterials: false).json);
+  }
+
+  /// Decodes and checks a bundle against [BackupLimits]. Rejects the whole
+  /// archive if any `materials/` entry is not a plain file name. Only media
+  /// referenced by `data.json` is returned.
+  static ({String json, Map<String, List<int>> materials}) _readBundle(
+    Uint8List zipBytes, {
+    required bool includeMaterials,
+  }) {
+    BackupLimits.checkFileLength(zipBytes.length);
+    final Archive archive;
+    try {
+      archive = ZipDecoder().decodeBytes(zipBytes);
+    } on FormatException {
+      rethrow;
+    } catch (_) {
+      throw const FormatException('Backup is not a valid archive');
+    }
+    if (archive.files.length > BackupLimits.maxEntries) {
+      throw const FormatException('Backup has too many entries');
+    }
+    var declared = 0;
+    for (final f in archive.files) {
+      declared += f.size;
+      if (f.name.startsWith('materials/') && f.isFile) {
+        final base = f.name.substring('materials/'.length);
+        if (base.isNotEmpty && !MaterialFileStore.isSafeFileName(base)) {
+          throw const FormatException('Invalid material file name in backup');
+        }
+      }
+    }
+    BackupLimits.checkExpandedLength(declared);
+
     final dataFile = archive.files.firstWhere(
       (f) => f.name == 'data.json',
       orElse: () => throw const FormatException('Backup is missing data.json'),
     );
-    return previewBackup(utf8.decode(dataFile.content as List<int>));
+    BackupLimits.checkJsonLength(dataFile.size);
+    final jsonBytes = dataFile.content as List<int>;
+    BackupLimits.checkJsonLength(jsonBytes.length);
+    var actual = jsonBytes.length;
+    final json = utf8.decode(jsonBytes);
+
+    final materials = <String, List<int>>{};
+    if (includeMaterials) {
+      final data = _decodeBackup(json);
+      _validateBackup(data);
+      final referenced = <String>{
+        for (final item in _backupList(data, 'exposure_materials'))
+          if ((item as Map)['file_name'] is String) item['file_name'] as String,
+      };
+      for (final f in archive.files) {
+        if (!f.isFile || !f.name.startsWith('materials/')) continue;
+        final base = f.name.substring('materials/'.length);
+        if (!referenced.contains(base)) continue;
+        final bytes = f.content as List<int>;
+        actual += bytes.length;
+        BackupLimits.checkExpandedLength(actual);
+        materials[base] = bytes;
+      }
+    }
+    return (json: json, materials: materials);
   }
 
   static BackupSummary previewBackup(String jsonStr) {
@@ -1172,6 +1284,13 @@ class DbHelper {
   }
 
   static void _validateBackup(Map<String, dynamic> data) {
+    var rows = 0;
+    for (final value in data.values) {
+      if (value is List) rows += value.length;
+    }
+    if (rows > BackupLimits.maxRows) {
+      throw const FormatException('Backup has too many records');
+    }
     final schemaVersion = data['schema_version'];
     // Reject only backups *newer* than we understand; older versions (e.g. a
     // v1 export with no delay_sessions) still restore. The `is! int` guard
@@ -1598,6 +1717,10 @@ class DbHelper {
       if (item[key] != null && item[key] is! String) {
         throw FormatException('Invalid exposure material $key');
       }
+    }
+    final fileName = item['file_name'];
+    if (fileName is String && !MaterialFileStore.isSafeFileName(fileName)) {
+      throw const FormatException('Invalid exposure material file_name');
     }
     if (item['linked_hierarchy_id'] != null &&
         item['linked_hierarchy_id'] is! int) {

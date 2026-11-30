@@ -36,7 +36,7 @@ recorder=$!
 sleep 2
 
 set +e
-TEST_RUNNER_PATTERNS_WALKTHROUGH=1 xcodebuild test-without-building -project Patterns.xcodeproj \
+TEST_RUNNER_PATTERNS_WALKTHROUGH=1 TEST_RUNNER_PATTERNS_WALKTHROUGH_ONLY="${PATTERNS_WALKTHROUGH_ONLY:-}" xcodebuild test-without-building -project Patterns.xcodeproj \
   -scheme Patterns -destination "id=$sim" \
   -only-testing:PatternsUITests/FeatureWalkthroughTests/testWalkthrough > "$log" 2>&1
 status=$?

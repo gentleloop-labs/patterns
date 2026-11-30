@@ -32,6 +32,12 @@ enum AppBootstrap {
             return .failure(.unreadable("Application Support: \(error)"))
         }
 
+        // No marker and no database: preferences arrived without app data
+        // (for example a partial restore onto a new device). An update over
+        // Flutter data, or a full device restore, has a database and keeps
+        // its analytics identity.
+        let restoredOntoNewDevice = LegacyDataSnapshot.isRestoredOntoNewDevice(supportDirectory: support, fileManager: fileManager)
+
         do {
             let outcome = try LegacyDataSnapshot.takeIfNeeded(supportDirectory: support, fileManager: fileManager)
             log.info("Pre-native snapshot: \(String(describing: outcome), privacy: .public)")
@@ -40,8 +46,24 @@ enum AppBootstrap {
             // files are untouched either way.
             log.error("Pre-native snapshot failed: \(String(describing: error), privacy: .public)")
         }
+        do {
+            try LegacyDataSnapshot.markBootstrapped(supportDirectory: support, fileManager: fileManager)
+            if try LegacyDataSnapshot.purgeIfExpired(supportDirectory: support, fileManager: fileManager) {
+                log.info("Pre-native snapshot expired and was removed")
+            }
+        } catch {
+            log.error("Pre-native snapshot upkeep failed: \(String(describing: error), privacy: .public)")
+        }
+        RecordingScratch.sweep()
+        MaterialFileStore(supportDirectory: support).recoverInterruptedRestore(fileManager: fileManager)
 
         let prefs = FlutterPreferences(defaults: defaults)
+        if restoredOntoNewDevice {
+            // Do not let an analytics identifier that arrived without its
+            // data link this device's history to another device's.
+            prefs.remove(PreferenceKey.usageAnalyticsInstallId)
+            prefs.remove(PreferenceKey.usageAnalyticsQueue)
+        }
         prefs.applyLaunchMigrations()
 
         do {

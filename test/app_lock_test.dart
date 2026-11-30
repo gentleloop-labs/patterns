@@ -100,35 +100,91 @@ void main() {
     expect(find.textContaining('Try again in a moment'), findsOneWidget);
   });
 
-  testWidgets('missing biometric enrollment disables app lock', (tester) async {
+  // App Lock must fail closed: no unavailable state may turn the lock off
+  // or reveal content. The cover stays up with guidance and a retry.
+  const unavailable = <LocalAuthExceptionCode, String>{
+    LocalAuthExceptionCode.biometricHardwareTemporarilyUnavailable:
+        'Biometric authentication is unavailable right now. Try again in a moment.',
+    LocalAuthExceptionCode.noBiometricsEnrolled:
+        'Set up a screen lock in your device settings to unlock Patterns.',
+    LocalAuthExceptionCode.noCredentialsSet:
+        'Set up a screen lock in your device settings to unlock Patterns.',
+    LocalAuthExceptionCode.noBiometricHardware:
+        'Set up a screen lock in your device settings to unlock Patterns.',
+  };
+  for (final entry in unavailable.entries) {
+    testWidgets('${entry.key.name} keeps app lock on and content covered', (
+      tester,
+    ) async {
+      SharedPreferences.setMockInitialValues({appLockPreferenceKey: true});
+      await initMobilePreferences();
+      final fake = _PromptingFakeAuthenticator(
+        throws: LocalAuthException(code: entry.key),
+      );
+      final container = ProviderContainer(
+        overrides: [biometricAuthenticatorProvider.overrideWithValue(fake)],
+      );
+      addTearDown(container.dispose);
+
+      await tester.pumpWidget(
+        UncontrolledProviderScope(
+          container: container,
+          child: _testApp(child: const Text('Private journal content')),
+        ),
+      );
+      for (var i = 0; i < 6; i++) {
+        await tester.pump(const Duration(milliseconds: 16));
+      }
+
+      expect(container.read(appLockEnabledProvider), isTrue);
+      expect(mobilePreferences?.getBool(appLockPreferenceKey), isTrue);
+      expect(find.text(entry.value), findsOneWidget);
+      // Styled by the theme, not Flutter's unstyled fallback (underlined).
+      final message = tester.widget<RichText>(
+        find.descendant(
+          of: find.text(entry.value),
+          matching: find.byType(RichText),
+        ),
+      );
+      expect(message.text.style?.decoration, isNot(TextDecoration.underline));
+      expect(message.text.style?.fontSize, lessThan(20));
+      expect(find.text('Unlock'), findsOneWidget);
+      expect(find.text('Private journal content').hitTestable(), findsNothing);
+    });
+  }
+
+  testWidgets('an unsupported device keeps app lock on and content covered', (
+    tester,
+  ) async {
     SharedPreferences.setMockInitialValues({appLockPreferenceKey: true});
     await initMobilePreferences();
-
-    final fake = _PromptingFakeAuthenticator(
-      throws: const LocalAuthException(
-        code: LocalAuthExceptionCode.noBiometricsEnrolled,
-      ),
-    );
-
     final container = ProviderContainer(
-      overrides: [biometricAuthenticatorProvider.overrideWithValue(fake)],
+      overrides: [
+        biometricAuthenticatorProvider.overrideWithValue(
+          _UnsupportedFakeAuthenticator(),
+        ),
+      ],
     );
     addTearDown(container.dispose);
 
     await tester.pumpWidget(
-      UncontrolledProviderScope(container: container, child: _testApp()),
+      UncontrolledProviderScope(
+        container: container,
+        child: _testApp(child: const Text('Private journal content')),
+      ),
     );
-
     for (var i = 0; i < 6; i++) {
       await tester.pump(const Duration(milliseconds: 16));
     }
 
+    expect(container.read(appLockEnabledProvider), isTrue);
     expect(
-      container.read(appLockEnabledProvider),
-      isFalse,
-      reason:
-          'when biometrics are not enrolled, app lock must turn itself off so the user is not trapped',
+      find.text(
+        'Set up a screen lock in your device settings to unlock Patterns.',
+      ),
+      findsOneWidget,
     );
+    expect(find.text('Private journal content').hitTestable(), findsNothing);
   });
 
   testWidgets('app-switcher peek (inactive) does not trigger auth', (
@@ -249,6 +305,15 @@ Widget _testApp({
     ],
     home: MobileAppFrame(child: child),
   );
+}
+
+class _UnsupportedFakeAuthenticator implements BiometricAuthenticator {
+  @override
+  Future<bool> isDeviceSupported() async => false;
+
+  @override
+  Future<bool> authenticate({required String reason}) async =>
+      throw StateError('must not prompt on an unsupported device');
 }
 
 class _RejectingFakeAuthenticator implements BiometricAuthenticator {

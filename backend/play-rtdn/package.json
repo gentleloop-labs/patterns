@@ -11,11 +11,11 @@
     "start": "npm run build && functions-framework --target=acknowledgePurchase --signature-type=cloudevent"
   },
   "engines": {
-    "node": ">=20"
+    "node": ">=22"
   },
   "dependencies": {
-    "@google-cloud/functions-framework": "^3.4.2",
-    "googleapis": "^144.0.0"
+    "@google-cloud/functions-framework": "^5.0.5",
+    "googleapis": "^190.0.0"
   },
   "devDependencies": {
     "@types/node": "^22.19.20",

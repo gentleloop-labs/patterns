@@ -3452,6 +3452,14 @@ class AppLocalizationsJa extends AppLocalizations {
   String get appLockUnavailableDisabled => '生体認証を利用できないため、アプリロックを無効にしました。';
 
   @override
+  String get appLockTemporarilyUnavailable =>
+      '現在、生体認証を利用できません。しばらくしてからもう一度お試しください。';
+
+  @override
+  String get appLockNeedsDeviceLock =>
+      'Patternsのロックを解除するには、デバイスの設定で画面ロックを設定してください。';
+
+  @override
   String get appUnlockFailed => 'Patternsのロックを解除できませんでした。もう一度お試しください。';
 
   @override

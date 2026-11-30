@@ -6,7 +6,29 @@ interface RateLimitBinding {
 
 export interface Env {
   DB: D1Database;
+  /** Per installation, after validation. */
   RATE_LIMITER?: RateLimitBinding;
+  /**
+   * Per network, before the body is read, so clients that rotate their
+   * self-generated installation ID still hit a bound. The key is a hash of
+   * the connecting address that exists only in memory for this request and
+   * is passed to the limiter; the Worker never stores or logs it.
+   */
+  NETWORK_RATE_LIMITER?: RateLimitBinding;
+}
+
+/** Hex SHA-256 of the connecting address, used only as a rate-limit key. */
+export async function networkKey(request: Request): Promise<string | null> {
+  const address = request.headers.get("cf-connecting-ip");
+  if (!address) return null;
+  const digest = await crypto.subtle.digest(
+    "SHA-256",
+    new TextEncoder().encode(`patterns-analytics-rl:${address}`),
+  );
+  return [...new Uint8Array(digest)]
+    .slice(0, 16)
+    .map((byte) => byte.toString(16).padStart(2, "0"))
+    .join("");
 }
 
 const INSERT_EVENT = `
@@ -69,6 +91,14 @@ async function ingest(request: Request, env: Env): Promise<Response> {
   const contentType = request.headers.get("content-type")?.toLowerCase() ?? "";
   if (!/^application\/json(?:\s*;|$)/.test(contentType)) {
     return json({ error: "Content-Type must be application/json" }, 400);
+  }
+
+  if (env.NETWORK_RATE_LIMITER) {
+    const key = await networkKey(request);
+    if (key) {
+      const { success } = await env.NETWORK_RATE_LIMITER.limit({ key });
+      if (!success) return json({ error: "Rate limit exceeded" }, 429);
+    }
   }
 
   const declaredLength = Number(request.headers.get("content-length"));
@@ -145,6 +175,38 @@ export async function deleteExpiredEvents(
   await db.prepare("DELETE FROM events WHERE received_at <= ?").bind(cutoff).run();
 }
 
+export class RetentionExceededError extends Error {}
+
+/**
+ * Age in whole days of the oldest stored event, or null when there are none.
+ * Logged after every cleanup so a missed or failing run is visible before it
+ * breaks the public 90-day maximum.
+ */
+export async function oldestEventAgeDays(
+  db: D1Database,
+  now = Date.now(),
+): Promise<number | null> {
+  const row = await db
+    .prepare("SELECT MIN(received_at) AS oldest FROM events")
+    .first<{ oldest: number | null }>();
+  if (row?.oldest == null) return null;
+  return Math.floor((now - row.oldest) / (24 * 60 * 60 * 1000));
+}
+
+/** Cleanup followed by a check that nothing older than the policy remains. */
+export async function runRetention(db: D1Database, now = Date.now()): Promise<number | null> {
+  await deleteExpiredEvents(db, now);
+  const age = await oldestEventAgeDays(db, now);
+  // Counts only: never rows or installation identifiers.
+  console.log(`Analytics retention: oldest event is ${age ?? "none"} days old`);
+  if (age != null && age >= RETENTION_POLICY_DAYS) {
+    throw new RetentionExceededError(
+      `Analytics retention exceeded: oldest event is ${age} days old`,
+    );
+  }
+  return age;
+}
+
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
     const url = new URL(request.url);
@@ -162,9 +224,17 @@ export default {
     context: ExecutionContext,
   ): void {
     context.waitUntil(
-      deleteExpiredEvents(env.DB).catch(() => {
-        // Never log rows or installation identifiers.
-        console.error("Analytics retention cleanup failed");
+      runRetention(env.DB).catch((error: unknown) => {
+        // Never log rows or installation identifiers. Rethrow so the cron
+        // invocation is recorded as failed and can alert.
+        console.error(
+          error instanceof RetentionExceededError
+            ? error.message
+            : "Analytics retention cleanup failed",
+        );
+        throw error instanceof RetentionExceededError
+          ? error
+          : new Error("Analytics retention cleanup failed");
       }),
     );
   },

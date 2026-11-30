@@ -1161,6 +1161,8 @@
   "settingsReminderSetFor": "Erinnerung auf {time} eingestellt.", "@settingsReminderSetFor": {"placeholders":{"time":{"type":"String"}}},
   "appUnlockReason": "Patterns entsperren, um fortzufahren.", "@appUnlockReason": {},
   "appLockUnavailableDisabled": "Die biometrische Authentifizierung ist nicht verfügbar. Die App-Sperre wurde deaktiviert.", "@appLockUnavailableDisabled": {},
+  "appLockTemporarilyUnavailable": "Die biometrische Authentifizierung ist gerade nicht verfügbar. Bitte versuchen Sie es gleich noch einmal.", "@appLockTemporarilyUnavailable": {},
+  "appLockNeedsDeviceLock": "Richten Sie in den Geräteeinstellungen eine Displaysperre ein, um Patterns zu entsperren.", "@appLockNeedsDeviceLock": {},
   "appUnlockFailed": "Patterns konnte nicht entsperrt werden. Bitte versuchen Sie es erneut.", "@appUnlockFailed": {},
   "privacyScreenLabel": "Patterns-Datenschutzbildschirm", "@privacyScreenLabel": {},
   "unlockingAction": "Wird entsperrt…", "@unlockingAction": {},

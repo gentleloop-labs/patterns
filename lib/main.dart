@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart'
     show TargetPlatform, defaultTargetPlatform, kIsWeb;
 import 'package:flutter/material.dart';
@@ -16,6 +18,7 @@ import 'l10n/app_language.dart';
 import 'l10n/app_localizations.dart';
 import 'mobile/main_shell.dart';
 import 'services/app_events.dart';
+import 'services/material_file_store.dart';
 import 'services/notification_service.dart';
 import 'services/pro_service.dart';
 import 'services/review_prompt.dart';
@@ -55,6 +58,8 @@ void main() async {
   AppEvents.logFirstOpen();
 
   if (!kIsDesktop) {
+    // Remove recordings an interrupted session left in the temporary folder.
+    unawaited(MaterialFileStore.sweepRecordingScratch());
     await ReviewPromptService.recordSessionStart();
     await NotificationService.init(strings: startupStrings);
     // Re-arm the saved reminder so it survives app updates and reinstalls of

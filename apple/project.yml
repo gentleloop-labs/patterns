@@ -20,8 +20,8 @@ settings:
     SWIFT_VERSION: "6.0"
     # Same App Store record as the Flutter app. 2.0.0 is the native release;
     # the build number continues above the last Flutter build (62).
-    MARKETING_VERSION: "2.0.0"
-    CURRENT_PROJECT_VERSION: "101"
+    MARKETING_VERSION: "2.0.1"
+    CURRENT_PROJECT_VERSION: "103"
     SWIFT_STRICT_CONCURRENCY: complete
     ENABLE_USER_SCRIPT_SANDBOXING: YES
     LOCALIZATION_PREFERS_STRING_CATALOGS: YES

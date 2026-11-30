@@ -686,6 +686,28 @@ Map<String, dynamic> _validationCases() {
   recordRoot('root list', [1]);
   recordRoot('root string', 'x');
 
+  // Material file names must stay inside the materials folder.
+  for (final entry in <String, String>{
+    'file_name traversal': '../patterns.db',
+    'file_name nested': 'a/b.m4a',
+    'file_name backslash': r'a\b.m4a',
+    'file_name dotdot': '..',
+  }.entries) {
+    final rows = (base['exposure_materials'] as List)
+        .map((row) => Map<String, dynamic>.of(row as Map<String, dynamic>))
+        .toList();
+    rows[0]['file_name'] = entry.value;
+    final backup = Map<String, dynamic>.of(base)..['exposure_materials'] = rows;
+    cases.add({
+      'name': entry.key,
+      'table': 'exposure_materials',
+      'column': 'file_name',
+      'remove': false,
+      'value': entry.value,
+      'result': run(backup),
+    });
+  }
+
   final mutations = <String, Object? Function(Object?)>{
     'missing': (_) => _missing,
     'null': (_) => null,

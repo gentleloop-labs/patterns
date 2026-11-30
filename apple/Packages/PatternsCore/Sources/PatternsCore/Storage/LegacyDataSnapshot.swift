@@ -5,11 +5,18 @@ import Foundation
 ///
 /// It lives in `Application Support/pre-native-backup/`. It is never
 /// exported, never overwritten once taken, and excluded from iCloud device
-/// backups (the originals are already backed up). If the native app ever
-/// mishandles data, support can restore from this copy.
+/// backups. It expires after ``retention`` and is removed by "Wipe all
+/// data". If the native app ever mishandles data, support can restore from
+/// this copy while it exists.
 public enum LegacyDataSnapshot {
     public static let folderName = "pre-native-backup"
     static let manifestName = "manifest.json"
+    /// Written after the first native launch on this device. It holds no
+    /// user data and survives a wipe, so a fresh native install or a wiped
+    /// install never takes a snapshot of its own data.
+    public static let bootstrapMarkerName = ".native-bootstrapped"
+    /// How long a snapshot is kept before it is deleted automatically.
+    public static let retention: TimeInterval = 30 * 24 * 60 * 60
 
     public struct Manifest: Codable, Equatable, Sendable {
         public var takenAt: String
@@ -42,6 +49,10 @@ public enum LegacyDataSnapshot {
         let destination = supportDirectory.appendingPathComponent(folderName, isDirectory: true)
         if fileManager.fileExists(atPath: destination.appendingPathComponent(manifestName).path) {
             return .alreadyTaken
+        }
+        // Only the first native launch over Flutter data takes a snapshot.
+        if isBootstrapped(supportDirectory: supportDirectory, fileManager: fileManager) {
+            return .nothingToSnapshot
         }
 
         let database = supportDirectory.appendingPathComponent(PatternsSchema.databaseFileName)
@@ -107,6 +118,56 @@ public enum LegacyDataSnapshot {
         try? mutableDestination.setResourceValues(values)
 
         return .taken(manifest)
+    }
+
+    /// True when preferences arrived without app data: the native app has
+    /// never launched here and there is no database. An
+    /// update over Flutter data has a database, so it keeps its identity.
+    /// Call before the database is opened (opening creates the file).
+    public static func isRestoredOntoNewDevice(supportDirectory: URL, fileManager: FileManager = .default) -> Bool {
+        !isBootstrapped(supportDirectory: supportDirectory, fileManager: fileManager)
+            && !fileManager.fileExists(atPath: supportDirectory.appendingPathComponent(PatternsSchema.databaseFileName).path)
+    }
+
+    public static func isBootstrapped(supportDirectory: URL, fileManager: FileManager = .default) -> Bool {
+        fileManager.fileExists(atPath: supportDirectory.appendingPathComponent(bootstrapMarkerName).path)
+    }
+
+    /// Records that the native app has launched on this device. Call after
+    /// ``takeIfNeeded(supportDirectory:fileManager:now:)``.
+    public static func markBootstrapped(supportDirectory: URL, fileManager: FileManager = .default) throws {
+        let marker = supportDirectory.appendingPathComponent(bootstrapMarkerName)
+        guard !fileManager.fileExists(atPath: marker.path) else { return }
+        try Data().write(to: marker, options: .atomic)
+    }
+
+    /// Deletes the snapshot once it is older than ``retention``. A snapshot
+    /// whose manifest cannot be read is treated as expired.
+    @discardableResult
+    public static func purgeIfExpired(
+        supportDirectory: URL,
+        fileManager: FileManager = .default,
+        now: Date = Date()
+    ) throws -> Bool {
+        let destination = supportDirectory.appendingPathComponent(folderName, isDirectory: true)
+        guard fileManager.fileExists(atPath: destination.path) else { return false }
+        if let manifest = manifest(supportDirectory: supportDirectory),
+           let takenAt = DartDateTime.parse(manifest.takenAt),
+           now.timeIntervalSince(takenAt) < retention {
+            return false
+        }
+        try remove(supportDirectory: supportDirectory, fileManager: fileManager)
+        return true
+    }
+
+    /// Removes the snapshot and any interrupted partial copy ("Wipe all data").
+    public static func remove(supportDirectory: URL, fileManager: FileManager = .default) throws {
+        for name in [folderName, folderName + ".partial"] {
+            let url = supportDirectory.appendingPathComponent(name, isDirectory: true)
+            if fileManager.fileExists(atPath: url.path) {
+                try fileManager.removeItem(at: url)
+            }
+        }
     }
 
     public static func manifest(supportDirectory: URL) -> Manifest? {

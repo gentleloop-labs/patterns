@@ -111,8 +111,8 @@ struct BackupCompatibilityTests {
         #expect(try BackupCodec.exportJSON(database) == before)
     }
 
-    @Test("material names that would escape the folder are never written")
-    func unsafeMaterialNamesSkipped() throws {
+    @Test("material names that would escape the folder reject the backup")
+    func unsafeMaterialNamesRejected() throws {
         let dir = try TempDir()
         let archive = try Archive(accessMode: .create)
         func add(_ path: String, _ data: Data) throws {
@@ -126,10 +126,13 @@ struct BackupCompatibilityTests {
 
         let database = try PatternsDatabase.inMemory()
         let store = MaterialFileStore(supportDirectory: dir.url.appendingPathComponent("support"))
-        try BackupCodec.importBundle(archive.data!, into: database, materials: store)
+        #expect(throws: BackupFormatError.self) {
+            try BackupCodec.importBundle(archive.data!, into: database, materials: store)
+        }
 
-        #expect(store.allFiles().map(\.lastPathComponent) == ["ok.m4a"])
+        #expect(store.allFiles().isEmpty)
         #expect(!FileManager.default.fileExists(atPath: dir.url.appendingPathComponent("support/escaped.txt").path))
+        #expect(!FileManager.default.fileExists(atPath: dir.url.appendingPathComponent("escaped.txt").path))
     }
 
     @Test("a zip without data.json is refused with Flutter's message")

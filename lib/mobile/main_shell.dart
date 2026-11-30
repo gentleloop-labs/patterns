@@ -525,8 +525,12 @@ class _PrivacyScreenState extends ConsumerState<_PrivacyScreen>
       final auth = ref.read(biometricAuthenticatorProvider);
       final supported = await auth.isDeviceSupported();
       if (!supported) {
-        await ref.read(appLockEnabledProvider.notifier).setEnabled(false);
-        if (mounted) setState(() => _locked = false);
+        // Fail closed: never turn App Lock off or reveal content because the
+        // device cannot authenticate right now. The person can restore a
+        // screen lock in device settings and unlock from the cover.
+        if (mounted) {
+          setState(() => _errorMessage = strings.appLockNeedsDeviceLock);
+        }
         return;
       }
       // local_auth 3.x returns true only on success; everything else (including
@@ -559,19 +563,19 @@ class _PrivacyScreenState extends ConsumerState<_PrivacyScreen>
                 _errorMessage = strings.settingsText('appLockBiometricLockout'),
           );
           break;
+        case LocalAuthExceptionCode.biometricHardwareTemporarilyUnavailable:
+          // Fail closed: a temporary sensor problem must never unlock or
+          // disable App Lock. Keep the cover and let the person retry.
+          setState(
+            () => _errorMessage = strings.appLockTemporarilyUnavailable,
+          );
+          break;
         case LocalAuthExceptionCode.noBiometricsEnrolled:
         case LocalAuthExceptionCode.noCredentialsSet:
         case LocalAuthExceptionCode.noBiometricHardware:
-        case LocalAuthExceptionCode.biometricHardwareTemporarilyUnavailable:
-          // App lock isn't usable on this device anymore - turn it off so the
-          // user isn't trapped behind a cover they can never satisfy.
-          await ref.read(appLockEnabledProvider.notifier).setEnabled(false);
-          if (mounted) {
-            setState(() {
-              _locked = false;
-              _errorMessage = strings.appLockUnavailableDisabled;
-            });
-          }
+          // Fail closed: keep App Lock on and explain how to unlock. Setting
+          // a screen lock again lets the device PIN or biometrics through.
+          setState(() => _errorMessage = strings.appLockNeedsDeviceLock);
           break;
         default:
           setState(() => _errorMessage = strings.appUnlockFailed);
@@ -611,7 +615,10 @@ class _PrivacyCover extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
 
-    return ColoredBox(
+    // Material (not a bare ColoredBox): the cover sits above the app's
+    // Scaffolds, so without it text falls back to Flutter's unstyled debug
+    // text (large, monospace, underlined).
+    return Material(
       color: theme.scaffoldBackgroundColor,
       child: Center(
         child: Column(
@@ -656,7 +663,7 @@ class _PrivacyCover extends StatelessWidget {
                   child: Text(
                     message!,
                     textAlign: TextAlign.center,
-                    style: TextStyle(
+                    style: theme.textTheme.bodyMedium?.copyWith(
                       color: context.appColors.textSecondary,
                       height: 1.4,
                     ),

@@ -176,8 +176,8 @@ final class AppModel {
             == .undecided
     }
 
-    /// Settings ▸ Wipe: every data table, every exposure material file and
-    /// every setting, as Flutter's wipe does. That includes the cached Pro
+    /// Settings ▸ Wipe: every data table, every exposure material file, the
+    /// pre-native snapshot, recording scratch files and every setting. That includes the cached Pro
     /// unlock: the confirmation says the device forgets it, and a restore
     /// (or the launch-time entitlement check) brings it back. The pending
     /// reminder is cancelled too, since its setting is gone; Flutter left it
@@ -185,9 +185,14 @@ final class AppModel {
     func wipeAllData() async throws {
         let database = database
         let materials = materials
+        let support = supportDirectory
         try await Task.detached(priority: .userInitiated) {
             try database.clearAll()
             try materials.deleteAll()
+            // App-owned copies outside the live tables: the pre-native
+            // snapshot and any unsaved recording scratch files.
+            try LegacyDataSnapshot.remove(supportDirectory: support)
+            RecordingScratch.sweep(olderThan: 0)
         }.value
         prefs.clear()
         Reminders.cancelDaily()

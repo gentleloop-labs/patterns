@@ -21,9 +21,23 @@ public struct BackupSummary: Equatable, Sendable {
 ///   being the raw column maps.
 /// - Bundle: a zip containing `data.json` plus `materials/<file name>` for
 ///   every stored exposure-material file.
+/// Bounds for reading a backup, so a huge or hostile file is refused before
+/// it can exhaust memory. The same values as Flutter's `BackupLimits`.
+public enum BackupLimits {
+    public static let maxFileBytes: Int64 = 300 * 1024 * 1024
+    public static let maxExpandedBytes: Int64 = 500 * 1024 * 1024
+    public static let maxJSONBytes: Int64 = 50 * 1024 * 1024
+    public static let maxEntries = 5000
+    public static let maxRows = 200_000
+
+    public static func checkFileLength(_ bytes: Int64) throws {
+        guard bytes <= maxFileBytes else { throw BackupFormatError("Backup is too large") }
+    }
+}
+
 public enum BackupCodec {
     /// Guards against a hostile or corrupt zip expanding without limit.
-    public static let maxBundleUncompressedBytes: Int64 = 2 * 1024 * 1024 * 1024
+    public static let maxBundleUncompressedBytes: Int64 = BackupLimits.maxExpandedBytes
 
     // MARK: JSON
 
@@ -125,12 +139,18 @@ public enum BackupCodec {
 
     // MARK: Bundle (zip)
 
+    /// Writes `data.json` plus only the material files the rows still
+    /// reference. Unreferenced leftovers in the folder are never exported.
     public static func exportBundle(_ database: PatternsDatabase, materials: MaterialFileStore) throws -> Data {
         let json = try exportJSON(database)
+        let referenced = try database.queue.read { db in
+            try String.fetchAll(db, sql: "SELECT file_name FROM exposure_materials WHERE file_name IS NOT NULL")
+        }
         let archive = try Archive(accessMode: .create)
         try addEntry(archive, path: "data.json", data: Data(json.utf8))
-        for file in materials.allFiles() {
-            try addEntry(archive, path: "materials/\(file.lastPathComponent)", data: try Data(contentsOf: file))
+        for name in Set(referenced).sorted() {
+            guard let url = materials.resolve(name), FileManager.default.fileExists(atPath: url.path) else { continue }
+            try addEntry(archive, path: "materials/\(name)", data: try Data(contentsOf: url))
         }
         guard let data = archive.data else { throw BackupFormatError("Could not create backup archive") }
         return data
@@ -154,36 +174,68 @@ public enum BackupCodec {
     }
 
     static func extract(_ zip: Data, includeMaterials: Bool) throws -> ExtractedBundle {
+        try BackupLimits.checkFileLength(Int64(zip.count))
         let archive: Archive
         do {
             archive = try Archive(data: zip, accessMode: .read)
         } catch {
             throw BackupFormatError("Backup is not a valid archive")
         }
+
+        var entries = 0
+        var declared: Int64 = 0
+        for entry in archive {
+            entries += 1
+            guard entries <= BackupLimits.maxEntries else { throw BackupFormatError("Backup has too many entries") }
+            declared += Int64(clamping: entry.uncompressedSize)
+            if entry.type == .file, entry.path.hasPrefix("materials/") {
+                let name = String(entry.path.dropFirst("materials/".count))
+                // Reject the whole archive, as Flutter does, rather than
+                // skipping a name that would land outside the folder.
+                if !name.isEmpty, !MaterialFileStore.isSafeFileName(name) {
+                    throw BackupFormatError("Invalid material file name in backup")
+                }
+            }
+        }
+        guard declared <= maxBundleUncompressedBytes else { throw BackupFormatError("Backup is too large") }
+
+        // Counts the bytes actually produced, not the sizes the archive
+        // declares, so a lying header cannot get past the limit.
         var total: Int64 = 0
-        func read(_ entry: Entry) throws -> Data {
-            total += Int64(clamping: entry.uncompressedSize)
-            guard total <= maxBundleUncompressedBytes else { throw BackupFormatError("Backup is too large") }
+        func read(_ entry: Entry, limit: Int64) throws -> Data {
             var out = Data()
-            _ = try archive.extract(entry, skipCRC32: false) { chunk in out.append(chunk) }
+            _ = try archive.extract(entry, skipCRC32: false) { chunk in
+                total += Int64(chunk.count)
+                guard total <= maxBundleUncompressedBytes, Int64(out.count + chunk.count) <= limit else {
+                    throw BackupFormatError("Backup is too large")
+                }
+                out.append(chunk)
+            }
             return out
         }
 
         guard let dataEntry = archive.first(where: { $0.path == "data.json" }) else {
             throw BackupFormatError("Backup is missing data.json")
         }
-        guard let json = String(data: try read(dataEntry), encoding: .utf8) else {
+        guard Int64(clamping: dataEntry.uncompressedSize) <= BackupLimits.maxJSONBytes else {
+            throw BackupFormatError("Backup data is too large")
+        }
+        guard let json = String(data: try read(dataEntry, limit: BackupLimits.maxJSONBytes), encoding: .utf8) else {
             throw BackupFormatError("Backup data.json is not UTF-8")
         }
 
         var materials: [(String, Data)] = []
         if includeMaterials {
+            let root = try BackupValidator.decodeRoot(json)
+            try BackupValidator.validate(root)
+            var referenced = Set<String>()
+            for item in try BackupValidator.list(root, "exposure_materials") {
+                if case let .string(name)? = item["file_name"] { referenced.insert(name) }
+            }
             for entry in archive where entry.type == .file && entry.path.hasPrefix("materials/") {
                 let name = String(entry.path.dropFirst("materials/".count))
-                // Flutter skips an empty name; native also skips any name that
-                // would land outside the materials folder.
-                guard MaterialFileStore.isSafeFileName(name) else { continue }
-                materials.append((name, try read(entry)))
+                guard referenced.contains(name) else { continue }
+                materials.append((name, try read(entry, limit: maxBundleUncompressedBytes)))
             }
         }
         return ExtractedBundle(json: json, materials: materials)
@@ -193,14 +245,40 @@ public enum BackupCodec {
         try preview(json: try extract(zip, includeMaterials: false).json)
     }
 
-    /// Restores a bundle: rows first (all-or-nothing), then material files.
-    /// Existing material files that are not in the backup are left in place,
-    /// as Flutter does.
+    /// Restores a bundle. Everything is validated first, the media is
+    /// staged, the rows are replaced in one transaction, and only then does
+    /// the staged media replace the materials folder. A failure at any step
+    /// leaves the existing data in place, and no media from before a
+    /// successful restore survives it.
     public static func importBundle(_ zip: Data, into database: PatternsDatabase, materials: MaterialFileStore) throws {
         let bundle = try extract(zip, includeMaterials: true)
-        try importJSON(bundle.json, into: database)
-        for file in bundle.materials {
-            try materials.write(file.data, named: file.name)
+        try restore(json: bundle.json, media: bundle.materials, into: database, materials: materials)
+    }
+
+    /// Restores a JSON-only backup. It replaces every record, so the current
+    /// media is removed as well.
+    public static func restoreJSON(_ text: String, into database: PatternsDatabase, materials: MaterialFileStore) throws {
+        guard Int64(text.utf8.count) <= BackupLimits.maxJSONBytes else { throw BackupFormatError("Backup data is too large") }
+        try restore(json: text, media: [], into: database, materials: materials)
+    }
+
+    private static func restore(
+        json: String,
+        media: [(name: String, data: Data)],
+        into database: PatternsDatabase,
+        materials: MaterialFileStore
+    ) throws {
+        try BackupValidator.validate(try BackupValidator.decodeRoot(json))
+        let staging = try materials.beginStaging()
+        do {
+            for file in media {
+                try materials.stage(file.data, named: file.name, in: staging)
+            }
+            try importJSON(json, into: database)
+        } catch {
+            materials.discardStaging(staging)
+            throw error
         }
+        try materials.commitStaging(staging)
     }
 }
