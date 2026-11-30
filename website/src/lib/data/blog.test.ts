@@ -113,6 +113,8 @@ describe('blog posts', () => {
         .toBeLessThanOrEqual(0);
       expect(post.updated.localeCompare(post.date), `${post.slug} updated before date`)
         .toBeGreaterThanOrEqual(0);
+      expect(post.updated.localeCompare(today), `${post.slug} updated in the future`)
+        .toBeLessThanOrEqual(0);
     }
   });
 

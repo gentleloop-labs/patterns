@@ -3,6 +3,6 @@ Allow: /
 
 # Internal analytics QA harness. Not linked from anywhere and marked noindex;
 # disallowed here so it never enters an index even if a URL leaks.
-Disallow: /dev/
+# /dev/ pages are excluded by their noindex response and page metadata.
 
 Sitemap: https://patternsocd.com/sitemap.xml

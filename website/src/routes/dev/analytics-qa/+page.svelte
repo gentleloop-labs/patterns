@@ -23,7 +23,8 @@
    * click" observable — in the real pages the anchor navigates away and takes
    * the evidence with it.
    *
-   * Not linked from anywhere, `noindex`, and disallowed in robots.txt.
+   * Not linked from anywhere and excluded from indexing via page metadata and
+   * an X-Robots-Tag response header in production.
    */
 
   const placements: { placement: StorePlacement; note: string }[] = [

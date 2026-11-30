@@ -58,7 +58,7 @@ test.describe('analytics QA harness', () => {
     );
 
     const robots = await request.get('/robots.txt');
-    expect(await robots.text()).toContain('Disallow: /dev/');
+    expect(await robots.text()).not.toContain('Disallow: /dev/');
 
     const sitemap = await request.get('/sitemap.xml');
     expect(await sitemap.text()).not.toContain('/dev/');

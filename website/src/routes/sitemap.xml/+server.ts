@@ -1,4 +1,13 @@
-import { allTags, blogCategories, postsByDate, totalPages } from '$lib/data/blog';
+import {
+  allTags,
+  blogCategories,
+  postsByCategory,
+  postsByDate,
+  postsByTag,
+  postsForPage,
+  totalPages,
+  type BlogPost
+} from '$lib/data/blog';
 import { links } from '$lib/data/links';
 import type { RequestHandler } from './$types';
 
@@ -80,9 +89,14 @@ const staticEntries: Entry[] = [
   { path: 'privacy', lastmod: STATIC_LASTMOD, changefreq: 'monthly', priority: '0.5' }
 ];
 
-/** The blog index moves whenever a post lands, so it tracks the newest post. */
-const newestPostDate = postsByDate[0]?.updated ?? STATIC_LASTMOD;
-const collectionLastmod = newestPostDate > STATIC_LASTMOD ? newestPostDate : STATIC_LASTMOD;
+/** A collection changes when a post it actually displays is published or updated. */
+function latestPostChange(posts: BlogPost[], fallback = STATIC_LASTMOD): string {
+  if (posts.length === 0) return fallback;
+  return posts.reduce((latest, post) => {
+    const change = post.updated > post.date ? post.updated : post.date;
+    return change > latest ? change : latest;
+  }, '');
+}
 
 function escapeXml(value: string): string {
   return value
@@ -117,24 +131,28 @@ function renderEntry(entry: Entry): string {
 
 export const GET: RequestHandler = () => {
   const entries: Entry[] = [
-    ...staticEntries,
-    { path: 'blog', lastmod: collectionLastmod, changefreq: 'daily', priority: '0.7' },
+    ...staticEntries.map((entry) =>
+      entry.path === ''
+        ? { ...entry, lastmod: latestPostChange(postsForPage(1).slice(0, 3)) }
+        : entry
+    ),
+    { path: 'blog', lastmod: latestPostChange(postsForPage(1)), changefreq: 'daily', priority: '0.7' },
     // Page 1 is /blog, so paginated pages start at 2.
     ...Array.from({ length: Math.max(0, totalPages - 1) }, (_, i) => ({
       path: `blog/page/${i + 2}`,
-      lastmod: collectionLastmod,
+      lastmod: latestPostChange(postsForPage(i + 2)),
       changefreq: 'weekly' as const,
       priority: '0.4'
     })),
     ...allTags.map(({ tag }) => ({
       path: `blog/tag/${tag}`,
-      lastmod: collectionLastmod,
+      lastmod: latestPostChange(postsByTag(tag)),
       changefreq: 'weekly' as const,
       priority: '0.5'
     })),
     ...blogCategories.map((category) => ({
       path: `learn/${category.slug}`,
-      lastmod: collectionLastmod,
+      lastmod: latestPostChange(postsByCategory(category.slug)),
       changefreq: 'weekly' as const,
       priority: '0.7'
     })),

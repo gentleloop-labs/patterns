@@ -23,7 +23,10 @@ function toRfc822(isoDate: string): string {
 }
 
 export const GET: RequestHandler = () => {
-  const latest = postsByDate[0]?.updated;
+  const latest = postsByDate.reduce(
+    (date, post) => (post.updated > date ? post.updated : date),
+    ''
+  );
 
   const items = postsByDate
     .map(

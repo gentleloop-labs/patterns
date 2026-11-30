@@ -3,7 +3,7 @@
   import ContentContainer from '$lib/components/ContentContainer.svelte';
   import AnimatedOnScroll from '$lib/components/AnimatedOnScroll.svelte';
   import BlogList from '$lib/components/BlogList.svelte';
-  import { blogCategories, postsByDate, postsForPage, totalPages } from '$lib/data/blog';
+  import { blogCategories, postsForPage, totalPages } from '$lib/data/blog';
   import Footer from '$lib/sections/Footer.svelte';
   import { links } from '$lib/data/links';
   import { PenLine, ArrowRight } from 'lucide-svelte';
@@ -19,7 +19,8 @@
         'Plain-language guides to OCD subtypes and ERP, plus personal essays from the person building Patterns - someone who lives with OCD.',
       url: `${links.site}blog`,
       publisher: { '@type': 'Organization', name: 'MaskedSyntax', url: links.maskedsyntax },
-      blogPost: postsByDate.map((post) => ({
+      // Structured data describes the articles actually present on this page.
+      blogPost: pagePosts.map((post) => ({
         '@type': 'BlogPosting',
         headline: post.title,
         description: post.description,

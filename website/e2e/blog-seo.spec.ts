@@ -188,6 +188,19 @@ const newArticles = [
 ];
 
 test.describe('blog SEO', () => {
+  test('describes only the articles visible on the blog index', async ({ page }) => {
+    await page.goto('/blog');
+
+    const visiblePaths = await page.locator('.post-card h2 a').evaluateAll((links) =>
+      links.map((link) => (link as HTMLAnchorElement).pathname)
+    );
+    const structuredData = await page.locator('script[type="application/ld+json"]').allTextContents();
+    const blog = structuredData.map((text) => JSON.parse(text)).find((item) => item['@type'] === 'Blog');
+
+    expect(visiblePaths.length).toBeGreaterThan(0);
+    expect(blog.blogPost.map((post: { url: string }) => new URL(post.url).pathname)).toEqual(visiblePaths);
+  });
+
   test('renders concise metadata and an article-specific social card', async ({ page, request }) => {
     await page.goto(`/blog/${slug}`);
 
