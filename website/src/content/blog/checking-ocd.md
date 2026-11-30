@@ -45,6 +45,8 @@ When the loop waits until the lights are out, [OCD and sleep](/blog/ocd-and-slee
 
 If your doubt centers on whether a past event happened at all, see our guide to [false memory OCD](/blog/false-memory-ocd). The label describes an OCD pattern, not a way to determine whether a memory is true.
 
+For the experience of remembering a recent check but still not feeling sure, read [why a remembered check can remain uncertain](/blog/remember-checking-still-feel-unsure).
+
 ## The memory distrust finding
 
 This is the part worth understanding properly.

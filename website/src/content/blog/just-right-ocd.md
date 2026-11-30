@@ -58,6 +58,8 @@ A person editing a presentation may want it to meet a high standard. They can ex
 
 Research supports a relationship between not-just-right experiences, OCD features, and some forms of maladaptive perfectionism. It does not make them interchangeable. Perfectionism can exist without OCD, and many people with OCD are not especially orderly or exacting. The popular idea that OCD simply means liking things neat misses the distress, loss of control, and time consumed by the ritual.
 
+Sometimes the difficult part comes before an action begins. Our guide to [waiting for the right moment to start](/blog/ocd-waiting-for-the-right-moment-to-start) looks at how a task can acquire an extra starting rule.
+
 OCD is also different from obsessive-compulsive personality disorder, despite the similar names. A qualified clinician considers the broader pattern rather than diagnosing from one behavior. If repetitive movements are preceded mainly by a physical urge, a clinician may also consider a tic disorder. OCD, tic disorders, and sensory phenomena can overlap, which is another reason an assessment is more useful than trying to label the movement alone.
 
 ## Why repeating never finishes the job

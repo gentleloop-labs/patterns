@@ -47,6 +47,8 @@ Some compulsions are easy for another person to notice:
 - Repeating a movement, rewriting a line, or arranging an item until it feels “right.”
 - Asking the same question in new words after receiving an answer.
 
+If the familiar image of OCD as tidiness makes these examples surprising, our guide to [what people miss about OCD](/blog/ocd-isnt-just-being-neat) explains the wider pattern in everyday language.
+
 These examples appear in the [IOCDF's list of common compulsions](https://iocdf.org/about-OCD/). None is automatically an OCD symptom. Washing after handling raw food is normal hygiene; checking a critical work calculation can be necessary. The question is whether the response becomes driven by distress and difficult to stop even when the practical need has been addressed.
 
 Our guides to [checking OCD](/blog/checking-ocd) and [reassurance seeking](/blog/reassurance-seeking-ocd) examine two common ways a reasonable-looking action can grow into a ritual.
