@@ -70,7 +70,7 @@
             <BrandIcon icon={siApple} size={17} color="currentColor" />
             Patterns for iPhone
           </h2>
-          <p class="version">Version {ios.shortVersion} · Native app</p>
+          <p class="version">Version {ios.version} · Native app</p>
           <p class="shows">Watch each urge rise and fall · See what you have done</p>
           <StoreButton store="app_store" placement="hero" />
           <p class="requires">Requires {ios.requires}</p>
@@ -116,7 +116,7 @@
     <div class="mobile-stores" role="group" aria-label="Download Patterns">
       <div class="mobile-store">
         <StoreButton store="app_store" placement="hero" />
-        <p>iPhone · Version {ios.shortVersion} · {ios.requires}</p>
+        <p>iPhone · Version {ios.version} · {ios.requires}</p>
       </div>
       <div class="mobile-store">
         <StoreButton store="play_store" placement="hero" />
