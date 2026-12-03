@@ -416,14 +416,10 @@ class _PaywallSheetState extends State<PaywallSheet> {
             ),
           ),
           const SizedBox(height: 16),
+          // Restore lives in the "Already bought Pro?" row above.
           OutlinedButton(
             onPressed: _loadProduct,
             child: Text(strings.proPaywallTryAgainAction),
-          ),
-          const SizedBox(height: 8),
-          TextButton(
-            onPressed: _purchaseInFlight ? null : _onRestore,
-            child: Text(strings.proPaywallRestorePurchasesAction),
           ),
         ],
       );
@@ -448,11 +444,6 @@ class _PaywallSheetState extends State<PaywallSheet> {
                   )
                 : Text(buttonText),
           ),
-        ),
-        const SizedBox(height: 8),
-        TextButton(
-          onPressed: _purchaseInFlight ? null : _onRestore,
-          child: Text(strings.proPaywallRestorePurchasesAction),
         ),
       ],
     );

@@ -75,7 +75,7 @@ class _DebugFunnelScreenState extends State<DebugFunnelScreen> {
                     Text(
                       '${e.value}',
                       style: theme.textTheme.titleSmall?.copyWith(
-                        fontWeight: FontWeight.w800,
+                        fontWeight: FontWeight.w700,
                       ),
                     ),
                   ],

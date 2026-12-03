@@ -179,7 +179,7 @@ class ErpExercisesScreen extends ConsumerWidget {
                   child: Text(
                     context.l10n.erpPlanText('myPlans'),
                     style: theme.textTheme.titleMedium?.copyWith(
-                      fontWeight: FontWeight.w800,
+                      fontWeight: FontWeight.w700,
                     ),
                   ),
                 ),
@@ -227,7 +227,7 @@ class ErpExercisesScreen extends ConsumerWidget {
             Text(
               context.l10n.erpPlanText('recentPractice'),
               style: theme.textTheme.titleMedium?.copyWith(
-                fontWeight: FontWeight.w800,
+                fontWeight: FontWeight.w700,
               ),
             ),
             const SizedBox(height: 12),
@@ -299,7 +299,7 @@ class ErpExercisesScreen extends ConsumerWidget {
               sheetContext.l10n.erpPlanText('archiveTitle'),
               style: Theme.of(
                 sheetContext,
-              ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800),
+              ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700),
             ),
             const SizedBox(height: 10),
             Text(
@@ -459,7 +459,7 @@ class _ErpPlanEditorScreenState extends ConsumerState<ErpPlanEditorScreen> {
                   Text(
                     context.l10n.erpPlanText('exerciseType'),
                     style: theme.textTheme.titleSmall?.copyWith(
-                      fontWeight: FontWeight.w800,
+                      fontWeight: FontWeight.w700,
                     ),
                   ),
                   const SizedBox(height: 10),
@@ -496,7 +496,7 @@ class _ErpPlanEditorScreenState extends ConsumerState<ErpPlanEditorScreen> {
                   Text(
                     context.l10n.erpPlanText('defaultDuration'),
                     style: theme.textTheme.titleSmall?.copyWith(
-                      fontWeight: FontWeight.w800,
+                      fontWeight: FontWeight.w700,
                     ),
                   ),
                   const SizedBox(height: 10),
@@ -734,7 +734,7 @@ class _ErpPlanPracticeFlowState extends ConsumerState<ErpPlanPracticeFlow>
               context.l10n.erpFlowText('stopTitle'),
               style: Theme.of(
                 sheetContext,
-              ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800),
+              ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700),
             ),
             const SizedBox(height: 10),
             Text(
@@ -1003,7 +1003,7 @@ class _ErpPlanPracticeFlowState extends ConsumerState<ErpPlanPracticeFlow>
                   _completed ? 'completed' : 'early',
                 ),
                 style: theme.textTheme.headlineSmall?.copyWith(
-                  fontWeight: FontWeight.w900,
+                  fontWeight: FontWeight.w700,
                   height: 1.12,
                 ),
               ),
@@ -1028,7 +1028,7 @@ class _ErpPlanPracticeFlowState extends ConsumerState<ErpPlanPracticeFlow>
               Text(
                 context.l10n.erpFlowText('outcomeQuestion'),
                 style: theme.textTheme.titleSmall?.copyWith(
-                  fontWeight: FontWeight.w800,
+                  fontWeight: FontWeight.w700,
                 ),
               ),
               const SizedBox(height: 10),
@@ -1086,7 +1086,7 @@ class _Header extends StatelessWidget {
                 child: Text(
                   title,
                   style: theme.textTheme.headlineSmall?.copyWith(
-                    fontWeight: FontWeight.w900,
+                    fontWeight: FontWeight.w700,
                   ),
                 ),
               ),
@@ -1125,7 +1125,7 @@ class _SimpleHeader extends StatelessWidget {
               child: Text(
                 title,
                 style: theme.textTheme.titleLarge?.copyWith(
-                  fontWeight: FontWeight.w800,
+                  fontWeight: FontWeight.w700,
                 ),
               ),
             ),
@@ -1158,7 +1158,7 @@ class _EmptyPlansCard extends StatelessWidget {
           Text(
             context.l10n.erpPlanText('emptyTitle'),
             style: theme.textTheme.titleLarge?.copyWith(
-              fontWeight: FontWeight.w800,
+              fontWeight: FontWeight.w700,
             ),
           ),
           const SizedBox(height: 8),
@@ -1214,7 +1214,7 @@ class _PlanCard extends StatelessWidget {
                           plan.exerciseTitle,
                         ),
                         style: theme.textTheme.titleMedium?.copyWith(
-                          fontWeight: FontWeight.w800,
+                          fontWeight: FontWeight.w700,
                         ),
                       ),
                       const SizedBox(height: 4),
@@ -1355,7 +1355,7 @@ class _TemplatePill extends StatelessWidget {
               template.localizedTitle(context.l10n),
               style: theme.textTheme.labelLarge?.copyWith(
                 color: selected ? primary : theme.colorScheme.onSurface,
-                fontWeight: selected ? FontWeight.w900 : FontWeight.w700,
+                fontWeight: selected ? FontWeight.w700 : FontWeight.w600,
               ),
             ),
           ],
@@ -1380,7 +1380,7 @@ class _SelectedTemplatePanel extends StatelessWidget {
         Text(
           template.localizedTitle(context.l10n),
           style: theme.textTheme.titleMedium?.copyWith(
-            fontWeight: FontWeight.w900,
+            fontWeight: FontWeight.w700,
           ),
         ),
         const SizedBox(height: 4),
@@ -1443,7 +1443,7 @@ class _PracticeGuidePanel extends StatelessWidget {
                 child: Text(
                   context.l10n.erpPlanText('practiceGuide'),
                   style: theme.textTheme.titleSmall?.copyWith(
-                    fontWeight: FontWeight.w900,
+                    fontWeight: FontWeight.w700,
                   ),
                 ),
               ),
@@ -1489,7 +1489,7 @@ class _DurationBadge extends StatelessWidget {
         context.l10n.delayMinutes((seconds / 60).ceil()),
         style: theme.textTheme.labelMedium?.copyWith(
           color: theme.colorScheme.primary,
-          fontWeight: FontWeight.w900,
+          fontWeight: FontWeight.w700,
         ),
       ),
     );
@@ -1517,7 +1517,7 @@ class _CueChip extends StatelessWidget {
         label,
         style: theme.textTheme.labelMedium?.copyWith(
           color: theme.colorScheme.onSurface,
-          fontWeight: FontWeight.w800,
+          fontWeight: FontWeight.w700,
         ),
       ),
     );
@@ -1558,7 +1558,7 @@ class _RecentPracticeRow extends StatelessWidget {
                     session.exerciseTitle,
                   ),
                   style: theme.textTheme.titleSmall?.copyWith(
-                    fontWeight: FontWeight.w800,
+                    fontWeight: FontWeight.w700,
                   ),
                 ),
                 const SizedBox(height: 3),
@@ -1583,7 +1583,7 @@ class _RecentPracticeRow extends StatelessWidget {
             ratingChange,
             style: TextStyle(
               color: theme.colorScheme.primary,
-              fontWeight: FontWeight.w900,
+              fontWeight: FontWeight.w700,
             ),
           ),
         ],
@@ -1632,7 +1632,7 @@ class _LabeledTextField extends StatelessWidget {
         Text(
           label,
           style: theme.textTheme.titleSmall?.copyWith(
-            fontWeight: FontWeight.w800,
+            fontWeight: FontWeight.w700,
           ),
         ),
         const SizedBox(height: 8),
@@ -1677,7 +1677,7 @@ class _CommitmentCard extends StatelessWidget {
             label,
             style: theme.textTheme.labelLarge?.copyWith(
               color: theme.colorScheme.primary,
-              fontWeight: FontWeight.w900,
+              fontWeight: FontWeight.w700,
             ),
           ),
           const SizedBox(height: 8),
@@ -1746,7 +1746,7 @@ class _ReviewLine extends StatelessWidget {
           label,
           style: theme.textTheme.labelMedium?.copyWith(
             color: theme.colorScheme.primary,
-            fontWeight: FontWeight.w900,
+            fontWeight: FontWeight.w700,
           ),
         ),
         const SizedBox(height: 3),
@@ -1780,7 +1780,7 @@ class _RatingCard extends StatelessWidget {
             label,
             style: theme.textTheme.labelLarge?.copyWith(
               color: context.appColors.textSecondary,
-              fontWeight: FontWeight.w800,
+              fontWeight: FontWeight.w700,
               height: 1.25,
             ),
           ),
@@ -1790,7 +1790,7 @@ class _RatingCard extends StatelessWidget {
             style: TextStyle(
               color: theme.colorScheme.primary,
               fontSize: 28,
-              fontWeight: FontWeight.w900,
+              fontWeight: FontWeight.w700,
               height: 1,
             ),
           ),
@@ -1882,7 +1882,7 @@ class _CustomMinutes extends StatelessWidget {
               Text(
                 context.l10n.erpPlanText('customDuration'),
                 style: theme.textTheme.titleSmall?.copyWith(
-                  fontWeight: FontWeight.w800,
+                  fontWeight: FontWeight.w700,
                 ),
               ),
               const Spacer(),
@@ -1891,7 +1891,7 @@ class _CustomMinutes extends StatelessWidget {
                 style: TextStyle(
                   color: theme.colorScheme.primary,
                   fontSize: 18,
-                  fontWeight: FontWeight.w900,
+                  fontWeight: FontWeight.w700,
                 ),
               ),
             ],
@@ -1990,7 +1990,7 @@ class _SegmentChip extends StatelessWidget {
                 color: selected
                     ? theme.colorScheme.onPrimary
                     : context.appColors.textSecondary,
-                fontWeight: FontWeight.w800,
+                fontWeight: FontWeight.w700,
                 fontSize: 12,
               ),
             ),

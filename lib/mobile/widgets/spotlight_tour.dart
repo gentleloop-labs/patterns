@@ -280,7 +280,7 @@ class _TourBubble extends StatelessWidget {
                       style: TextStyle(
                         color: context.appColors.accent,
                         fontSize: 11,
-                        fontWeight: FontWeight.w900,
+                        fontWeight: FontWeight.w700,
                         letterSpacing: 0.5,
                       ),
                     ),
@@ -305,7 +305,7 @@ class _TourBubble extends StatelessWidget {
                   style: TextStyle(
                     color: context.appColors.textPrimary,
                     fontSize: 17,
-                    fontWeight: FontWeight.w800,
+                    fontWeight: FontWeight.w700,
                     height: 1.15,
                   ),
                 ),

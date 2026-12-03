@@ -241,7 +241,7 @@ class _CompulsionDelayFlowState extends ConsumerState<CompulsionDelayFlow>
               context.l10n.delayStopEarlyTitle,
               style: Theme.of(
                 sheetContext,
-              ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800),
+              ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700),
             ),
             const SizedBox(height: 10),
             Text(
@@ -389,7 +389,7 @@ class _CompulsionDelayFlowState extends ConsumerState<CompulsionDelayFlow>
               Text(
                 context.l10n.delayUrgeQuestion,
                 style: theme.textTheme.titleSmall?.copyWith(
-                  fontWeight: FontWeight.w800,
+                  fontWeight: FontWeight.w700,
                 ),
               ),
               const SizedBox(height: 9),
@@ -431,7 +431,7 @@ class _CompulsionDelayFlowState extends ConsumerState<CompulsionDelayFlow>
               Text(
                 context.l10n.delayDurationQuestion,
                 style: theme.textTheme.titleSmall?.copyWith(
-                  fontWeight: FontWeight.w800,
+                  fontWeight: FontWeight.w700,
                 ),
               ),
               const SizedBox(height: 12),
@@ -476,7 +476,7 @@ class _CompulsionDelayFlowState extends ConsumerState<CompulsionDelayFlow>
           Text(
             context.l10n.delayCountdownTitle,
             style: theme.textTheme.titleLarge?.copyWith(
-              fontWeight: FontWeight.w800,
+              fontWeight: FontWeight.w700,
             ),
           ),
           const SizedBox(height: 8),
@@ -564,7 +564,7 @@ class _CompulsionDelayFlowState extends ConsumerState<CompulsionDelayFlow>
               Text(
                 context.l10n.delayOutcomeQuestion,
                 style: theme.textTheme.titleSmall?.copyWith(
-                  fontWeight: FontWeight.w800,
+                  fontWeight: FontWeight.w700,
                 ),
               ),
               const SizedBox(height: 12),
@@ -576,7 +576,7 @@ class _CompulsionDelayFlowState extends ConsumerState<CompulsionDelayFlow>
               Text(
                 context.l10n.delayNoteLabel,
                 style: theme.textTheme.titleSmall?.copyWith(
-                  fontWeight: FontWeight.w800,
+                  fontWeight: FontWeight.w700,
                 ),
               ),
               const SizedBox(height: 9),
@@ -648,7 +648,7 @@ class _Header extends StatelessWidget {
               child: Text(
                 title,
                 style: theme.textTheme.titleLarge?.copyWith(
-                  fontWeight: FontWeight.w800,
+                  fontWeight: FontWeight.w700,
                 ),
               ),
             ),
@@ -688,7 +688,7 @@ class _UrgeCard extends StatelessWidget {
               Text(
                 label,
                 style: theme.textTheme.titleSmall?.copyWith(
-                  fontWeight: FontWeight.w800,
+                  fontWeight: FontWeight.w700,
                 ),
               ),
               TweenAnimationBuilder<double>(
@@ -707,7 +707,7 @@ class _UrgeCard extends StatelessWidget {
                     style: TextStyle(
                       color: _urgeColor(theme, rounded),
                       fontSize: 22,
-                      fontWeight: FontWeight.w900,
+                      fontWeight: FontWeight.w700,
                     ),
                     child: Text(
                       context.l10n.trackerDistressShortValue(rounded),
@@ -817,7 +817,7 @@ class _CustomMinutes extends StatelessWidget {
               Text(
                 context.l10n.delayCustomTitle,
                 style: theme.textTheme.titleSmall?.copyWith(
-                  fontWeight: FontWeight.w800,
+                  fontWeight: FontWeight.w700,
                 ),
               ),
               Text(
@@ -825,7 +825,7 @@ class _CustomMinutes extends StatelessWidget {
                 style: TextStyle(
                   color: theme.colorScheme.primary,
                   fontSize: 18,
-                  fontWeight: FontWeight.w900,
+                  fontWeight: FontWeight.w700,
                 ),
               ),
             ],
@@ -928,7 +928,7 @@ class _SegmentChip extends StatelessWidget {
                 color: selected
                     ? theme.colorScheme.onPrimary
                     : context.appColors.textSecondary,
-                fontWeight: FontWeight.w800,
+                fontWeight: FontWeight.w700,
                 fontSize: 13,
               ),
             ),

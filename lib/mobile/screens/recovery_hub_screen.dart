@@ -345,7 +345,7 @@ class _RecoveryHeader extends StatelessWidget {
           child: Text(
             context.l10n.recoveryTitle,
             style: theme.textTheme.headlineMedium?.copyWith(
-              fontWeight: FontWeight.w900,
+              fontWeight: FontWeight.w700,
               height: 1.05,
             ),
           ),
@@ -393,7 +393,7 @@ class _SosStrip extends StatelessWidget {
                 child: Text(
                   context.l10n.recoveryImmediateHelpTitle,
                   style: const TextStyle(
-                    fontWeight: FontWeight.w900,
+                    fontWeight: FontWeight.w700,
                     fontSize: 14,
                   ),
                 ),
@@ -404,19 +404,33 @@ class _SosStrip extends StatelessWidget {
           LayoutBuilder(
             builder: (context, constraints) {
               final stack = MediaQuery.textScalerOf(context).scale(1) > 1.3;
-              final width = stack
-                  ? constraints.maxWidth
-                  : (constraints.maxWidth - 16) / 3;
-              return Wrap(
-                spacing: 8,
-                runSpacing: 8,
-                children: [
-                  for (final tool in tools)
-                    SizedBox(
-                      width: width,
-                      child: _SosButton(tool: tool, onTap: () => onTap(tool)),
-                    ),
-                ],
+              if (stack) {
+                return Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    for (var i = 0; i < tools.length; i++) ...[
+                      if (i != 0) const SizedBox(height: 8),
+                      _SosButton(tool: tools[i], onTap: () => onTap(tools[i])),
+                    ],
+                  ],
+                );
+              }
+              // One row, every tile as tall as the tallest label needs.
+              return IntrinsicHeight(
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    for (var i = 0; i < tools.length; i++) ...[
+                      if (i != 0) const SizedBox(width: 8),
+                      Expanded(
+                        child: _SosButton(
+                          tool: tools[i],
+                          onTap: () => onTap(tools[i]),
+                        ),
+                      ),
+                    ],
+                  ],
+                ),
               );
             },
           ),
@@ -463,7 +477,7 @@ class _SosButton extends StatelessWidget {
                   title,
                   textAlign: TextAlign.center,
                   style: const TextStyle(
-                    fontWeight: FontWeight.w800,
+                    fontWeight: FontWeight.w700,
                     fontSize: 11,
                     height: 1.2,
                   ),
@@ -506,7 +520,7 @@ class _ToolSection extends StatelessWidget {
                 child: Text(
                   title,
                   style: const TextStyle(
-                    fontWeight: FontWeight.w900,
+                    fontWeight: FontWeight.w700,
                     fontSize: 16,
                   ),
                 ),
@@ -542,7 +556,7 @@ class _ToolList extends StatelessWidget {
       children: [
         for (var i = 0; i < tools.length; i++) ...[
           if (i != 0)
-            const Divider(height: 1, thickness: 1, color: Color(0xFF262521)),
+            Divider(height: 1, thickness: 1, color: context.appColors.border),
           _ToolRow(
             tool: tools[i],
             locked: tools[i].pro && !isPro,
@@ -610,7 +624,7 @@ class _ToolRow extends StatelessWidget {
                       Text(
                         title,
                         style: const TextStyle(
-                          fontWeight: FontWeight.w800,
+                          fontWeight: FontWeight.w700,
                           fontSize: 14,
                         ),
                       ),

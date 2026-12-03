@@ -35,7 +35,7 @@ class BehavioralExperimentsScreen extends ConsumerWidget {
                     child: Text(
                       strings.behavioralExperimentText('title'),
                       style: theme.textTheme.titleLarge?.copyWith(
-                        fontWeight: FontWeight.w800,
+                        fontWeight: FontWeight.w700,
                       ),
                     ),
                   ),
@@ -167,7 +167,7 @@ class BehavioralExperimentsScreen extends ConsumerWidget {
                     child: Text(
                       strings.behavioralExperimentText('deleteTitle'),
                       style: Theme.of(sheetContext).textTheme.titleLarge
-                          ?.copyWith(fontWeight: FontWeight.w800),
+                          ?.copyWith(fontWeight: FontWeight.w700),
                     ),
                   ),
                   const SizedBox(height: 10),
@@ -277,7 +277,7 @@ class _ExperimentCard extends StatelessWidget {
                                   status,
                                   style: theme.textTheme.labelMedium?.copyWith(
                                     color: theme.colorScheme.primary,
-                                    fontWeight: FontWeight.w800,
+                                    fontWeight: FontWeight.w700,
                                   ),
                                 ),
                               ],
@@ -286,7 +286,7 @@ class _ExperimentCard extends StatelessWidget {
                           Text(
                             confidence,
                             style: theme.textTheme.labelMedium?.copyWith(
-                              fontWeight: FontWeight.w800,
+                              fontWeight: FontWeight.w700,
                             ),
                           ),
                           Text(
@@ -376,7 +376,7 @@ class _LabeledBlock extends StatelessWidget {
           label.toUpperCase(),
           style: theme.textTheme.labelSmall?.copyWith(
             color: context.appColors.textSecondary,
-            fontWeight: FontWeight.w800,
+            fontWeight: FontWeight.w700,
             letterSpacing: 0.5,
           ),
         ),
@@ -412,7 +412,7 @@ class _EmptyState extends StatelessWidget {
             child: Text(
               strings.behavioralExperimentText('emptyTitle'),
               style: theme.textTheme.titleMedium?.copyWith(
-                fontWeight: FontWeight.w800,
+                fontWeight: FontWeight.w700,
               ),
             ),
           ),
@@ -598,7 +598,7 @@ class _BehavioralExperimentEditScreenState
                         _outcomeMode ? 'outcomeEditorTitle' : 'newEditorTitle',
                       ),
                       style: theme.textTheme.titleLarge?.copyWith(
-                        fontWeight: FontWeight.w800,
+                        fontWeight: FontWeight.w700,
                       ),
                     ),
                   ),
@@ -673,7 +673,7 @@ class _BehavioralExperimentEditScreenState
                                 Text(
                                   confidence,
                                   style: theme.textTheme.labelLarge?.copyWith(
-                                    fontWeight: FontWeight.w800,
+                                    fontWeight: FontWeight.w700,
                                   ),
                                 ),
                               ],
@@ -694,7 +694,7 @@ class _BehavioralExperimentEditScreenState
                                 Text(
                                   confidence,
                                   style: theme.textTheme.labelLarge?.copyWith(
-                                    fontWeight: FontWeight.w800,
+                                    fontWeight: FontWeight.w700,
                                   ),
                                 ),
                               ],

@@ -35,7 +35,7 @@ class ImplementationIntentionsScreen extends ConsumerWidget {
                     child: Text(
                       strings.implementationIntentionText('title'),
                       style: theme.textTheme.titleLarge?.copyWith(
-                        fontWeight: FontWeight.w800,
+                        fontWeight: FontWeight.w700,
                       ),
                     ),
                   ),
@@ -157,7 +157,7 @@ class ImplementationIntentionsScreen extends ConsumerWidget {
                     child: Text(
                       strings.implementationIntentionText('deleteTitle'),
                       style: Theme.of(sheetContext).textTheme.titleLarge
-                          ?.copyWith(fontWeight: FontWeight.w800),
+                          ?.copyWith(fontWeight: FontWeight.w700),
                     ),
                   ),
                   const SizedBox(height: 10),
@@ -260,7 +260,7 @@ class _EmptyState extends StatelessWidget {
             child: Text(
               strings.implementationIntentionText('emptyTitle'),
               style: theme.textTheme.titleMedium?.copyWith(
-                fontWeight: FontWeight.w800,
+                fontWeight: FontWeight.w700,
               ),
             ),
           ),
@@ -372,7 +372,7 @@ class _ImplementationIntentionEditScreenState
                     child: Text(
                       strings.implementationIntentionText('editorTitle'),
                       style: theme.textTheme.titleLarge?.copyWith(
-                        fontWeight: FontWeight.w800,
+                        fontWeight: FontWeight.w700,
                       ),
                     ),
                   ),

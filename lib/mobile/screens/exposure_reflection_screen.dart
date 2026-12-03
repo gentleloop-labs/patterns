@@ -35,7 +35,7 @@ class ExposureReflectionScreen extends ConsumerWidget {
                     child: Text(
                       strings.exposureReflectionText('title'),
                       style: theme.textTheme.titleLarge?.copyWith(
-                        fontWeight: FontWeight.w800,
+                        fontWeight: FontWeight.w700,
                       ),
                     ),
                   ),
@@ -157,7 +157,7 @@ class ExposureReflectionScreen extends ConsumerWidget {
                     child: Text(
                       strings.exposureReflectionText('deleteTitle'),
                       style: Theme.of(sheetContext).textTheme.titleLarge
-                          ?.copyWith(fontWeight: FontWeight.w800),
+                          ?.copyWith(fontWeight: FontWeight.w700),
                     ),
                   ),
                   const SizedBox(height: 10),
@@ -224,7 +224,7 @@ class _ReflectionCard extends StatelessWidget {
                       Text(
                         reflection.whatHappened,
                         style: theme.textTheme.titleMedium?.copyWith(
-                          fontWeight: FontWeight.w800,
+                          fontWeight: FontWeight.w700,
                           height: 1.3,
                         ),
                       ),
@@ -290,7 +290,7 @@ class _EmptyState extends StatelessWidget {
             child: Text(
               strings.exposureReflectionText('emptyTitle'),
               style: theme.textTheme.titleMedium?.copyWith(
-                fontWeight: FontWeight.w800,
+                fontWeight: FontWeight.w700,
               ),
             ),
           ),
@@ -411,7 +411,7 @@ class _ExposureReflectionEditScreenState
                     child: Text(
                       strings.exposureReflectionText('editorTitle'),
                       style: theme.textTheme.titleLarge?.copyWith(
-                        fontWeight: FontWeight.w800,
+                        fontWeight: FontWeight.w700,
                       ),
                     ),
                   ),

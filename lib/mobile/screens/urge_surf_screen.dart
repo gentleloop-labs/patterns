@@ -37,7 +37,7 @@ class UrgeSurfScreen extends ConsumerWidget {
                     child: Text(
                       strings.urgeSurfText('title'),
                       style: theme.textTheme.titleLarge?.copyWith(
-                        fontWeight: FontWeight.w800,
+                        fontWeight: FontWeight.w700,
                       ),
                     ),
                   ),
@@ -68,7 +68,7 @@ class UrgeSurfScreen extends ConsumerWidget {
               child: Text(
                 strings.urgeSurfText('historyTitle'),
                 style: theme.textTheme.titleMedium?.copyWith(
-                  fontWeight: FontWeight.w800,
+                  fontWeight: FontWeight.w700,
                 ),
               ),
             ),
@@ -155,7 +155,7 @@ class _SurfCard extends StatelessWidget {
                   child: Text(
                     trigger,
                     style: theme.textTheme.titleMedium?.copyWith(
-                      fontWeight: FontWeight.w800,
+                      fontWeight: FontWeight.w700,
                     ),
                   ),
                 ),
@@ -340,7 +340,7 @@ class _UrgeSurfFlowState extends ConsumerState<UrgeSurfFlow>
                 child: Text(
                   strings.urgeSurfText('setupTitle'),
                   style: theme.textTheme.titleLarge?.copyWith(
-                    fontWeight: FontWeight.w800,
+                    fontWeight: FontWeight.w700,
                   ),
                 ),
               ),
@@ -403,7 +403,7 @@ class _UrgeSurfFlowState extends ConsumerState<UrgeSurfFlow>
             strings.urgeSurfText('surfingTitle'),
             textAlign: TextAlign.center,
             style: theme.textTheme.titleLarge?.copyWith(
-              fontWeight: FontWeight.w800,
+              fontWeight: FontWeight.w700,
             ),
           ),
         ),
@@ -456,7 +456,7 @@ class _UrgeSurfFlowState extends ConsumerState<UrgeSurfFlow>
                       Text(
                         strings.urgeSurfTimerDisplay(mins, paddedSeconds),
                         style: theme.textTheme.displaySmall?.copyWith(
-                          fontWeight: FontWeight.w800,
+                          fontWeight: FontWeight.w700,
                           fontFamily: AppTheme.displayFamily,
                         ),
                       ),
@@ -505,7 +505,7 @@ class _UrgeSurfFlowState extends ConsumerState<UrgeSurfFlow>
           child: Text(
             strings.urgeSurfText('reflectionTitle'),
             style: theme.textTheme.titleLarge?.copyWith(
-              fontWeight: FontWeight.w800,
+              fontWeight: FontWeight.w700,
             ),
           ),
         ),
@@ -519,7 +519,7 @@ class _UrgeSurfFlowState extends ConsumerState<UrgeSurfFlow>
               Text(
                 strings.urgeSurfText('waveTitle'),
                 style: theme.textTheme.titleMedium?.copyWith(
-                  fontWeight: FontWeight.w800,
+                  fontWeight: FontWeight.w700,
                 ),
               ),
               const SizedBox(height: 8),

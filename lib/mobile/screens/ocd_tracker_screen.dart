@@ -236,7 +236,7 @@ class _OcdEventFlowState extends ConsumerState<OcdEventFlow> {
                           ? strings.trackerEditTitle
                           : strings.trackerAddTitle,
                       style: theme.textTheme.titleLarge?.copyWith(
-                        fontWeight: FontWeight.w800,
+                        fontWeight: FontWeight.w700,
                       ),
                     ),
                   ),
@@ -473,7 +473,7 @@ class _FilterChip extends StatelessWidget {
                   color: selected
                       ? theme.colorScheme.onPrimary
                       : context.appColors.textSecondary,
-                  fontWeight: FontWeight.w800,
+                  fontWeight: FontWeight.w700,
                   fontSize: 13,
                 ),
               ),
@@ -579,7 +579,7 @@ class _OcdEventCard extends ConsumerWidget {
                   strings.trackerDistressValue(entry.distressLevel),
                   style: TextStyle(
                     color: _distressColor(theme, entry.distressLevel),
-                    fontWeight: FontWeight.w800,
+                    fontWeight: FontWeight.w700,
                     fontSize: 13,
                   ),
                 ),
@@ -620,7 +620,7 @@ class _OcdEventCard extends ConsumerWidget {
               context.l10n.trackerDeleteTitle,
               style: Theme.of(
                 context,
-              ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800),
+              ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700),
             ),
             const SizedBox(height: 10),
             Text(
@@ -732,7 +732,7 @@ class _FlowField extends StatelessWidget {
           child: Text(
             label,
             style: theme.textTheme.titleSmall?.copyWith(
-              fontWeight: FontWeight.w800,
+              fontWeight: FontWeight.w700,
             ),
           ),
         ),
@@ -778,7 +778,7 @@ class _DistressCard extends StatelessWidget {
               Text(
                 strings.trackerDistressLabel,
                 style: theme.textTheme.titleSmall?.copyWith(
-                  fontWeight: FontWeight.w800,
+                  fontWeight: FontWeight.w700,
                 ),
               ),
               Text(
@@ -786,7 +786,7 @@ class _DistressCard extends StatelessWidget {
                 style: TextStyle(
                   color: _distressColor(theme, rounded),
                   fontSize: 22,
-                  fontWeight: FontWeight.w900,
+                  fontWeight: FontWeight.w700,
                 ),
               ),
             ],
@@ -866,7 +866,7 @@ class _PauseUrgePill extends StatelessWidget {
                       style: TextStyle(
                         color: theme.colorScheme.primary,
                         fontSize: 13,
-                        fontWeight: FontWeight.w800,
+                        fontWeight: FontWeight.w700,
                       ),
                     ),
                   ),
@@ -935,7 +935,7 @@ class _EmptyTrackState extends StatelessWidget {
           Text(
             context.l10n.trackerEmptyTitle,
             style: theme.textTheme.titleLarge?.copyWith(
-              fontWeight: FontWeight.w800,
+              fontWeight: FontWeight.w700,
             ),
           ),
           const SizedBox(height: 8),
@@ -988,7 +988,7 @@ TextStyle _screenTitle(ThemeData theme) {
   return TextStyle(
     fontFamily: AppTheme.sansFamily,
     fontSize: 28,
-    fontWeight: FontWeight.w800,
+    fontWeight: FontWeight.w700,
     height: 1.1,
     letterSpacing: -0.5,
     color: theme.colorScheme.onSurface,
