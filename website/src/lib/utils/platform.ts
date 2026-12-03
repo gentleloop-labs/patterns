@@ -7,7 +7,12 @@ export function isIOS(): boolean {
   if (typeof navigator === 'undefined') return false;
   return (
     /iPad|iPhone|iPod/.test(navigator.userAgent) ||
-    (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)
+    // iPadOS reports itself as a Mac; a touch screen with a coarse pointer
+    // tells it apart from a desktop Mac that happens to report touch points.
+    (navigator.platform === 'MacIntel' &&
+      navigator.maxTouchPoints > 1 &&
+      typeof window !== 'undefined' &&
+      window.matchMedia('(pointer: coarse)').matches)
   );
 }
 

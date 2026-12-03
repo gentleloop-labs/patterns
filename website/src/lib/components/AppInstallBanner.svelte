@@ -55,6 +55,9 @@
     position: fixed;
     left: 12px;
     right: 12px;
+    /* A compact card, not a full-width bar, on tablets and wide screens. */
+    max-width: 480px;
+    margin-inline: auto;
     bottom: calc(12px + env(safe-area-inset-bottom, 0px));
     z-index: 200;
     display: flex;

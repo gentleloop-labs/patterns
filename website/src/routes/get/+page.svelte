@@ -19,7 +19,7 @@
    */
   const platformScript =
     '(function(){var u=navigator.userAgent;var t=navigator.maxTouchPoints||0;' +
-    "var p=/Android/.test(u)?'android':(/iPad|iPhone|iPod/.test(u)||(navigator.platform==='MacIntel'&&t>1))?'ios':'desktop';" +
+    "var p=/Android/.test(u)?'android':(/iPad|iPhone|iPod/.test(u)||(navigator.platform==='MacIntel'&&t>1&&matchMedia('(pointer: coarse)').matches))?'ios':'desktop';" +
     "document.documentElement.setAttribute('data-platform',p);})();";
 
   onMount(() => {

@@ -296,7 +296,10 @@ function installUnloadHook() {
 export function deviceCategory(): 'mobile' | 'tablet' | 'desktop' {
   if (typeof navigator === 'undefined') return 'desktop';
   const ua = navigator.userAgent;
-  const iPadOS = navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1;
+  const iPadOS =
+    navigator.platform === 'MacIntel' &&
+    navigator.maxTouchPoints > 1 &&
+    window.matchMedia('(pointer: coarse)').matches;
   if (/iPad/.test(ua) || iPadOS) return 'tablet';
   if (/Android/.test(ua) && !/Mobile/.test(ua)) return 'tablet';
   if (/Android|iPhone|iPod|Mobi/.test(ua)) return 'mobile';
