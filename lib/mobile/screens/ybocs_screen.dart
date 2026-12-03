@@ -206,7 +206,7 @@ class _IntroView extends ConsumerWidget {
                 child: Text(
                   strings.ybocsText('title'),
                   style: theme.textTheme.titleLarge?.copyWith(
-                    fontWeight: FontWeight.w800,
+                    fontWeight: FontWeight.w700,
                   ),
                 ),
               ),
@@ -345,7 +345,7 @@ class _IntroPoint extends StatelessWidget {
             children: [
               Text(
                 title,
-                style: TextStyle(fontWeight: FontWeight.w800, fontSize: 15),
+                style: TextStyle(fontWeight: FontWeight.w700, fontSize: 15),
               ),
               const SizedBox(height: 3),
               Text(
@@ -380,7 +380,7 @@ class _HistorySection extends ConsumerWidget {
             header: true,
             child: Text(
               strings.ybocsText('historyTitle'),
-              style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 16),
+              style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 16),
             ),
           ),
           const SizedBox(height: 4),
@@ -489,7 +489,7 @@ class _HistoryRow extends StatelessWidget {
                   Text(
                     '$severity · ${assessment.totalScore}/40',
                     style: TextStyle(
-                      fontWeight: FontWeight.w800,
+                      fontWeight: FontWeight.w700,
                       fontSize: 13.5,
                     ),
                   ),
@@ -560,7 +560,7 @@ class _ChecklistView extends StatelessWidget {
                   child: Text(
                     strings.ybocsText('checklistTitle'),
                     style: theme.textTheme.titleLarge?.copyWith(
-                      fontWeight: FontWeight.w800,
+                      fontWeight: FontWeight.w700,
                     ),
                   ),
                 ),
@@ -636,7 +636,7 @@ class _GroupLabel extends StatelessWidget {
           header: true,
           child: Text(
             label,
-            style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 17),
+            style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 17),
           ),
         ),
         const SizedBox(height: 2),
@@ -680,7 +680,7 @@ class _CategoryBlock extends StatelessWidget {
               Expanded(
                 child: Text(
                   category.localizedTitle(strings),
-                  style: TextStyle(fontWeight: FontWeight.w800, fontSize: 14.5),
+                  style: TextStyle(fontWeight: FontWeight.w700, fontSize: 14.5),
                 ),
               ),
               if (count > 0)
@@ -700,7 +700,7 @@ class _CategoryBlock extends StatelessWidget {
                       context.formatInteger(count),
                       style: TextStyle(
                         color: theme.colorScheme.primary,
-                        fontWeight: FontWeight.w800,
+                        fontWeight: FontWeight.w700,
                         fontSize: 12,
                       ),
                     ),
@@ -765,7 +765,9 @@ class _CheckRow extends StatelessWidget {
                     border: Border.all(
                       color: checked
                           ? theme.colorScheme.primary
-                          : const Color(0xFF4A473F),
+                          : context.appColors.textSecondary.withValues(
+                              alpha: 0.5,
+                            ),
                       width: 1.5,
                     ),
                   ),
@@ -844,7 +846,7 @@ class _SeverityView extends StatelessWidget {
                     Text(
                       progress,
                       style: TextStyle(
-                        fontWeight: FontWeight.w800,
+                        fontWeight: FontWeight.w700,
                         fontSize: 15,
                       ),
                     ),
@@ -874,7 +876,7 @@ class _SeverityView extends StatelessWidget {
                 child: LinearProgressIndicator(
                   value: (index + 1) / total,
                   minHeight: 6,
-                  backgroundColor: const Color(0xFF2B2926),
+                  backgroundColor: context.appColors.input,
                   valueColor: AlwaysStoppedAnimation<Color>(
                     context.appColors.accent,
                   ),
@@ -891,7 +893,7 @@ class _SeverityView extends StatelessWidget {
               Text(
                 question.localizedPrompt(strings),
                 style: theme.textTheme.titleLarge?.copyWith(
-                  fontWeight: FontWeight.w800,
+                  fontWeight: FontWeight.w700,
                   height: 1.3,
                 ),
               ),
@@ -964,7 +966,9 @@ class _OptionRow extends StatelessWidget {
                   border: Border.all(
                     color: selected
                         ? theme.colorScheme.primary
-                        : const Color(0xFF4A473F),
+                        : context.appColors.textSecondary.withValues(
+                            alpha: 0.5,
+                          ),
                     width: 2,
                   ),
                 ),
@@ -1049,7 +1053,7 @@ class _ResultsView extends StatelessWidget {
                   child: Text(
                     strings.ybocsText('resultsTitle'),
                     style: theme.textTheme.titleLarge?.copyWith(
-                      fontWeight: FontWeight.w800,
+                      fontWeight: FontWeight.w700,
                     ),
                   ),
                 ),
@@ -1166,7 +1170,7 @@ class _SeverityCard extends StatelessWidget {
                   '$total',
                   style: TextStyle(
                     fontFamily: AppTheme.displayFamily,
-                    fontWeight: FontWeight.w800,
+                    fontWeight: FontWeight.w700,
                     fontSize: 52,
                     height: 1,
                     color: severity.color,
@@ -1196,7 +1200,7 @@ class _SeverityCard extends StatelessWidget {
                     severityLabel,
                     style: TextStyle(
                       color: severity.color,
-                      fontWeight: FontWeight.w900,
+                      fontWeight: FontWeight.w700,
                       fontSize: 14,
                     ),
                   ),
@@ -1238,7 +1242,7 @@ class _BreakdownCard extends StatelessWidget {
             header: true,
             child: Text(
               strings.ybocsText('breakdownTitle'),
-              style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 16),
+              style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 16),
             ),
           ),
           const SizedBox(height: 14),
@@ -1285,7 +1289,7 @@ class _ScoreBar extends StatelessWidget {
                 '$score/20',
                 style: TextStyle(
                   color: context.appColors.textSecondary,
-                  fontWeight: FontWeight.w800,
+                  fontWeight: FontWeight.w700,
                   fontSize: 12.5,
                 ),
               ),
@@ -1298,7 +1302,7 @@ class _ScoreBar extends StatelessWidget {
               child: LinearProgressIndicator(
                 value: score / 20,
                 minHeight: 8,
-                backgroundColor: const Color(0xFF2B2926),
+                backgroundColor: context.appColors.input,
                 valueColor: AlwaysStoppedAnimation<Color>(
                   context.appColors.accent,
                 ),
@@ -1338,7 +1342,7 @@ class _TypesCard extends StatelessWidget {
             header: true,
             child: Text(
               strings.ybocsText('typesTitle'),
-              style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 16),
+              style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 16),
             ),
           ),
           const SizedBox(height: 10),
@@ -1378,7 +1382,7 @@ class _ThemesCard extends StatelessWidget {
             header: true,
             child: Text(
               strings.ybocsText('themesTitle'),
-              style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 16),
+              style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 16),
             ),
           ),
           const SizedBox(height: 4),
@@ -1464,7 +1468,7 @@ class _NextStepsCard extends StatelessWidget {
                   child: Text(
                     strings.ybocsText('nextStepsTitle'),
                     style: const TextStyle(
-                      fontWeight: FontWeight.w900,
+                      fontWeight: FontWeight.w700,
                       fontSize: 15,
                     ),
                   ),

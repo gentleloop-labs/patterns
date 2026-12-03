@@ -362,7 +362,7 @@ class _WhatsNewFeatureTile extends StatelessWidget {
                   style: TextStyle(
                     color: context.appColors.textPrimary,
                     fontSize: 15,
-                    fontWeight: FontWeight.w800,
+                    fontWeight: FontWeight.w700,
                   ),
                 ),
                 const SizedBox(height: 4),
@@ -566,9 +566,7 @@ class _PrivacyScreenState extends ConsumerState<_PrivacyScreen>
         case LocalAuthExceptionCode.biometricHardwareTemporarilyUnavailable:
           // Fail closed: a temporary sensor problem must never unlock or
           // disable App Lock. Keep the cover and let the person retry.
-          setState(
-            () => _errorMessage = strings.appLockTemporarilyUnavailable,
-          );
+          setState(() => _errorMessage = strings.appLockTemporarilyUnavailable);
           break;
         case LocalAuthExceptionCode.noBiometricsEnrolled:
         case LocalAuthExceptionCode.noCredentialsSet:
@@ -1246,7 +1244,7 @@ class _FloatingTabBar extends StatelessWidget {
       ),
       _DockTabSpec(
         tab: _Tab.erp,
-        icon: Icons.self_improvement_rounded,
+        icon: LineIcons.seedling,
         label: context.l10n.navRecovery,
       ),
       _DockTabSpec(
@@ -1425,26 +1423,6 @@ class _SegmentTabItem extends StatelessWidget {
                       ),
                     ),
                   ),
-                  AnimatedPositioned(
-                    duration: duration,
-                    curve: Curves.easeOutCubic,
-                    top: 0,
-                    left: active ? 18 : 28,
-                    right: active ? 18 : 28,
-                    height: 3,
-                    child: AnimatedOpacity(
-                      opacity: active ? 1 : 0,
-                      duration: duration,
-                      child: DecoratedBox(
-                        decoration: BoxDecoration(
-                          color: activeColor,
-                          borderRadius: const BorderRadius.vertical(
-                            bottom: Radius.circular(999),
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
                   Center(
                     child: Padding(
                       padding: const EdgeInsets.fromLTRB(4, 9, 4, 6),
@@ -1471,8 +1449,8 @@ class _SegmentTabItem extends StatelessWidget {
                                 color: active ? activeColor : inactiveColor,
                                 fontSize: 10.5,
                                 fontWeight: active
-                                    ? FontWeight.w900
-                                    : FontWeight.w700,
+                                    ? FontWeight.w700
+                                    : FontWeight.w600,
                               ),
                               child: Text(
                                 spec.label,
@@ -1556,7 +1534,7 @@ class _ActionSheet extends StatelessWidget {
                       child: Text(
                         context.l10n.shellText('addPrompt'),
                         style: theme.textTheme.titleLarge?.copyWith(
-                          fontWeight: FontWeight.w800,
+                          fontWeight: FontWeight.w700,
                         ),
                       ),
                     ),

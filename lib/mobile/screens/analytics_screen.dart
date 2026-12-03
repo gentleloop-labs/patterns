@@ -299,21 +299,32 @@ class _ResponsiveCardPair extends StatelessWidget {
   final Widget first;
   final Widget second;
 
-  const _ResponsiveCardPair({required this.first, required this.second});
+  /// Stretch both cards to the taller one. Only for simple cards (no
+  /// charts), since it measures intrinsic heights.
+  final bool equalHeight;
+
+  const _ResponsiveCardPair({
+    required this.first,
+    required this.second,
+    this.equalHeight = false,
+  });
 
   @override
   Widget build(BuildContext context) {
     if (MediaQuery.textScalerOf(context).scale(1) > 1.3) {
       return Column(children: [first, const SizedBox(height: 12), second]);
     }
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
+    final row = Row(
+      crossAxisAlignment: equalHeight
+          ? CrossAxisAlignment.stretch
+          : CrossAxisAlignment.start,
       children: [
         Expanded(child: first),
         const SizedBox(width: 12),
         Expanded(child: second),
       ],
     );
+    return equalHeight ? IntrinsicHeight(child: row) : row;
   }
 }
 
@@ -371,6 +382,7 @@ class _ThoughtsDashboard extends StatelessWidget {
     return Column(
       children: [
         _ResponsiveCardPair(
+          equalHeight: true,
           first: _KpiCard(
             label: context.l10n.insightsObsessionsLogged,
             value: context.formatInteger(summary.thoughts),
@@ -393,6 +405,11 @@ class _ThoughtsDashboard extends StatelessWidget {
   }
 }
 
+/// Whether any urge intensity was actually recorded. Without it the average is
+/// a placeholder 0, which must not be shown as if it were measured.
+bool _hasUrgeData(RecoveryDashboardSummary summary) =>
+    summary.averageUrge > 0 || summary.urgeTrend.any((p) => p.value > 0);
+
 class _UrgesDashboard extends StatelessWidget {
   final RecoveryDashboardSummary summary;
   final bool calmInsightsEnabled;
@@ -407,6 +424,7 @@ class _UrgesDashboard extends StatelessWidget {
     return Column(
       children: [
         _ResponsiveCardPair(
+          equalHeight: true,
           first: _KpiCard(
             label: context.l10n.insightsCompulsions,
             value: context.formatInteger(summary.compulsions),
@@ -417,6 +435,7 @@ class _UrgesDashboard extends StatelessWidget {
             value: context.formatOneDecimal(summary.averageUrge),
             suffix: context.l10n.insightsOutOfTenShort,
             icon: LineIcons.lineChart,
+            empty: !_hasUrgeData(summary),
             delta: calmInsightsEnabled ? null : summary.urgeDelta,
           ),
         ),
@@ -517,7 +536,7 @@ class _RecoveryScoreCard extends StatelessWidget {
                       context.formatWholePercent(summary.recoveryScore),
                       style: theme.textTheme.displaySmall?.copyWith(
                         fontFamily: AppTheme.sansFamily,
-                        fontWeight: FontWeight.w900,
+                        fontWeight: FontWeight.w700,
                         letterSpacing: -0.4,
                       ),
                     ),
@@ -598,7 +617,9 @@ class _MoodCard extends StatelessWidget {
             height: 132,
             child: _MiniLineChart(
               semanticTitle: context.l10n.insightsMoodOverTime,
-              points: summary.moodTrend,
+              // With nothing recorded, mood falls back to a neutral 5 for
+              // every day; plotting that would show a line nobody recorded.
+              points: summary.hasAnyData ? summary.moodTrend : const [],
               minY: 0,
               maxY: 10,
               color: context.appColors.positive,
@@ -648,7 +669,7 @@ class _YbocsCard extends StatelessWidget {
                   Text(
                     context.formatInteger(latest.totalScore),
                     style: theme.textTheme.headlineMedium?.copyWith(
-                      fontWeight: FontWeight.w900,
+                      fontWeight: FontWeight.w700,
                       color: latest.severity.color,
                     ),
                   ),
@@ -689,7 +710,7 @@ class _YbocsCard extends StatelessWidget {
               Text(
                 context.formatInteger(latest.totalScore),
                 style: theme.textTheme.headlineMedium?.copyWith(
-                  fontWeight: FontWeight.w900,
+                  fontWeight: FontWeight.w700,
                   color: severity.color,
                 ),
               ),
@@ -756,6 +777,7 @@ class _UrgeIntensityCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final hasUrgeData = _hasUrgeData(summary);
     return _GlassCard(
       minHeight: wide ? null : 176,
       child: Column(
@@ -763,47 +785,51 @@ class _UrgeIntensityCard extends StatelessWidget {
         children: [
           _CardTitle(context.l10n.insightsAverageUrgeIntensity, info: true),
           const SizedBox(height: 10),
-          Wrap(
-            spacing: 5,
-            runSpacing: 4,
-            crossAxisAlignment: WrapCrossAlignment.end,
-            children: [
-              Text(
-                context.formatOneDecimal(summary.averageUrge),
-                style: theme.textTheme.headlineMedium?.copyWith(
-                  fontWeight: FontWeight.w900,
+          if (!hasUrgeData)
+            Text(context.l10n.insightsNoData, style: _mutedStyle)
+          else ...[
+            Wrap(
+              spacing: 5,
+              runSpacing: 4,
+              crossAxisAlignment: WrapCrossAlignment.end,
+              children: [
+                Text(
+                  context.formatOneDecimal(summary.averageUrge),
+                  style: theme.textTheme.headlineMedium?.copyWith(
+                    fontWeight: FontWeight.w700,
+                  ),
                 ),
-              ),
-              Padding(
-                padding: const EdgeInsets.only(left: 3, bottom: 4),
-                child: Text(
-                  context.l10n.insightsOutOfTenShort,
-                  style: _mutedStyle,
+                Padding(
+                  padding: const EdgeInsets.only(left: 3, bottom: 4),
+                  child: Text(
+                    context.l10n.insightsOutOfTenShort,
+                    style: _mutedStyle,
+                  ),
+                ),
+              ],
+            ),
+            if (!calmInsightsEnabled) ...[
+              const SizedBox(height: 4),
+              _DeltaLabel(
+                delta: summary.urgeDelta,
+                comparison: context.l10n.insightsComparedPreviousDays(
+                  summary.rangeDays,
                 ),
               ),
             ],
-          ),
-          if (!calmInsightsEnabled) ...[
-            const SizedBox(height: 4),
-            _DeltaLabel(
-              delta: summary.urgeDelta,
-              comparison: context.l10n.insightsComparedPreviousDays(
-                summary.rangeDays,
+            const SizedBox(height: 12),
+            SizedBox(
+              height: wide ? 132 : 64,
+              child: _MiniLineChart(
+                semanticTitle: context.l10n.insightsAverageUrgeIntensity,
+                points: summary.urgeTrend,
+                minY: 0,
+                maxY: 10,
+                color: context.appColors.accent,
+                bottomLabels: wide,
               ),
             ),
           ],
-          const SizedBox(height: 12),
-          SizedBox(
-            height: wide ? 132 : 64,
-            child: _MiniLineChart(
-              semanticTitle: context.l10n.insightsAverageUrgeIntensity,
-              points: summary.urgeTrend,
-              minY: 0,
-              maxY: 10,
-              color: context.appColors.accent,
-              bottomLabels: wide,
-            ),
-          ),
         ],
       ),
     );
@@ -839,7 +865,7 @@ class _ErpPracticeCard extends StatelessWidget {
               Text(
                 context.formatInteger(summary.erpPracticeCount),
                 style: theme.textTheme.headlineMedium?.copyWith(
-                  fontWeight: FontWeight.w900,
+                  fontWeight: FontWeight.w700,
                 ),
               ),
               Padding(
@@ -865,7 +891,10 @@ class _ErpPracticeCard extends StatelessWidget {
             height: wide ? 150 : 64,
             child: _MiniBarChart(
               semanticTitle: context.l10n.insightsErpPractice,
-              points: summary.erpTrend,
+              // Empty bars for zero sessions read as a broken chart.
+              points: summary.erpPracticeCount == 0
+                  ? const []
+                  : summary.erpTrend,
               bottomLabels: wide,
             ),
           ),
@@ -899,7 +928,7 @@ class _ConsistencyCard extends StatelessWidget {
                 Text(
                   context.formatWholePercent(summary.consistencyPercent),
                   style: theme.textTheme.headlineMedium?.copyWith(
-                    fontWeight: FontWeight.w900,
+                    fontWeight: FontWeight.w700,
                   ),
                 ),
                 const SizedBox(height: 4),
@@ -1008,7 +1037,7 @@ class _ThemeRow extends StatelessWidget {
             child: LinearProgressIndicator(
               value: theme.percent.clamp(0, 1),
               minHeight: 6,
-              backgroundColor: const Color(0xFF292927),
+              backgroundColor: context.appColors.input,
               valueColor: AlwaysStoppedAnimation<Color>(color),
             ),
           ),
@@ -1025,12 +1054,16 @@ class _KpiCard extends StatelessWidget {
   final IconData icon;
   final InsightDelta? delta;
 
+  /// Nothing recorded yet: show "No data yet" instead of a placeholder value.
+  final bool empty;
+
   const _KpiCard({
     required this.label,
     required this.value,
     required this.icon,
     this.suffix,
     this.delta,
+    this.empty = false,
   });
 
   @override
@@ -1042,25 +1075,33 @@ class _KpiCard extends StatelessWidget {
         children: [
           Icon(icon, color: context.appColors.accent, size: 22),
           const SizedBox(height: 14),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.end,
-            children: [
-              Text(
-                value,
-                style: theme.textTheme.headlineMedium?.copyWith(
-                  fontWeight: FontWeight.w900,
-                ),
+          if (empty)
+            Text(
+              context.l10n.insightsNoData,
+              style: theme.textTheme.titleMedium?.copyWith(
+                color: context.appColors.textSecondary,
               ),
-              if (suffix != null)
-                Padding(
-                  padding: const EdgeInsets.only(left: 3, bottom: 4),
-                  child: Text(suffix!, style: _mutedStyle),
+            )
+          else
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.end,
+              children: [
+                Text(
+                  value,
+                  style: theme.textTheme.headlineMedium?.copyWith(
+                    fontWeight: FontWeight.w700,
+                  ),
                 ),
-            ],
-          ),
+                if (suffix != null)
+                  Padding(
+                    padding: const EdgeInsets.only(left: 3, bottom: 4),
+                    child: Text(suffix!, style: _mutedStyle),
+                  ),
+              ],
+            ),
           const SizedBox(height: 4),
           Text(label, style: _mutedStyle),
-          if (delta != null) ...[
+          if (delta != null && !empty) ...[
             const SizedBox(height: 8),
             _DeltaLabel(
               delta: delta!,
@@ -1116,7 +1157,7 @@ class _RangeMenu extends StatelessWidget {
                 _rangeLabel(context, range),
                 style: TextStyle(
                   color: context.appColors.accent,
-                  fontWeight: FontWeight.w800,
+                  fontWeight: FontWeight.w700,
                   fontSize: 13,
                 ),
               ),
@@ -1134,50 +1175,118 @@ class _RangeMenu extends StatelessWidget {
   }
 }
 
-class _InsightSegmentedControl extends StatelessWidget {
+class _InsightSegmentedControl extends StatefulWidget {
   final _InsightTab tab;
   final ValueChanged<_InsightTab> onChanged;
 
   const _InsightSegmentedControl({required this.tab, required this.onChanged});
 
   @override
+  State<_InsightSegmentedControl> createState() =>
+      _InsightSegmentedControlState();
+}
+
+class _InsightSegmentedControlState extends State<_InsightSegmentedControl> {
+  final Map<_InsightTab, GlobalKey> _keys = {
+    for (final tab in _InsightTab.values) tab: GlobalKey(),
+  };
+
+  @override
+  void initState() {
+    super.initState();
+    _revealSelected();
+  }
+
+  @override
+  void didUpdateWidget(covariant _InsightSegmentedControl oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.tab != widget.tab) _revealSelected();
+  }
+
+  /// In the scrolling layout, slide the newly selected tab fully into view.
+  void _revealSelected() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final target = _keys[widget.tab]?.currentContext;
+      if (target == null || !mounted) return;
+      Scrollable.ensureVisible(
+        target,
+        alignment: 0.5,
+        duration: motionDisabled(context) ? Duration.zero : AppMotion.fast,
+        curve: Curves.easeOutCubic,
+      );
+    });
+  }
+
+  String _label(BuildContext context, _InsightTab tab) => switch (tab) {
+    _InsightTab.overview => context.l10n.insightsOverviewTab,
+    _InsightTab.thoughts => context.l10n.insightsObsessionsTab,
+    _InsightTab.urges => context.l10n.insightsCompulsionsTab,
+    _InsightTab.erp => context.l10n.insightsErpTab,
+  };
+
+  @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final stacked = MediaQuery.textScalerOf(context).scale(1) > 1.3;
-    final buttons = [
-      _SegmentButton(
-        label: context.l10n.insightsOverviewTab,
-        selected: tab == _InsightTab.overview,
-        onTap: () => onChanged(_InsightTab.overview),
-      ),
-      _SegmentButton(
-        label: context.l10n.insightsObsessionsTab,
-        selected: tab == _InsightTab.thoughts,
-        onTap: () => onChanged(_InsightTab.thoughts),
-      ),
-      _SegmentButton(
-        label: context.l10n.insightsCompulsionsTab,
-        selected: tab == _InsightTab.urges,
-        onTap: () => onChanged(_InsightTab.urges),
-      ),
-      _SegmentButton(
-        label: context.l10n.insightsErpTab,
-        selected: tab == _InsightTab.erp,
-        onTap: () => onChanged(_InsightTab.erp),
-      ),
-    ];
+    final labels = [for (final tab in _InsightTab.values) _label(context, tab)];
+    _SegmentButton button(_InsightTab tab, {required bool scrolling}) =>
+        _SegmentButton(
+          key: _keys[tab],
+          label: _label(context, tab),
+          selected: widget.tab == tab,
+          scrolling: scrolling,
+          onTap: () => widget.onChanged(tab),
+        );
     return Container(
       padding: const EdgeInsets.all(4),
       decoration: _premiumDecoration(theme, radius: 18),
-      child: stacked
-          ? Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: buttons,
-            )
-          : Row(
-              children: [for (final button in buttons) Expanded(child: button)],
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          // Always a single line. Equal-width segments when every label fits
+          // (allowing a slight shrink); otherwise the row scrolls sideways at
+          // natural widths, like a scrollable tab bar. Labels never wrap.
+          final segmentWidth =
+              constraints.maxWidth / labels.length -
+              _SegmentButton.horizontalPadding * 2;
+          if (_widestLabel(context, labels) * 0.85 <= segmentWidth) {
+            return Row(
+              children: [
+                for (final tab in _InsightTab.values)
+                  Expanded(child: button(tab, scrolling: false)),
+              ],
+            );
+          }
+          return SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: Row(
+              children: [
+                for (final tab in _InsightTab.values)
+                  button(tab, scrolling: true),
+              ],
             ),
+          );
+        },
+      ),
     );
+  }
+
+  static double _widestLabel(BuildContext context, List<String> labels) {
+    final scaler = MediaQuery.textScalerOf(context);
+    final direction = Directionality.of(context);
+    final style = DefaultTextStyle.of(
+      context,
+    ).style.merge(_SegmentButton.labelStyle);
+    var widest = 0.0;
+    for (final label in labels) {
+      final painter = TextPainter(
+        text: TextSpan(text: label, style: style),
+        textDirection: direction,
+        textScaler: scaler,
+        maxLines: 1,
+      )..layout();
+      widest = math.max(widest, painter.width);
+      painter.dispose();
+    }
+    return widest;
   }
 }
 
@@ -1186,11 +1295,23 @@ class _SegmentButton extends StatelessWidget {
   final bool selected;
   final VoidCallback onTap;
 
+  /// Natural-width segment inside the sideways-scrolling row.
+  final bool scrolling;
+
   const _SegmentButton({
+    super.key,
     required this.label,
     required this.selected,
     required this.onTap,
+    this.scrolling = false,
   });
+
+  static const double horizontalPadding = 4;
+  static const double scrollingHorizontalPadding = 16;
+  static const TextStyle labelStyle = TextStyle(
+    fontWeight: FontWeight.w700,
+    fontSize: 12,
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -1212,7 +1333,12 @@ class _SegmentButton extends StatelessWidget {
                   ? Duration.zero
                   : AppMotion.fast,
               alignment: Alignment.center,
-              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 10),
+              padding: EdgeInsets.symmetric(
+                horizontal: scrolling
+                    ? scrollingHorizontalPadding
+                    : horizontalPadding,
+                vertical: 10,
+              ),
               decoration: BoxDecoration(
                 color: segmentColors.background,
                 borderRadius: BorderRadius.circular(14),
@@ -1227,13 +1353,14 @@ class _SegmentButton extends StatelessWidget {
                       ]
                     : null,
               ),
-              child: Text(
-                label,
-                textAlign: TextAlign.center,
-                style: TextStyle(
-                  color: segmentColors.foreground,
-                  fontWeight: FontWeight.w800,
-                  fontSize: 12,
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(
+                  label,
+                  textAlign: TextAlign.center,
+                  maxLines: 1,
+                  softWrap: false,
+                  style: labelStyle.copyWith(color: segmentColors.foreground),
                 ),
               ),
             ),
@@ -1256,16 +1383,9 @@ class _SegmentButton extends StatelessWidget {
     );
   }
 
-  if (theme.brightness == Brightness.light) {
-    return (
-      background: theme.colorScheme.primary,
-      foreground: theme.colorScheme.onPrimary,
-    );
-  }
-
   return (
-    background: const Color(0xFF27251C),
-    foreground: theme.appColors.accent,
+    background: theme.colorScheme.primary,
+    foreground: theme.colorScheme.onPrimary,
   );
 }
 
@@ -1347,7 +1467,7 @@ class _CardTitle extends StatelessWidget {
         Flexible(
           child: Text(
             text,
-            style: TextStyle(fontSize: 13, fontWeight: FontWeight.w800),
+            style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700),
           ),
         ),
         if (info) ...[
@@ -1535,8 +1655,8 @@ class _MiniLineChart extends StatelessWidget {
             maxY: maxY,
             gridData: FlGridData(
               drawVerticalLine: false,
-              getDrawingHorizontalLine: (_) => const FlLine(
-                color: Color(0xFF33322F),
+              getDrawingHorizontalLine: (_) => FlLine(
+                color: context.appColors.border,
                 strokeWidth: 0.8,
                 dashArray: [4, 4],
               ),
@@ -1630,8 +1750,8 @@ class _MiniBarChart extends StatelessWidget {
             maxY: maxValue + 1,
             gridData: FlGridData(
               drawVerticalLine: false,
-              getDrawingHorizontalLine: (_) => const FlLine(
-                color: Color(0xFF33322F),
+              getDrawingHorizontalLine: (_) => FlLine(
+                color: context.appColors.border,
                 strokeWidth: 0.8,
                 dashArray: [4, 4],
               ),
@@ -1679,7 +1799,7 @@ class _MiniBarChart extends StatelessWidget {
                       backDrawRodData: BackgroundBarChartRodData(
                         show: true,
                         toY: maxValue + 1,
-                        color: const Color(0xFF292927),
+                        color: context.appColors.input,
                       ),
                     ),
                   ],
@@ -1739,7 +1859,7 @@ class _DotHeatmap extends StatelessWidget {
                     ),
                     color: i < values.length && values[i]
                         ? active
-                        : const Color(0xFF31302D),
+                        : context.appColors.input,
                     boxShadow: i < values.length && values[i]
                         ? [
                             BoxShadow(
@@ -1813,7 +1933,7 @@ TextStyle _screenTitle(ThemeData theme) {
   return TextStyle(
     fontFamily: AppTheme.sansFamily,
     fontSize: 28,
-    fontWeight: FontWeight.w900,
+    fontWeight: FontWeight.w700,
     height: 1.1,
     letterSpacing: -0.2,
     color: theme.colorScheme.onSurface,

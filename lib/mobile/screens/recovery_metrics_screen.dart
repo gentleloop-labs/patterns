@@ -41,7 +41,7 @@ class RecoveryMetricsScreen extends StatelessWidget {
                   child: Text(
                     context.l10n.recoveryMetricsTitle,
                     style: theme.textTheme.titleLarge?.copyWith(
-                      fontWeight: FontWeight.w800,
+                      fontWeight: FontWeight.w700,
                     ),
                   ),
                 ),
@@ -78,7 +78,7 @@ class RecoveryMetricsSection extends ConsumerWidget {
             Text(
               context.l10n.recoveryMetricsTitle,
               style: theme.textTheme.titleMedium?.copyWith(
-                fontWeight: FontWeight.w800,
+                fontWeight: FontWeight.w700,
               ),
             ),
             if (!isPro) const ProLockBadge(),
@@ -123,7 +123,7 @@ class _LockedTeaser extends StatelessWidget {
             Text(
               context.l10n.recoveryMetricsTeaserTitle,
               style: theme.textTheme.titleMedium?.copyWith(
-                fontWeight: FontWeight.w800,
+                fontWeight: FontWeight.w700,
               ),
             ),
             const SizedBox(height: 6),
@@ -254,7 +254,7 @@ class _StreakCard extends StatelessWidget {
               Text(
                 context.l10n.recoveryMetricsDayStreak(days),
                 style: theme.textTheme.headlineMedium?.copyWith(
-                  fontWeight: FontWeight.w900,
+                  fontWeight: FontWeight.w700,
                 ),
               ),
             ],
@@ -296,7 +296,7 @@ class _MetricCard extends StatelessWidget {
             value: value,
             fractionDigits: fractionDigits,
             style: theme.textTheme.headlineSmall?.copyWith(
-              fontWeight: FontWeight.w900,
+              fontWeight: FontWeight.w700,
             ),
           ),
           const SizedBox(height: 4),
@@ -333,7 +333,7 @@ class _WeeklyStrip extends StatelessWidget {
           Text(
             context.l10n.recoveryMetricsThisWeek,
             style: theme.textTheme.titleMedium?.copyWith(
-              fontWeight: FontWeight.w800,
+              fontWeight: FontWeight.w700,
             ),
           ),
           const SizedBox(height: 16),
@@ -400,7 +400,7 @@ class _EmptyMetrics extends StatelessWidget {
           Text(
             context.l10n.recoveryMetricsEmptyTitle,
             style: theme.textTheme.titleMedium?.copyWith(
-              fontWeight: FontWeight.w800,
+              fontWeight: FontWeight.w700,
             ),
           ),
           const SizedBox(height: 6),

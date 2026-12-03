@@ -58,7 +58,7 @@ class ExposureHierarchyScreen extends ConsumerWidget {
                     child: Text(
                       strings.exposureHierarchyText('title'),
                       style: theme.textTheme.titleLarge?.copyWith(
-                        fontWeight: FontWeight.w800,
+                        fontWeight: FontWeight.w700,
                       ),
                     ),
                   ),
@@ -159,7 +159,7 @@ class ExposureHierarchyScreen extends ConsumerWidget {
                 strings.exposureHierarchyText('archiveTitle'),
                 style: Theme.of(
                   sheetContext,
-                ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800),
+                ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700),
               ),
               const SizedBox(height: 10),
               Text(
@@ -269,7 +269,7 @@ class _HierarchyCard extends StatelessWidget {
                     Text(
                       hierarchy.title,
                       style: theme.textTheme.titleMedium?.copyWith(
-                        fontWeight: FontWeight.w800,
+                        fontWeight: FontWeight.w700,
                       ),
                     ),
                     const SizedBox(height: 4),
@@ -336,7 +336,7 @@ class _EmptyState extends StatelessWidget {
             child: Text(
               strings.exposureHierarchyText('emptyTitle'),
               style: theme.textTheme.titleMedium?.copyWith(
-                fontWeight: FontWeight.w800,
+                fontWeight: FontWeight.w700,
               ),
             ),
           ),
@@ -511,7 +511,7 @@ class _ExposureHierarchyBuilderScreenState
                     child: Text(
                       strings.exposureHierarchyText('newTitle'),
                       style: theme.textTheme.titleLarge?.copyWith(
-                        fontWeight: FontWeight.w800,
+                        fontWeight: FontWeight.w700,
                       ),
                     ),
                   ),
@@ -557,7 +557,7 @@ class _ExposureHierarchyBuilderScreenState
                     child: Text(
                       strings.exposureHierarchyText('stepsTitle'),
                       style: theme.textTheme.titleMedium?.copyWith(
-                        fontWeight: FontWeight.w800,
+                        fontWeight: FontWeight.w700,
                       ),
                     ),
                   ),
@@ -630,7 +630,7 @@ class _StepEditorCard extends StatelessWidget {
     final stepLabel = Text(
       strings.exposureStepLabel(index + 1),
       style: theme.textTheme.labelLarge?.copyWith(
-        fontWeight: FontWeight.w800,
+        fontWeight: FontWeight.w700,
         color: theme.colorScheme.primary,
       ),
     );
@@ -743,7 +743,7 @@ class ExposureHierarchyDetailScreen extends ConsumerWidget {
                         child: Text(
                           hierarchy.title,
                           style: theme.textTheme.titleLarge?.copyWith(
-                            fontWeight: FontWeight.w800,
+                            fontWeight: FontWeight.w700,
                           ),
                         ),
                       ),
@@ -874,7 +874,7 @@ class _ClimbStepCard extends StatelessWidget {
                       : Text(
                           '$number',
                           style: theme.textTheme.labelMedium?.copyWith(
-                            fontWeight: FontWeight.w800,
+                            fontWeight: FontWeight.w700,
                             color: theme.colorScheme.primary,
                           ),
                         ),
@@ -1084,7 +1084,7 @@ class _RatingSlider extends StatelessWidget {
             Text(
               context.l10n.exposureRating(roundedValue),
               style: theme.textTheme.labelLarge?.copyWith(
-                fontWeight: FontWeight.w800,
+                fontWeight: FontWeight.w700,
               ),
             ),
           ],
@@ -1133,7 +1133,7 @@ class _ProgressRing extends StatelessWidget {
               Text(
                 context.formatWholePercent(percent),
                 style: theme.textTheme.labelSmall?.copyWith(
-                  fontWeight: FontWeight.w800,
+                  fontWeight: FontWeight.w700,
                 ),
               ),
             ],

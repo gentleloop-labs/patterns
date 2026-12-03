@@ -69,7 +69,7 @@ Future<void> confirmExposureMaterialDelete(
                 strings.exposureMaterialsText('deleteTitle'),
                 style: Theme.of(
                   sheetContext,
-                ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800),
+                ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700),
               ),
             ),
             const SizedBox(height: 10),
@@ -155,7 +155,7 @@ class ExposureMaterialsScreen extends ConsumerWidget {
                     child: Text(
                       strings.exposureMaterialsText('title'),
                       style: theme.textTheme.titleLarge?.copyWith(
-                        fontWeight: FontWeight.w800,
+                        fontWeight: FontWeight.w700,
                       ),
                     ),
                   ),
@@ -285,7 +285,7 @@ class _EmptyState extends StatelessWidget {
             child: Text(
               strings.exposureMaterialsText('emptyTitle'),
               style: theme.textTheme.titleMedium?.copyWith(
-                fontWeight: FontWeight.w800,
+                fontWeight: FontWeight.w700,
               ),
             ),
           ),
@@ -343,7 +343,7 @@ class MaterialCard extends StatelessWidget {
                 child: Text(
                   material.title,
                   style: theme.textTheme.titleMedium?.copyWith(
-                    fontWeight: FontWeight.w800,
+                    fontWeight: FontWeight.w700,
                   ),
                 ),
               ),
@@ -414,7 +414,7 @@ class MaterialCard extends StatelessWidget {
                   material.title,
                   style: Theme.of(
                     sheetContext,
-                  ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800),
+                  ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700),
                 ),
                 const SizedBox(height: 12),
                 Text(
@@ -675,9 +675,7 @@ class _ExposureMaterialEditScreenState
     _timer?.cancel();
     final scratch = _scratchPath;
     _scratchPath = null;
-    unawaited(
-      _recorder.dispose().whenComplete(() => _deleteScratch(scratch)),
-    );
+    unawaited(_recorder.dispose().whenComplete(() => _deleteScratch(scratch)));
     // Android's picker caches a private copy of a chosen image.
     if (_pickedImagePath != null) unawaited(_clearPickerCache());
     super.dispose();
@@ -883,7 +881,7 @@ class _ExposureMaterialEditScreenState
                         _typeLabel(context, widget.type),
                       ),
                       style: theme.textTheme.titleLarge?.copyWith(
-                        fontWeight: FontWeight.w800,
+                        fontWeight: FontWeight.w700,
                       ),
                     ),
                   ),
@@ -980,7 +978,7 @@ class _ExposureMaterialEditScreenState
             Text(
               context.l10n.exposureRecordingSeconds(_elapsed),
               style: theme.textTheme.titleMedium?.copyWith(
-                fontWeight: FontWeight.w800,
+                fontWeight: FontWeight.w700,
                 color: context.appColors.negative,
               ),
             ),

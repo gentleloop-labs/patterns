@@ -173,7 +173,7 @@ class _PromiseView extends StatelessWidget {
               style: theme.textTheme.labelMedium?.copyWith(
                 color: context.appColors.accent,
                 letterSpacing: 3,
-                fontWeight: FontWeight.w800,
+                fontWeight: FontWeight.w700,
               ),
             ),
           ),

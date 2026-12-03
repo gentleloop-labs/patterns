@@ -36,7 +36,7 @@ class EmergencyToolkitScreen extends StatelessWidget {
                     child: Text(
                       strings.emergencyToolkitText('title'),
                       style: theme.textTheme.titleLarge?.copyWith(
-                        fontWeight: FontWeight.w800,
+                        fontWeight: FontWeight.w700,
                       ),
                     ),
                   ),
@@ -60,7 +60,7 @@ class EmergencyToolkitScreen extends StatelessWidget {
                     child: Text(
                       strings.emergencyToolkitText('pauseTitle'),
                       style: theme.textTheme.titleMedium?.copyWith(
-                        fontWeight: FontWeight.w800,
+                        fontWeight: FontWeight.w700,
                       ),
                     ),
                   ),
@@ -119,7 +119,7 @@ class EmergencyToolkitScreen extends StatelessWidget {
               child: Text(
                 strings.emergencyToolkitText('remindersTitle'),
                 style: theme.textTheme.titleMedium?.copyWith(
-                  fontWeight: FontWeight.w800,
+                  fontWeight: FontWeight.w700,
                 ),
               ),
             ),
@@ -196,7 +196,7 @@ class _ActionTile extends StatelessWidget {
                     Text(
                       title,
                       style: theme.textTheme.titleMedium?.copyWith(
-                        fontWeight: FontWeight.w800,
+                        fontWeight: FontWeight.w700,
                       ),
                     ),
                     const SizedBox(height: 2),
@@ -302,7 +302,7 @@ class _BreathingScreenState extends State<BreathingScreen> {
                       child: Text(
                         strings.emergencyToolkitText('breathe'),
                         style: theme.textTheme.titleLarge?.copyWith(
-                          fontWeight: FontWeight.w800,
+                          fontWeight: FontWeight.w700,
                         ),
                       ),
                     ),
@@ -348,7 +348,7 @@ class _BreathingScreenState extends State<BreathingScreen> {
                               child: Text(
                                 phaseLabel,
                                 style: theme.textTheme.titleMedium?.copyWith(
-                                  fontWeight: FontWeight.w800,
+                                  fontWeight: FontWeight.w700,
                                   color: theme.colorScheme.primary,
                                 ),
                               ),

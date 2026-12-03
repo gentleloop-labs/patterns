@@ -58,7 +58,7 @@ class ResponsePreventionScreen extends ConsumerWidget {
                     child: Text(
                       strings.responsePreventionText('title'),
                       style: theme.textTheme.titleLarge?.copyWith(
-                        fontWeight: FontWeight.w800,
+                        fontWeight: FontWeight.w700,
                       ),
                     ),
                   ),
@@ -151,7 +151,7 @@ class ResponsePreventionScreen extends ConsumerWidget {
                   strings.responsePreventionText('deleteTitle'),
                   style: Theme.of(
                     sheetContext,
-                  ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800),
+                  ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700),
                 ),
               ),
               const SizedBox(height: 10),
@@ -251,7 +251,7 @@ class _LogCard extends StatelessWidget {
                     outcome,
                     style: theme.textTheme.labelMedium?.copyWith(
                       color: color,
-                      fontWeight: FontWeight.w800,
+                      fontWeight: FontWeight.w700,
                     ),
                   ),
                 ),
@@ -335,7 +335,7 @@ class _EmptyState extends StatelessWidget {
             child: Text(
               strings.responsePreventionText('emptyTitle'),
               style: theme.textTheme.titleMedium?.copyWith(
-                fontWeight: FontWeight.w800,
+                fontWeight: FontWeight.w700,
               ),
             ),
           ),
@@ -447,7 +447,7 @@ class _ResponsePreventionLogScreenState
                     child: Text(
                       strings.responsePreventionText('editorTitle'),
                       style: theme.textTheme.titleLarge?.copyWith(
-                        fontWeight: FontWeight.w800,
+                        fontWeight: FontWeight.w700,
                       ),
                     ),
                   ),

@@ -320,7 +320,7 @@ class SettingsScreen extends ConsumerWidget {
                 strings.settingsText('exportPromptTitle'),
                 style: Theme.of(
                   context,
-                ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800),
+                ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700),
               ),
             ),
             const SizedBox(height: 10),
@@ -391,7 +391,7 @@ class SettingsScreen extends ConsumerWidget {
                 strings.settingsText('importPromptTitle'),
                 style: Theme.of(
                   context,
-                ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800),
+                ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700),
               ),
             ),
             const SizedBox(height: 10),
@@ -526,7 +526,7 @@ class SettingsScreen extends ConsumerWidget {
                 strings.settingsText('importPreviewTitle'),
                 style: Theme.of(
                   context,
-                ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800),
+                ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700),
               ),
             ),
             const SizedBox(height: 10),
@@ -729,7 +729,7 @@ class SettingsScreen extends ConsumerWidget {
                 strings.settingsText('wipePromptTitle'),
                 style: Theme.of(
                   context,
-                ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800),
+                ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700),
               ),
             ),
             const SizedBox(height: 10),
@@ -991,7 +991,7 @@ class SettingsScreen extends ConsumerWidget {
                 strings.privacySafetyTitle,
                 style: Theme.of(
                   context,
-                ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800),
+                ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700),
               ),
             ),
             const SizedBox(height: 12),
@@ -1193,7 +1193,7 @@ class _SettingsItem extends StatelessWidget {
                       Text(
                         title,
                         style: theme.textTheme.titleMedium?.copyWith(
-                          fontWeight: FontWeight.w800,
+                          fontWeight: FontWeight.w700,
                         ),
                       ),
                       const SizedBox(height: 4),
@@ -1369,7 +1369,7 @@ class _SettingsSwitchItem extends StatelessWidget {
                     Text(
                       title,
                       style: theme.textTheme.titleMedium?.copyWith(
-                        fontWeight: FontWeight.w800,
+                        fontWeight: FontWeight.w700,
                       ),
                     ),
                     const SizedBox(height: 4),
@@ -1470,7 +1470,7 @@ Widget _sectionHeading(BuildContext context, String text) {
       text,
       style: Theme.of(
         context,
-      ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800),
+      ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
     ),
   );
 }
@@ -1479,7 +1479,7 @@ TextStyle _screenTitle(ThemeData theme) {
   return TextStyle(
     fontFamily: AppTheme.sansFamily,
     fontSize: 28,
-    fontWeight: FontWeight.w800,
+    fontWeight: FontWeight.w700,
     height: 1.1,
     letterSpacing: -0.5,
     color: theme.colorScheme.onSurface,

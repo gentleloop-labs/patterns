@@ -418,7 +418,7 @@ class _ProProgressionCard extends StatelessWidget {
                   Text(
                     strings.todayProTitle,
                     style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                      fontWeight: FontWeight.w800,
+                      fontWeight: FontWeight.w700,
                     ),
                   ),
                   const SizedBox(height: 3),
@@ -469,7 +469,7 @@ class _HomeHeader extends StatelessWidget {
             style: TextStyle(
               fontFamily: AppTheme.sansFamily,
               fontSize: 23,
-              fontWeight: FontWeight.w900,
+              fontWeight: FontWeight.w700,
               letterSpacing: -0.4,
               color: context.appColors.accent,
               height: 1.12,
@@ -511,7 +511,7 @@ class _HomeHeader extends StatelessWidget {
                     '$streak',
                     style: TextStyle(
                       color: context.appColors.accent,
-                      fontWeight: FontWeight.w900,
+                      fontWeight: FontWeight.w700,
                       fontSize: 14,
                     ),
                   ),
@@ -620,7 +620,7 @@ class _CalmActivityCard extends StatelessWidget {
                       child: Text(
                         strings.calmRecentActivityTitle,
                         style: theme.textTheme.titleMedium?.copyWith(
-                          fontWeight: FontWeight.w800,
+                          fontWeight: FontWeight.w700,
                         ),
                       ),
                     ),
@@ -693,7 +693,7 @@ class _HomeScoreCard extends StatelessWidget {
           style: TextStyle(
             color: context.appColors.accent,
             fontSize: 11,
-            fontWeight: FontWeight.w900,
+            fontWeight: FontWeight.w700,
             letterSpacing: 0.6,
           ),
         ),
@@ -705,7 +705,7 @@ class _HomeScoreCard extends StatelessWidget {
           style: TextStyle(
             color: context.appColors.textPrimary,
             fontSize: 18,
-            fontWeight: FontWeight.w800,
+            fontWeight: FontWeight.w700,
             height: 1.18,
           ),
         ),
@@ -726,7 +726,7 @@ class _HomeScoreCard extends StatelessWidget {
           style: TextStyle(
             color: context.appColors.accent,
             fontSize: 12,
-            fontWeight: FontWeight.w800,
+            fontWeight: FontWeight.w700,
           ),
         ),
       ],
@@ -799,7 +799,7 @@ class _HomeScoreCard extends StatelessWidget {
                 style: TextStyle(
                   color: context.appColors.accent,
                   fontSize: 11,
-                  fontWeight: FontWeight.w900,
+                  fontWeight: FontWeight.w700,
                   letterSpacing: 0.6,
                 ),
               ),
@@ -809,7 +809,7 @@ class _HomeScoreCard extends StatelessWidget {
                 style: TextStyle(
                   color: context.appColors.textPrimary,
                   fontSize: 18,
-                  fontWeight: FontWeight.w800,
+                  fontWeight: FontWeight.w700,
                   height: 1.18,
                 ),
               ),
@@ -878,7 +878,7 @@ class _HomeScoreRing extends StatelessWidget {
                     style: TextStyle(
                       color: context.appColors.textPrimary,
                       fontSize: 31,
-                      fontWeight: FontWeight.w800,
+                      fontWeight: FontWeight.w700,
                       height: 1,
                     ),
                   ),
@@ -888,7 +888,7 @@ class _HomeScoreRing extends StatelessWidget {
                     style: TextStyle(
                       color: context.appColors.accent,
                       fontSize: 11,
-                      fontWeight: FontWeight.w800,
+                      fontWeight: FontWeight.w700,
                     ),
                   ),
                 ],
@@ -984,7 +984,7 @@ class _NextStepCard extends StatelessWidget {
                 style: TextStyle(
                   color: context.appColors.accent,
                   fontSize: 11,
-                  fontWeight: FontWeight.w900,
+                  fontWeight: FontWeight.w700,
                   letterSpacing: 0.6,
                 ),
               ),
@@ -994,7 +994,7 @@ class _NextStepCard extends StatelessWidget {
                 style: TextStyle(
                   color: context.appColors.textPrimary,
                   fontSize: 18,
-                  fontWeight: FontWeight.w800,
+                  fontWeight: FontWeight.w700,
                   height: 1.15,
                 ),
               ),
@@ -1077,7 +1077,7 @@ class _HomeSectionHeader extends StatelessWidget {
             style: TextStyle(
               color: context.appColors.textPrimary,
               fontSize: 17,
-              fontWeight: FontWeight.w800,
+              fontWeight: FontWeight.w700,
             ),
           ),
         ),
@@ -1090,7 +1090,7 @@ class _HomeSectionHeader extends StatelessWidget {
             ),
             child: Text(
               actionLabel!,
-              style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w800),
+              style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700),
             ),
           ),
       ],
@@ -1151,7 +1151,7 @@ class _ContinuePracticeCard extends StatelessWidget {
           style: TextStyle(
             color: context.appColors.textPrimary,
             fontSize: 16,
-            fontWeight: FontWeight.w800,
+            fontWeight: FontWeight.w700,
           ),
         ),
         const SizedBox(height: 4),
@@ -1338,24 +1338,28 @@ class _QuickActionGrid extends StatelessWidget {
       title: strings.navJournal,
       subtitle: strings.todayJournalBody,
       onTap: onJournal,
+      minHeight: 98,
     );
     final erp = _QuickActionTile(
       icon: LineIcons.bullseye,
       title: strings.todayStartErp,
       subtitle: strings.todayBuildToleranceBody,
       onTap: onErp,
+      minHeight: 98,
     );
     final exposure = _QuickActionTile(
       icon: LineIcons.layerGroup,
       title: strings.todayExposureTools,
       subtitle: strings.todayExposureToolsBody,
       onTap: onExposureTools,
+      minHeight: 98,
     );
     final insights = _QuickActionTile(
       icon: LineIcons.barChart,
       title: strings.navInsights,
       subtitle: strings.todayInsightsBody,
       onTap: onInsights,
+      minHeight: 98,
     );
     if (_usesLargeText(context)) {
       return Column(
@@ -1398,11 +1402,16 @@ class _QuickActionTile extends StatelessWidget {
   final String subtitle;
   final VoidCallback onTap;
 
+  /// Equalises tile heights in the two-column grid. Left null in a single
+  /// column, where a fixed height only adds empty space under the text.
+  final double? minHeight;
+
   const _QuickActionTile({
     required this.icon,
     required this.title,
     required this.subtitle,
     required this.onTap,
+    this.minHeight,
   });
 
   @override
@@ -1415,13 +1424,18 @@ class _QuickActionTile extends StatelessWidget {
       child: PressScale(
         onTap: onTap,
         child: Container(
-          constraints: const BoxConstraints(minHeight: 98),
+          constraints: BoxConstraints(minHeight: minHeight ?? 0),
           padding: const EdgeInsets.all(14),
           decoration: _homeCardDecoration(Theme.of(context), radius: 16),
           child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
+            crossAxisAlignment: minHeight == null
+                ? CrossAxisAlignment.center
+                : CrossAxisAlignment.start,
             children: [
-              Icon(icon, color: context.appColors.accent, size: 27),
+              SizedBox(
+                width: _homeLeadingIconWidth,
+                child: Icon(icon, color: context.appColors.accent, size: 27),
+              ),
               const SizedBox(width: 12),
               Expanded(
                 child: Column(
@@ -1432,7 +1446,7 @@ class _QuickActionTile extends StatelessWidget {
                       style: TextStyle(
                         color: context.appColors.textPrimary,
                         fontSize: 14,
-                        fontWeight: FontWeight.w800,
+                        fontWeight: FontWeight.w700,
                         height: 1.05,
                       ),
                     ),
@@ -1483,10 +1497,13 @@ class _SelfCheckRow extends StatelessWidget {
           decoration: _homeCardDecoration(Theme.of(context), radius: 16),
           child: Row(
             children: [
-              Icon(
-                LineIcons.clipboardList,
-                color: context.appColors.textSecondary,
-                size: 22,
+              SizedBox(
+                width: _homeLeadingIconWidth,
+                child: Icon(
+                  LineIcons.clipboardList,
+                  color: context.appColors.textSecondary,
+                  size: 22,
+                ),
               ),
               const SizedBox(width: 12),
               Expanded(
@@ -1538,10 +1555,13 @@ class _InsightsPlaceholder extends StatelessWidget {
       decoration: _homeCardDecoration(Theme.of(context), radius: 16),
       child: Row(
         children: [
-          Icon(
-            LineIcons.lineChart,
-            color: context.appColors.textSecondary.withValues(alpha: 0.8),
-            size: 20,
+          SizedBox(
+            width: _homeLeadingIconWidth,
+            child: Icon(
+              LineIcons.lineChart,
+              color: context.appColors.textSecondary.withValues(alpha: 0.8),
+              size: 20,
+            ),
           ),
           const SizedBox(width: 12),
           Expanded(
@@ -1579,7 +1599,7 @@ class _DailyCheckInCard extends StatelessWidget {
           style: TextStyle(
             color: context.appColors.textPrimary,
             fontSize: 16,
-            fontWeight: FontWeight.w800,
+            fontWeight: FontWeight.w700,
           ),
         ),
         const SizedBox(height: 4),
@@ -1642,6 +1662,9 @@ class _DailyCheckInCard extends StatelessWidget {
     );
   }
 }
+
+/// Shared leading-icon column so Today rows line up whatever the icon size.
+const double _homeLeadingIconWidth = 28;
 
 BoxDecoration _homeCardDecoration(ThemeData theme, {double radius = 20}) {
   final colors = theme.appColors;
@@ -2138,7 +2161,7 @@ class _JournalEntryEditorState extends ConsumerState<JournalEntryEditor> {
                         Text(
                           context.formatFullDate(widget.date),
                           style: theme.textTheme.titleMedium?.copyWith(
-                            fontWeight: FontWeight.w800,
+                            fontWeight: FontWeight.w700,
                           ),
                         ),
                         Semantics(
@@ -2373,7 +2396,7 @@ Future<bool> confirmClearJournalDay(
                 sheetContext.l10n.journalClearDayTitle,
                 style: Theme.of(
                   sheetContext,
-                ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800),
+                ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700),
               ),
               const SizedBox(height: 10),
               Text(
@@ -2461,7 +2484,7 @@ class _JournalListCard extends ConsumerWidget {
             Text(
               context.formatMonthDay(date),
               style: theme.textTheme.titleMedium?.copyWith(
-                fontWeight: FontWeight.w800,
+                fontWeight: FontWeight.w700,
               ),
             ),
             const SizedBox(height: 8),
@@ -2502,7 +2525,7 @@ class _TodayEntryCard extends StatelessWidget {
             child: Text(
               context.l10n.journalTodayEntry,
               style: theme.textTheme.titleMedium?.copyWith(
-                fontWeight: FontWeight.w800,
+                fontWeight: FontWeight.w700,
               ),
             ),
           ),
@@ -2630,7 +2653,7 @@ class _DatePickerSheetState extends State<_DatePickerSheet> {
                 context.l10n.journalChooseDateAction,
                 style: Theme.of(
                   context,
-                ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800),
+                ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700),
               ),
               const SizedBox(height: 12),
               CalendarDatePicker(
@@ -2767,7 +2790,7 @@ class _EmptyState extends StatelessWidget {
           Text(
             title,
             style: theme.textTheme.titleMedium?.copyWith(
-              fontWeight: FontWeight.w800,
+              fontWeight: FontWeight.w700,
             ),
           ),
           const SizedBox(height: 8),
@@ -2782,7 +2805,7 @@ TextStyle _screenTitle(ThemeData theme) {
   return TextStyle(
     fontFamily: AppTheme.sansFamily,
     fontSize: 28,
-    fontWeight: FontWeight.w800,
+    fontWeight: FontWeight.w700,
     height: 1.1,
     letterSpacing: -0.5,
     color: theme.colorScheme.onSurface,

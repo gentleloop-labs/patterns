@@ -29,14 +29,18 @@ void main() {
     expect(colors.foreground, AppColors.light.textSecondary);
   });
 
-  test('selected Insights tab keeps its existing dark treatment', () {
+  test('selected Insights tab is a solid accent pill in dark mode', () {
     final colors = insightSegmentColors(
       AppTheme.mobileDarkTheme,
       selected: true,
     );
 
-    expect(colors.background, const Color(0xFF27251C));
-    expect(colors.foreground, AppColors.dark.accent);
+    expect(colors.background, AppColors.dark.accent);
+    expect(colors.foreground, AppTheme.mobileDarkTheme.colorScheme.onPrimary);
+    expect(
+      _contrast(colors.foreground, colors.background),
+      greaterThanOrEqualTo(4.5),
+    );
   });
 }
 

@@ -35,7 +35,7 @@ class ActionPlannerScreen extends ConsumerWidget {
                     child: Text(
                       strings.actionPlanText('title'),
                       style: theme.textTheme.titleLarge?.copyWith(
-                        fontWeight: FontWeight.w800,
+                        fontWeight: FontWeight.w700,
                       ),
                     ),
                   ),
@@ -155,7 +155,7 @@ class ActionPlannerScreen extends ConsumerWidget {
                     child: Text(
                       strings.actionPlanText('deleteTitle'),
                       style: Theme.of(sheetContext).textTheme.titleLarge
-                          ?.copyWith(fontWeight: FontWeight.w800),
+                          ?.copyWith(fontWeight: FontWeight.w700),
                     ),
                   ),
                   const SizedBox(height: 10),
@@ -285,7 +285,7 @@ class _PlanCard extends StatelessWidget {
                       Text(
                         plan.situation,
                         style: theme.textTheme.titleMedium?.copyWith(
-                          fontWeight: FontWeight.w800,
+                          fontWeight: FontWeight.w700,
                           decoration: done ? TextDecoration.lineThrough : null,
                           color: done ? context.appColors.textSecondary : null,
                         ),
@@ -390,7 +390,7 @@ class _EmptyState extends StatelessWidget {
             child: Text(
               strings.actionPlanText('emptyTitle'),
               style: theme.textTheme.titleMedium?.copyWith(
-                fontWeight: FontWeight.w800,
+                fontWeight: FontWeight.w700,
               ),
             ),
           ),
@@ -520,7 +520,7 @@ class _ActionPlanEditScreenState extends ConsumerState<ActionPlanEditScreen> {
                     child: Text(
                       strings.actionPlanText('editorTitle'),
                       style: theme.textTheme.titleLarge?.copyWith(
-                        fontWeight: FontWeight.w800,
+                        fontWeight: FontWeight.w700,
                       ),
                     ),
                   ),

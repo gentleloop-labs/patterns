@@ -88,7 +88,7 @@ class CopingLibraryScreen extends StatelessWidget {
                   child: Text(
                     'Coping Library',
                     style: theme.textTheme.titleLarge?.copyWith(
-                      fontWeight: FontWeight.w800,
+                      fontWeight: FontWeight.w700,
                     ),
                   ),
                 ),
@@ -108,7 +108,7 @@ class CopingLibraryScreen extends StatelessWidget {
               Text(
                 category.label,
                 style: theme.textTheme.titleMedium?.copyWith(
-                  fontWeight: FontWeight.w800,
+                  fontWeight: FontWeight.w700,
                 ),
               ),
               const SizedBox(height: 12),
@@ -154,7 +154,7 @@ class _StrategyCardState extends State<_StrategyCard> {
                   child: Text(
                     widget.strategy.title,
                     style: theme.textTheme.titleMedium?.copyWith(
-                      fontWeight: FontWeight.w800,
+                      fontWeight: FontWeight.w700,
                     ),
                   ),
                 ),

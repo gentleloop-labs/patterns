@@ -49,7 +49,7 @@ class UncertaintyTrainingScreen extends ConsumerWidget {
                     child: Text(
                       strings.uncertaintyTrainingText('title'),
                       style: theme.textTheme.titleLarge?.copyWith(
-                        fontWeight: FontWeight.w800,
+                        fontWeight: FontWeight.w700,
                       ),
                     ),
                   ),
@@ -143,7 +143,7 @@ class _ExerciseCard extends StatelessWidget {
                     child: Text(
                       title,
                       style: theme.textTheme.titleMedium?.copyWith(
-                        fontWeight: FontWeight.w800,
+                        fontWeight: FontWeight.w700,
                       ),
                     ),
                   ),
@@ -152,7 +152,7 @@ class _ExerciseCard extends StatelessWidget {
                       strings.uncertaintyPracticeCount(practiceCount!),
                       style: theme.textTheme.labelLarge?.copyWith(
                         color: theme.colorScheme.primary,
-                        fontWeight: FontWeight.w800,
+                        fontWeight: FontWeight.w700,
                       ),
                     ),
                 ],
@@ -253,7 +253,7 @@ class _UncertaintyPracticeScreenState
                     child: Text(
                       title,
                       style: theme.textTheme.titleLarge?.copyWith(
-                        fontWeight: FontWeight.w800,
+                        fontWeight: FontWeight.w700,
                       ),
                     ),
                   ),
@@ -276,7 +276,7 @@ class _UncertaintyPracticeScreenState
                     strings.uncertaintyTrainingText('whyLabel'),
                     style: theme.textTheme.labelSmall?.copyWith(
                       color: context.appColors.textSecondary,
-                      fontWeight: FontWeight.w800,
+                      fontWeight: FontWeight.w700,
                       height: 1.35,
                       letterSpacing: 0.5,
                     ),

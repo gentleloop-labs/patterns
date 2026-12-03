@@ -182,7 +182,7 @@ class StructuredProgramsScreen extends ConsumerWidget {
                     child: Text(
                       context.l10n.structuredProgramText('title'),
                       style: theme.textTheme.titleLarge?.copyWith(
-                        fontWeight: FontWeight.w800,
+                        fontWeight: FontWeight.w700,
                       ),
                     ),
                   ),
@@ -316,7 +316,7 @@ class _GroupLabel extends StatelessWidget {
           Text(
             label.toUpperCase(),
             style: theme.textTheme.labelSmall?.copyWith(
-              fontWeight: FontWeight.w800,
+              fontWeight: FontWeight.w700,
               letterSpacing: 1.1,
               color: context.appColors.textSecondary,
             ),
@@ -394,7 +394,7 @@ class _ProgramCard extends StatelessWidget {
                     child: Text(
                       title,
                       style: theme.textTheme.titleMedium?.copyWith(
-                        fontWeight: FontWeight.w800,
+                        fontWeight: FontWeight.w700,
                       ),
                     ),
                   ),
@@ -413,7 +413,7 @@ class _ProgramCard extends StatelessWidget {
                       child: Text(
                         context.l10n.structuredProgramText('selfCheckMatch'),
                         style: theme.textTheme.labelSmall?.copyWith(
-                          fontWeight: FontWeight.w800,
+                          fontWeight: FontWeight.w700,
                           color: theme.colorScheme.primary,
                         ),
                       ),
@@ -422,7 +422,7 @@ class _ProgramCard extends StatelessWidget {
                     Text(
                       context.formatWholePercent((pct * 100).round()),
                       style: theme.textTheme.labelLarge?.copyWith(
-                        fontWeight: FontWeight.w800,
+                        fontWeight: FontWeight.w700,
                         color: theme.colorScheme.primary,
                       ),
                     ),
@@ -550,7 +550,7 @@ class _ProgramDetailScreenState extends ConsumerState<ProgramDetailScreen> {
                     child: Text(
                       title,
                       style: theme.textTheme.titleLarge?.copyWith(
-                        fontWeight: FontWeight.w800,
+                        fontWeight: FontWeight.w700,
                       ),
                     ),
                   ),
@@ -602,7 +602,7 @@ class _ProgramDetailScreenState extends ConsumerState<ProgramDetailScreen> {
                     Text(
                       context.formatWholePercent((pct * 100).round()),
                       style: theme.textTheme.titleMedium?.copyWith(
-                        fontWeight: FontWeight.w900,
+                        fontWeight: FontWeight.w700,
                         color: theme.colorScheme.primary,
                       ),
                     ),
@@ -717,7 +717,7 @@ class _WeekSection extends StatelessWidget {
                         child: Text(
                           title,
                           style: theme.textTheme.titleMedium?.copyWith(
-                            fontWeight: FontWeight.w800,
+                            fontWeight: FontWeight.w700,
                           ),
                         ),
                       ),
