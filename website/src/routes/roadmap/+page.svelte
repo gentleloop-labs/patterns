@@ -471,7 +471,7 @@
 
   .column {
     /* Clears the fixed navbar when the hero links to /roadmap#released. */
-    scroll-margin-top: 96px;
+    scroll-margin-top: calc(var(--header-h) + 28px);
     display: flex;
     flex-direction: column;
     border-radius: 18px;

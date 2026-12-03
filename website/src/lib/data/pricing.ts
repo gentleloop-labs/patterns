@@ -15,5 +15,8 @@ export const proPricing = {
   previousUsd: '$39.99',
   currentUsd: '$19.99',
   currentUsdAmount: '19.99',
-  currency: 'USD'
+  currency: 'USD',
+  /** The half-price offer runs to the end of 2026. Remove the offer strip and
+   *  OfferHero once it ends. */
+  offerEnds: '31 December'
 } as const;

@@ -2,6 +2,8 @@
   import { page } from '$app/stores';
   import { goto } from '$app/navigation';
   import { theme } from '$lib/stores/theme';
+  import { proPricing } from '$lib/data/pricing';
+  import { logEvent } from '$lib/utils/analytics';
   import ContentContainer from './ContentContainer.svelte';
   import { Download, Menu, X, Sun, Moon, ChevronDown } from 'lucide-svelte';
 
@@ -44,7 +46,16 @@
     }
     onNavigate?.(section);
     const el = document.getElementById(section);
-    el?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    if (!el) return;
+    el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    // Sections below the fold use content-visibility: auto, so their real
+    // heights are only known once scrolled past. Correct the landing spot
+    // after the first scroll settles.
+    window.addEventListener(
+      'scrollend',
+      () => el.scrollIntoView({ behavior: 'smooth', block: 'start' }),
+      { once: true }
+    );
   }
 
   function goPrivacy() {
@@ -69,6 +80,21 @@
 </script>
 
 <header class="navbar" class:scrolled>
+  <a
+    href="/#pricing"
+    class="offer-bar"
+    onclick={(e) => {
+      logEvent('offer_bar_click', { offer: 'pro_50_off' });
+      if ($page.url.pathname === '/') {
+        e.preventDefault();
+        scrollToSection('pricing');
+      }
+    }}
+  >
+    <span class="offer-full">Patterns Pro is 50% off until {proPricing.offerEnds}: {proPricing.currentUsd}, down from {proPricing.previousUsd}</span>
+    <span class="offer-short">Pro is 50% off until {proPricing.offerEnds}</span>
+    <span aria-hidden="true">→</span>
+  </a>
   <ContentContainer>
     <nav class="nav-inner" aria-label="Main">
       <button type="button" class="brand" onclick={goHome}>
@@ -191,6 +217,42 @@
   .navbar.scrolled {
     backdrop-filter: blur(12px);
     background: color-mix(in srgb, var(--bg) 88%, transparent);
+  }
+
+  .offer-bar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    height: 40px;
+    padding: 0 16px;
+    background: #ecc15a;
+    color: #1d1704;
+    font-size: 14px;
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    text-decoration-thickness: 1px;
+    white-space: nowrap;
+  }
+
+  .offer-bar:hover {
+    background: #f2cd70;
+    text-decoration-thickness: 2px;
+  }
+
+  .offer-short {
+    display: none;
+  }
+
+  @media (max-width: 520px) {
+    .offer-full {
+      display: none;
+    }
+
+    .offer-short {
+      display: inline;
+    }
   }
 
   .nav-inner {
@@ -333,7 +395,7 @@
 
   .mobile-backdrop {
     position: fixed;
-    inset: 68px 0 0;
+    inset: var(--header-h) 0 0;
     z-index: 90;
     border: 0;
     background: rgba(0, 0, 0, 0.55);
@@ -348,7 +410,7 @@
     z-index: 95;
     display: flex;
     flex-direction: column;
-    max-height: calc(100dvh - 68px - env(safe-area-inset-top, 0px));
+    max-height: calc(100dvh - var(--header-h) - env(safe-area-inset-top, 0px));
     padding: 8px 16px calc(20px + env(safe-area-inset-bottom, 0px));
     border-top: 1px solid var(--border);
     background: color-mix(in srgb, var(--bg) 97%, transparent);

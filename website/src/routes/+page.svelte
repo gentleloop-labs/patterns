@@ -1,5 +1,6 @@
 <script lang="ts">
   import Seo from '$lib/components/Seo.svelte';
+  import OfferHero from '$lib/sections/OfferHero.svelte';
   import Hero from '$lib/sections/Hero.svelte';
   import TrustStrip from '$lib/sections/TrustStrip.svelte';
   import Understanding from '$lib/sections/Understanding.svelte';
@@ -143,6 +144,7 @@
   {jsonLd}
 />
 
+<OfferHero />
 <Hero />
 <TrustStrip />
 <Preview />

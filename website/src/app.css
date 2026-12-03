@@ -27,6 +27,8 @@
   --selection: color-mix(in srgb, #eec565 32%, transparent);
   color-scheme: dark;
   --hero-gradient: var(--bg);
+  /* Fixed header: 40px offer bar + 68px navbar. */
+  --header-h: 108px;
 }
 
 [data-theme='light'] {
@@ -197,7 +199,7 @@ button {
 }
 
 .section-scroll-margin {
-  scroll-margin-top: 68px;
+  scroll-margin-top: var(--header-h);
 }
 
 .content-below-fold {

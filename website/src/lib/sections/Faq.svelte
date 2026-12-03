@@ -262,7 +262,7 @@
     gap: 56px;
     padding: 44px 0;
     border-top: 1px solid var(--border);
-    scroll-margin-top: 88px;
+    scroll-margin-top: calc(var(--header-h) + 20px);
   }
 
   .row-head {

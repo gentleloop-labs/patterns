@@ -94,6 +94,6 @@
 
 <style>
   main {
-    padding-top: 68px;
+    padding-top: var(--header-h);
   }
 </style>
