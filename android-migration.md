@@ -12,8 +12,17 @@ Progress:
   `files/patterns.db` in rollback-journal mode, prefs in
   `shared_prefs/FlutterSharedPreferences.xml`, and notification state in
   `shared_prefs/notification_plugin_cache.xml`.
-- Not yet done in Phase 0: installing the native debug build over a Flutter debug build
-  (both use the debug key), because the only emulator holds the Flutter app with test data.
+- 2026-12-05: **Phase 0 checkpoint passed.** On a clean emulator (`PatternsUpgradeTest`,
+  Android 17), Flutter 1.10.4+67 wrote real data through its own code (debug demo seed:
+  34 journal entries, 30 OCD events, 15 ERP sessions, 11 delay sessions and more). The
+  native debug build (versionCode 100) installed over it as an update, opened the database
+  and showed the right counts; a full SQL dump before and after was identical and
+  `FlutterSharedPreferences.xml` was unchanged. Rollback drill: the Flutter build installed
+  back over native (`adb install -d`) and opened everything, data still identical.
+- CI (`.github/workflows/android-native.yml`) passes, including the opener tests on API 24
+  (minSdk) and API 35 emulators.
+- Flutter's string lists in prefs are stored as the base64 list prefix + `!` + a JSON array
+  (seen on device); Phase 1 step 2 must read that form.
 Checklist version (shared doc): https://claude.ai/artifact/69itshWJ1fKM1Y9dkYhFGv
 
 ## Goal
