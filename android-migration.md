@@ -23,6 +23,14 @@ Progress:
   (minSdk) and API 35 emulators.
 - Flutter's string lists in prefs are stored as the base64 list prefix + `!` + a JSON array
   (seen on device); Phase 1 step 2 must read that form.
+- 2026-12-05: **Phase 1 step 2 (preferences) done.** `core/data/prefs`: `FlutterPreferenceCodec`
+  (pure Kotlin) and `FlutterPreferences` (Android wrapper) read and write
+  `FlutterSharedPreferences.xml` in Flutter's own format: `flutter.` prefix, Long ints,
+  prefixed doubles, JSON lists (current) and Java-serialized lists (older installs, read
+  only), same class allow-list as the plugin. Tested against a prefs file Flutter 1.10.4
+  wrote on Android 17: 7 JVM tests (re-encoded lists match Flutter's stored strings byte for
+  byte) and 3 device tests. Still to do when settings screens exist: native writes a setting,
+  then a Flutter rollback build reads it.
 Checklist version (shared doc): https://claude.ai/artifact/69itshWJ1fKM1Y9dkYhFGv
 
 ## Goal

@@ -24,6 +24,8 @@ android {
     sourceSets.getByName("androidTest").assets.directories.add(
         rootProject.file("../apple/Fixtures/flutter").path,
     )
+    // Android-only fixtures (e.g. FlutterSharedPreferences.xml captured from a device).
+    sourceSets.getByName("androidTest").assets.directories.add("src/test/resources")
 
     testOptions.unitTests.all {
         it.systemProperty("fixturesDir", rootProject.file("../apple/Fixtures/flutter").absolutePath)
@@ -46,10 +48,10 @@ sqldelight {
 
 dependencies {
     api(libs.sqldelight.android.driver)
+    implementation(libs.kotlinx.serialization.json)
 
     testImplementation(libs.junit)
     testImplementation(libs.sqldelight.jdbc.driver)
-    testImplementation(libs.kotlinx.serialization.json)
 
     androidTestImplementation(libs.androidx.test.junit)
     androidTestImplementation(libs.androidx.test.runner)
