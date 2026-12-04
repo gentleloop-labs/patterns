@@ -61,8 +61,18 @@ Progress:
   - Android 14+ refuses zip entries containing `..` while opening the file, so such a backup
     fails with "Backup is not a valid archive" instead of Flutter's "Invalid material file
     name in backup". Both refuse it and write nothing.
-- Phase 1 still to do: remaining preference keys (step 2), strings (7), then the round-trip
-  checkpoint.
+- 2026-12-05: **Phase 1 step 2 finished (every preference key).** `AppPreferences`: every key
+  Flutter stores, with Flutter's types, defaults and `initAppPreferences()` launch migrations
+  (same "established install" rule). On the prefs file Flutter 1.10.4 wrote, the migrations
+  change nothing. 6 device tests.
+- 2026-12-05: **Phase 1 step 7 (strings) done, differently from the plan.** Not converted to
+  `strings.xml`: 53 messages use ICU `select` (some nested), which resources can't express.
+  Like iOS, the app reads Flutter's ARB files at runtime (`StringTable`, `IcuMessage`, a port
+  of gen_l10n + intl's plural logic). Gradle copies only `lib/l10n/*.arb` into assets, so the
+  ARB files stay the one source of text. All 14,280 Flutter-rendered cases in `l10n.json`
+  match in all 6 languages. `locales_config.xml` (same 6 locales as Flutter; non-Brazilian
+  Portuguese is deliberately not mapped to pt-BR) and `android:localeConfig` added.
+- Phase 1 still to do: the round-trip checkpoint (Flutter writes, native edits, Flutter reads).
 Checklist version (shared doc): https://claude.ai/artifact/69itshWJ1fKM1Y9dkYhFGv
 
 ## Goal
@@ -268,6 +278,12 @@ data model covers every user. Repeat the check on a real device in Phase 1.
 | Native release goes badly | Staged rollout + ready Flutter rollback build (schema v10) |
 
 ## Open questions
+
+- **Plural bug in the shared ARB files (Flutter and iOS today):** 22 messages in `app_fr.arb`,
+  `app_pt.arb` and `app_pt_BR.arb` use `=1{...}` with no `=0`. gen_l10n folds `=1` into the
+  "one" category, which covers 0 in French and Portuguese, so zero shows the singular text
+  ("1 entrée de journal" for no entries). Fix in the ARB files (e.g. `one{{count} ...}`) on
+  master, then regenerate `apple/Fixtures/flutter/l10n.json`; native follows automatically.
 
 - minSdk: keep 24 or go lower? (comment in the shared doc)
 - Is `debug_funnel_screen.dart` still needed in release builds?

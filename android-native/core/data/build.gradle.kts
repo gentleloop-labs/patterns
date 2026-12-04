@@ -3,6 +3,34 @@ plugins {
     alias(libs.plugins.sqldelight)
 }
 
+/** Copies Flutter's ARB files (and nothing else from lib/l10n) into assets/l10n. */
+abstract class CopyArbFiles : DefaultTask() {
+    @get:InputFiles
+    @get:PathSensitive(PathSensitivity.NAME_ONLY)
+    abstract val arbFiles: ConfigurableFileCollection
+
+    @get:OutputDirectory
+    abstract val outputDir: DirectoryProperty
+
+    @TaskAction
+    fun copy() {
+        val target = outputDir.get().asFile.resolve("l10n")
+        target.deleteRecursively()
+        target.mkdirs()
+        arbFiles.forEach { it.copyTo(target.resolve(it.name)) }
+    }
+}
+
+val copyArbFiles = tasks.register<CopyArbFiles>("copyArbFiles") {
+    arbFiles.from(rootProject.fileTree("../lib/l10n") { include("*.arb") })
+}
+
+androidComponents {
+    onVariants { variant ->
+        variant.sources.assets?.addGeneratedSourceDirectory(copyArbFiles, CopyArbFiles::outputDir)
+    }
+}
+
 android {
     namespace = "com.maskedsyntax.patterns.data"
     compileSdk {
@@ -31,6 +59,7 @@ android {
 
     testOptions.unitTests.all {
         it.systemProperty("fixturesDir", rootProject.file("../apple/Fixtures/flutter").absolutePath)
+        it.systemProperty("arbDir", rootProject.file("../lib/l10n").absolutePath)
     }
 }
 

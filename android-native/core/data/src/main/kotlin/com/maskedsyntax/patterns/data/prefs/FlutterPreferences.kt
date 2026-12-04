@@ -23,6 +23,12 @@ class FlutterPreferences(private val prefs: SharedPreferences) {
     fun getString(key: String): String? = typed(key)
     fun getStringList(key: String): List<String>? = typed<List<*>>(key)?.map { it as String }
 
+    /** Dart's `getKeys()`: every key under the `flutter.` prefix, without it, whatever its value. */
+    fun keys(): Set<String> = prefs.all.keys
+        .filter { it.startsWith(FlutterPreferenceCodec.KEY_PREFIX) }
+        .map { it.removePrefix(FlutterPreferenceCodec.KEY_PREFIX) }
+        .toSet()
+
     /** Everything stored under the `flutter.` prefix, decoded, keys without the prefix. */
     fun all(): Map<String, Any> = buildMap {
         for ((rawKey, raw) in prefs.all) {
