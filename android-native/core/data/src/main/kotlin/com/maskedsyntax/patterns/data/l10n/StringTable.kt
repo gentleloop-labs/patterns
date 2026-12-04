@@ -20,13 +20,18 @@ class StringTable(val locale: String, layers: List<Map<String, String>>) {
     val keys: Set<String> get() = layers.flatMapTo(HashSet()) { it.keys }
 
     /** The formatted message. A missing key returns the key, so a gap shows up in testing. */
-    fun string(key: String, args: Map<String, Any> = emptyMap()): String {
+    fun string(key: String, args: Map<String, Any> = emptyMap()): String = format(key, args, flutterPlurals = false)
+
+    /** Exactly what Flutter shows, including its French/Portuguese zero plural bug (tests only). */
+    internal fun flutterString(key: String, args: Map<String, Any>): String = format(key, args, flutterPlurals = true)
+
+    private fun format(key: String, args: Map<String, Any>, flutterPlurals: Boolean): String {
         val parts = cache[key] ?: run {
             val source = source(key) ?: return key
             (runCatching { IcuMessage.parse(source) }.getOrNull() ?: listOf(IcuMessage.Text(source)))
                 .also { cache[key] = it }
         }
-        return IcuMessage.format(parts, locale, args)
+        return IcuMessage.format(parts, locale, args, flutterPlurals)
     }
 
     fun string(key: String, vararg args: Pair<String, Any>) = string(key, args.toMap())

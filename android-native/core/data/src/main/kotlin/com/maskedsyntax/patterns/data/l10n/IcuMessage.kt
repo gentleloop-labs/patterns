@@ -9,14 +9,21 @@ package com.maskedsyntax.patterns.data.l10n
  * messages use it, some nested), and running Flutter's own rules on the ARB files keeps one
  * source of text for Android and iOS.
  *
- * gen_l10n folds `=1` into the "one" category, so in French and Portuguese, where "one" also
- * covers 0, Flutter shows the `=1` text for zero. This reproduces that, as Flutter does.
+ * One deliberate difference from Flutter: `=0`, `=1` and `=2` match exactly, as in standard
+ * ICU. gen_l10n folds `=1` into the "one" category, which in French and Portuguese also covers
+ * 0, so Flutter shows "1 entrée de journal" for no entries (22 messages in fr, pt and pt-BR).
+ * Here zero falls through to `other` ("0 entrées de journal"). Other languages are unaffected:
+ * their "one" is exactly 1.
  */
 sealed interface IcuMessage {
     data class Text(val text: String) : IcuMessage
     data class Argument(val name: String) : IcuMessage
-    /** `=0`, `=1`, `=2` are folded into zero/one/two, as gen_l10n passes them to `Intl.pluralLogic`. */
-    data class Plural(val name: String, val categories: Map<String, List<IcuMessage>>) : IcuMessage
+    /** [exact] holds `=N` cases, matched first; [categories] holds zero/one/two/few/many/other. */
+    data class Plural(
+        val name: String,
+        val exact: Map<Long, List<IcuMessage>>,
+        val categories: Map<String, List<IcuMessage>>,
+    ) : IcuMessage
     data class Select(val name: String, val cases: Map<String, List<IcuMessage>>) : IcuMessage
 
     class ParseException(message: String) : Exception(message)
@@ -29,8 +36,17 @@ sealed interface IcuMessage {
             return parts
         }
 
-        /** Arguments are Strings or Ints; Dart interpolates both with `toString()`. */
-        fun format(parts: List<IcuMessage>, locale: String, args: Map<String, Any>): String = buildString {
+        /**
+         * Arguments are Strings or Ints; Dart interpolates both with `toString()`.
+         * [flutterPlurals] reproduces gen_l10n exactly, zero bug included; tests use it to prove
+         * the port matches Flutter everywhere else.
+         */
+        fun format(
+            parts: List<IcuMessage>,
+            locale: String,
+            args: Map<String, Any>,
+            flutterPlurals: Boolean = false,
+        ): String = buildString {
             for (part in parts) when (part) {
                 is Text -> append(part.text)
                 is Argument -> append(args[part.name]?.toString().orEmpty())
@@ -40,18 +56,23 @@ sealed interface IcuMessage {
                         is String -> v.toLongOrNull() ?: 0
                         else -> 0
                     }
-                    // Intl.pluralLogic: exact zero/one/two first, then the locale's category, then other.
-                    val body = (if (n == 0L) part.categories["zero"] else null)
-                        ?: (if (n == 1L) part.categories["one"] else null)
-                        ?: (if (n == 2L) part.categories["two"] else null)
-                        ?: part.categories[PluralRules.category(n, locale)]
-                        ?: part.categories["other"]
-                        ?: emptyList()
-                    append(format(body, locale, args))
+                    val category = PluralRules.category(n, locale)
+                    val body = if (flutterPlurals) {
+                        // Intl.pluralLogic after gen_l10n folds =0/=1/=2 into zero/one/two.
+                        fun slot(name: String, exactN: Long) = part.categories[name] ?: part.exact[exactN]
+                        (if (n == 0L) slot("zero", 0) else null)
+                            ?: (if (n == 1L) slot("one", 1) else null)
+                            ?: (if (n == 2L) slot("two", 2) else null)
+                            ?: when (category) { "zero" -> slot("zero", 0); "one" -> slot("one", 1); "two" -> slot("two", 2); else -> part.categories[category] }
+                    } else {
+                        // An exact =N case first, then the locale's category.
+                        part.exact[n] ?: part.categories[category]
+                    } ?: part.categories["other"] ?: emptyList()
+                    append(format(body, locale, args, flutterPlurals))
                 }
                 is Select -> {
                     val key = args[part.name]?.toString() ?: "other"
-                    append(format(part.cases[key] ?: part.cases["other"] ?: emptyList(), locale, args))
+                    append(format(part.cases[key] ?: part.cases["other"] ?: emptyList(), locale, args, flutterPlurals))
                 }
             }
         }
@@ -100,12 +121,14 @@ sealed interface IcuMessage {
             i++
             return when (kind) {
                 "plural" -> {
+                    val exact = LinkedHashMap<Long, List<IcuMessage>>()
                     val categories = LinkedHashMap<String, List<IcuMessage>>()
                     cases { key, body ->
-                        val slot = when (key) { "=0" -> "zero"; "=1" -> "one"; "=2" -> "two"; else -> key }
-                        categories.putIfAbsent(slot, body) // gen_l10n keeps the first case for a slot
+                        val n = if (key.startsWith("=")) key.substring(1).toLongOrNull() else null
+                        // The first case written wins, as in gen_l10n.
+                        if (n != null) exact.putIfAbsent(n, body) else categories.putIfAbsent(key, body)
                     }
-                    Plural(name, categories)
+                    Plural(name, exact, categories)
                 }
                 "select" -> {
                     val cases = LinkedHashMap<String, List<IcuMessage>>()
