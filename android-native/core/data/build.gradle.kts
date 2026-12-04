@@ -15,6 +15,8 @@ android {
     }
 
     compileOptions {
+        // java.time on Android 7.x (minSdk 24), as the Flutter app does.
+        isCoreLibraryDesugaringEnabled = true
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
@@ -47,6 +49,7 @@ sqldelight {
 }
 
 dependencies {
+    coreLibraryDesugaring(libs.desugar.jdk.libs)
     api(libs.sqldelight.android.driver)
     implementation(libs.kotlinx.serialization.json)
 

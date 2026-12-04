@@ -31,6 +31,18 @@ Progress:
   wrote on Android 17: 7 JVM tests (re-encoded lists match Flutter's stored strings byte for
   byte) and 3 device tests. Still to do when settings screens exist: native writes a setting,
   then a Flutter rollback build reads it.
+- 2026-12-05: **Phase 1 step 3 (dates and journal text) done.** `core/data/codec`, ported
+  from the Swift codecs and checked against the same Dart-made fixtures:
+  - `DartDateTime` / `DartTimestamp`: Dart's `DateTime.parse` grammar and
+    `toIso8601String()` output. Local values stay wall-clock, so results don't depend on the
+    machine's zone (checked in UTC, Kolkata, Los Angeles and Chatham). Stored text is kept
+    as-is unless a value changes. Core library desugaring is on for `java.time` on API 24-25.
+  - `JournalContent` / `RichDocument` / `DartJson`: Quill Delta in `journal.content`, with
+    Flutter's fallbacks (non-Delta text is legacy plain text), Dart's `jsonEncode` output and
+    `trim()`. Unknown attributes (headers, links, embeds) survive an edit.
+  - 12 JVM tests: all 29 date cases, all 19 journal cases re-save byte for byte as Flutter
+    does, and every rich journal row in the v4/v9/v10 databases re-saves unchanged.
+  Phase 1 data layer is complete; next is the repositories (Phase 2).
 Checklist version (shared doc): https://claude.ai/artifact/69itshWJ1fKM1Y9dkYhFGv
 
 ## Goal
