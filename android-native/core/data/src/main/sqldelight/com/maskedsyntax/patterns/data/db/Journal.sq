@@ -14,3 +14,34 @@ SELECT count(*) FROM journal;
 
 selectAll:
 SELECT * FROM journal ORDER BY id;
+
+-- Repository queries (generated from the table above; ordering copied from db_helper.dart).
+
+entries:
+SELECT * FROM journal ORDER BY date ASC;
+
+insert:
+INSERT INTO journal (date, content, created_at, updated_at)
+VALUES (:date, :content, :created_at, :updated_at);
+
+update:
+UPDATE journal SET date = :date, content = :content, created_at = :created_at, updated_at = :updated_at
+WHERE id = :id;
+
+deleteById:
+DELETE FROM journal WHERE id = :id;
+
+deleteAll:
+DELETE FROM journal;
+
+lastInsertRowId:
+SELECT last_insert_rowid();
+
+byDate:
+SELECT * FROM journal WHERE date = :date;
+
+updateContent:
+UPDATE journal SET date = :date, content = :content, updated_at = :updatedAt WHERE id = :id;
+
+deleteByDate:
+DELETE FROM journal WHERE date = :date;

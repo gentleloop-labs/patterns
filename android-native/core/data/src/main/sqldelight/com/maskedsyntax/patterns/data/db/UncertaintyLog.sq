@@ -15,3 +15,25 @@ SELECT count(*) FROM uncertainty_log;
 
 selectAll:
 SELECT * FROM uncertainty_log ORDER BY id;
+
+-- Repository queries (generated from the table above; ordering copied from db_helper.dart).
+
+logs:
+SELECT * FROM uncertainty_log ORDER BY datetime DESC;
+
+insert:
+INSERT INTO uncertainty_log (datetime, exercise_id, willingness, note, created_at)
+VALUES (:datetime, :exercise_id, :willingness, :note, :created_at);
+
+update:
+UPDATE uncertainty_log SET datetime = :datetime, exercise_id = :exercise_id, willingness = :willingness, note = :note, created_at = :created_at
+WHERE id = :id;
+
+deleteById:
+DELETE FROM uncertainty_log WHERE id = :id;
+
+deleteAll:
+DELETE FROM uncertainty_log;
+
+lastInsertRowId:
+SELECT last_insert_rowid();

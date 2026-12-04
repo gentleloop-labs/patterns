@@ -16,3 +16,28 @@ SELECT count(*) FROM action_plans;
 
 selectAll:
 SELECT * FROM action_plans ORDER BY id;
+
+-- Repository queries (generated from the table above; ordering copied from db_helper.dart).
+
+plans:
+SELECT * FROM action_plans ORDER BY created_at DESC;
+
+insert:
+INSERT INTO action_plans (situation, planned_action, date, notes, completed, created_at)
+VALUES (:situation, :planned_action, :date, :notes, :completed, :created_at);
+
+update:
+UPDATE action_plans SET situation = :situation, planned_action = :planned_action, date = :date, notes = :notes, completed = :completed, created_at = :created_at
+WHERE id = :id;
+
+deleteById:
+DELETE FROM action_plans WHERE id = :id;
+
+deleteAll:
+DELETE FROM action_plans;
+
+lastInsertRowId:
+SELECT last_insert_rowid();
+
+setCompleted:
+UPDATE action_plans SET completed = :completed WHERE id = :id;

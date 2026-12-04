@@ -15,3 +15,28 @@ SELECT count(*) FROM exposure_hierarchies;
 
 selectAll:
 SELECT * FROM exposure_hierarchies ORDER BY id;
+
+-- Repository queries (generated from the table above; ordering copied from db_helper.dart).
+
+active:
+SELECT * FROM exposure_hierarchies WHERE archived = 0 ORDER BY updated_at DESC;
+
+insert:
+INSERT INTO exposure_hierarchies (title, theme, archived, created_at, updated_at)
+VALUES (:title, :theme, :archived, :created_at, :updated_at);
+
+update:
+UPDATE exposure_hierarchies SET title = :title, theme = :theme, archived = :archived, created_at = :created_at, updated_at = :updated_at
+WHERE id = :id;
+
+deleteById:
+DELETE FROM exposure_hierarchies WHERE id = :id;
+
+deleteAll:
+DELETE FROM exposure_hierarchies;
+
+lastInsertRowId:
+SELECT last_insert_rowid();
+
+archive:
+UPDATE exposure_hierarchies SET archived = 1, updated_at = :updatedAt WHERE id = :id;

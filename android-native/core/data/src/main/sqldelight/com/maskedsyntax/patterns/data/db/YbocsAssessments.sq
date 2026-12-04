@@ -19,3 +19,25 @@ SELECT count(*) FROM ybocs_assessments;
 
 selectAll:
 SELECT * FROM ybocs_assessments ORDER BY id;
+
+-- Repository queries (generated from the table above; ordering copied from db_helper.dart).
+
+assessments:
+SELECT * FROM ybocs_assessments ORDER BY datetime DESC;
+
+insert:
+INSERT INTO ybocs_assessments (datetime, obsession_score, compulsion_score, total_score, severity, item_scores, themes, symptoms, created_at)
+VALUES (:datetime, :obsession_score, :compulsion_score, :total_score, :severity, :item_scores, :themes, :symptoms, :created_at);
+
+update:
+UPDATE ybocs_assessments SET datetime = :datetime, obsession_score = :obsession_score, compulsion_score = :compulsion_score, total_score = :total_score, severity = :severity, item_scores = :item_scores, themes = :themes, symptoms = :symptoms, created_at = :created_at
+WHERE id = :id;
+
+deleteById:
+DELETE FROM ybocs_assessments WHERE id = :id;
+
+deleteAll:
+DELETE FROM ybocs_assessments;
+
+lastInsertRowId:
+SELECT last_insert_rowid();

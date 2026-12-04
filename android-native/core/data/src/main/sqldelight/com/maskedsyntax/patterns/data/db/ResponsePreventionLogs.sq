@@ -17,3 +17,25 @@ SELECT count(*) FROM response_prevention_logs;
 
 selectAll:
 SELECT * FROM response_prevention_logs ORDER BY id;
+
+-- Repository queries (generated from the table above; ordering copied from db_helper.dart).
+
+logs:
+SELECT * FROM response_prevention_logs ORDER BY datetime DESC;
+
+insert:
+INSERT INTO response_prevention_logs (datetime, situation, outcome, anxiety_level, note, linked_step_id, created_at)
+VALUES (:datetime, :situation, :outcome, :anxiety_level, :note, :linked_step_id, :created_at);
+
+update:
+UPDATE response_prevention_logs SET datetime = :datetime, situation = :situation, outcome = :outcome, anxiety_level = :anxiety_level, note = :note, linked_step_id = :linked_step_id, created_at = :created_at
+WHERE id = :id;
+
+deleteById:
+DELETE FROM response_prevention_logs WHERE id = :id;
+
+deleteAll:
+DELETE FROM response_prevention_logs;
+
+lastInsertRowId:
+SELECT last_insert_rowid();

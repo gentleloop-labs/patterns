@@ -14,3 +14,28 @@ SELECT count(*) FROM program_task_progress;
 
 selectAll:
 SELECT * FROM program_task_progress ORDER BY id;
+
+-- Repository queries (generated from the table above; ordering copied from db_helper.dart).
+
+progress:
+SELECT * FROM program_task_progress;
+
+insert:
+INSERT INTO program_task_progress (enrollment_id, week_index, task_id, completed_at)
+VALUES (:enrollment_id, :week_index, :task_id, :completed_at);
+
+update:
+UPDATE program_task_progress SET enrollment_id = :enrollment_id, week_index = :week_index, task_id = :task_id, completed_at = :completed_at
+WHERE id = :id;
+
+deleteById:
+DELETE FROM program_task_progress WHERE id = :id;
+
+deleteAll:
+DELETE FROM program_task_progress;
+
+lastInsertRowId:
+SELECT last_insert_rowid();
+
+deleteTask:
+DELETE FROM program_task_progress WHERE enrollment_id = :enrollmentId AND week_index = :weekIndex AND task_id = :taskId;

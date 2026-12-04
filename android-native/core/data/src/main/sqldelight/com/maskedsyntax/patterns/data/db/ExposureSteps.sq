@@ -17,3 +17,28 @@ SELECT count(*) FROM exposure_steps;
 
 selectAll:
 SELECT * FROM exposure_steps ORDER BY id;
+
+-- Repository queries (generated from the table above; ordering copied from db_helper.dart).
+
+steps:
+SELECT * FROM exposure_steps ORDER BY hierarchy_id ASC, order_index ASC;
+
+forHierarchy:
+SELECT * FROM exposure_steps WHERE hierarchy_id = :hierarchyId ORDER BY order_index ASC;
+
+insert:
+INSERT INTO exposure_steps (hierarchy_id, order_index, description, difficulty, anxiety_rating, status, completed_at)
+VALUES (:hierarchy_id, :order_index, :description, :difficulty, :anxiety_rating, :status, :completed_at);
+
+update:
+UPDATE exposure_steps SET hierarchy_id = :hierarchy_id, order_index = :order_index, description = :description, difficulty = :difficulty, anxiety_rating = :anxiety_rating, status = :status, completed_at = :completed_at
+WHERE id = :id;
+
+deleteById:
+DELETE FROM exposure_steps WHERE id = :id;
+
+deleteAll:
+DELETE FROM exposure_steps;
+
+lastInsertRowId:
+SELECT last_insert_rowid();

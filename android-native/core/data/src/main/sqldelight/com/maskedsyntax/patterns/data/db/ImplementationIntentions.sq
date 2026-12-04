@@ -13,3 +13,25 @@ SELECT count(*) FROM implementation_intentions;
 
 selectAll:
 SELECT * FROM implementation_intentions ORDER BY id;
+
+-- Repository queries (generated from the table above; ordering copied from db_helper.dart).
+
+intentions:
+SELECT * FROM implementation_intentions ORDER BY created_at DESC;
+
+insert:
+INSERT INTO implementation_intentions ("trigger", response, created_at)
+VALUES (:trigger, :response, :created_at);
+
+update:
+UPDATE implementation_intentions SET "trigger" = :trigger, response = :response, created_at = :created_at
+WHERE id = :id;
+
+deleteById:
+DELETE FROM implementation_intentions WHERE id = :id;
+
+deleteAll:
+DELETE FROM implementation_intentions;
+
+lastInsertRowId:
+SELECT last_insert_rowid();

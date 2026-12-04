@@ -17,3 +17,25 @@ SELECT count(*) FROM ocd;
 
 selectAll:
 SELECT * FROM ocd ORDER BY id;
+
+-- Repository queries (generated from the table above; ordering copied from db_helper.dart).
+
+entries:
+SELECT * FROM ocd ORDER BY datetime DESC;
+
+insert:
+INSERT INTO ocd (type, datetime, content, distress_level, response, action_taken, created_at)
+VALUES (:type, :datetime, :content, :distress_level, :response, :action_taken, :created_at);
+
+update:
+UPDATE ocd SET type = :type, datetime = :datetime, content = :content, distress_level = :distress_level, response = :response, action_taken = :action_taken, created_at = :created_at
+WHERE id = :id;
+
+deleteById:
+DELETE FROM ocd WHERE id = :id;
+
+deleteAll:
+DELETE FROM ocd;
+
+lastInsertRowId:
+SELECT last_insert_rowid();

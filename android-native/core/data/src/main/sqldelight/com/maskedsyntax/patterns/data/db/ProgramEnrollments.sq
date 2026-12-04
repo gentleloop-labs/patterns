@@ -12,3 +12,28 @@ SELECT count(*) FROM program_enrollments;
 
 selectAll:
 SELECT * FROM program_enrollments ORDER BY id;
+
+-- Repository queries (generated from the table above; ordering copied from db_helper.dart).
+
+enrollments:
+SELECT * FROM program_enrollments ORDER BY created_at DESC;
+
+insert:
+INSERT INTO program_enrollments (program_id, created_at)
+VALUES (:program_id, :created_at);
+
+update:
+UPDATE program_enrollments SET program_id = :program_id, created_at = :created_at
+WHERE id = :id;
+
+deleteById:
+DELETE FROM program_enrollments WHERE id = :id;
+
+deleteAll:
+DELETE FROM program_enrollments;
+
+lastInsertRowId:
+SELECT last_insert_rowid();
+
+byProgram:
+SELECT * FROM program_enrollments WHERE program_id = :programId ORDER BY created_at DESC LIMIT 1;

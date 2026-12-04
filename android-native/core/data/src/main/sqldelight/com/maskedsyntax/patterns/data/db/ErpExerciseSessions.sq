@@ -26,3 +26,25 @@ SELECT count(*) FROM erp_exercise_sessions;
 
 selectAll:
 SELECT * FROM erp_exercise_sessions ORDER BY id;
+
+-- Repository queries (generated from the table above; ordering copied from db_helper.dart).
+
+sessions:
+SELECT * FROM erp_exercise_sessions ORDER BY created_at DESC;
+
+insert:
+INSERT INTO erp_exercise_sessions (plan_id, exercise_id, exercise_title, trigger_or_exposure, fear_prediction, prevention_commitment, planned_seconds, actual_seconds, completed, anxiety_before, anxiety_after, outcome, what_happened, learning, note, created_at)
+VALUES (:plan_id, :exercise_id, :exercise_title, :trigger_or_exposure, :fear_prediction, :prevention_commitment, :planned_seconds, :actual_seconds, :completed, :anxiety_before, :anxiety_after, :outcome, :what_happened, :learning, :note, :created_at);
+
+update:
+UPDATE erp_exercise_sessions SET plan_id = :plan_id, exercise_id = :exercise_id, exercise_title = :exercise_title, trigger_or_exposure = :trigger_or_exposure, fear_prediction = :fear_prediction, prevention_commitment = :prevention_commitment, planned_seconds = :planned_seconds, actual_seconds = :actual_seconds, completed = :completed, anxiety_before = :anxiety_before, anxiety_after = :anxiety_after, outcome = :outcome, what_happened = :what_happened, learning = :learning, note = :note, created_at = :created_at
+WHERE id = :id;
+
+deleteById:
+DELETE FROM erp_exercise_sessions WHERE id = :id;
+
+deleteAll:
+DELETE FROM erp_exercise_sessions;
+
+lastInsertRowId:
+SELECT last_insert_rowid();

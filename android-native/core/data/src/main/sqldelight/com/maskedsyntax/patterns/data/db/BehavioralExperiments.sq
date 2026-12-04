@@ -18,3 +18,25 @@ SELECT count(*) FROM behavioral_experiments;
 
 selectAll:
 SELECT * FROM behavioral_experiments ORDER BY id;
+
+-- Repository queries (generated from the table above; ordering copied from db_helper.dart).
+
+experiments:
+SELECT * FROM behavioral_experiments ORDER BY datetime DESC;
+
+insert:
+INSERT INTO behavioral_experiments (datetime, fear_prediction, confidence, experiment, outcome, learning, status, created_at)
+VALUES (:datetime, :fear_prediction, :confidence, :experiment, :outcome, :learning, :status, :created_at);
+
+update:
+UPDATE behavioral_experiments SET datetime = :datetime, fear_prediction = :fear_prediction, confidence = :confidence, experiment = :experiment, outcome = :outcome, learning = :learning, status = :status, created_at = :created_at
+WHERE id = :id;
+
+deleteById:
+DELETE FROM behavioral_experiments WHERE id = :id;
+
+deleteAll:
+DELETE FROM behavioral_experiments;
+
+lastInsertRowId:
+SELECT last_insert_rowid();

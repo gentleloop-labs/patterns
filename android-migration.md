@@ -42,7 +42,16 @@ Progress:
     `trim()`. Unknown attributes (headers, links, embeds) survive an edit.
   - 12 JVM tests: all 29 date cases, all 19 journal cases re-save byte for byte as Flutter
     does, and every rich journal row in the v4/v9/v10 databases re-saves unchanged.
-  Phase 1 data layer is complete; next is the repositories (Phase 2).
+- 2026-12-05: **Phase 1 step 1, repositories, done.** `PatternsRepository` ports every
+  `DbHelper` method (and the journal/program notifier logic) with Flutter's SQL copied
+  as written, so even tied rows come back in the same order. Lists are Flows that update
+  after writes. Row types (`OcdEntry`, `DelaySession`, ...) are generated from the frozen
+  schema: every column nullable, date columns as `DartTimestamp`, enums and `== 1` flags
+  through typed accessors (`RecordTypes.kt`). 10 JVM tests against the v1/v4/v9/v10
+  databases, including: rewriting unchanged rows leaves the file byte for byte, journal
+  saves keep `created_at`, ladders number their steps, `clearAll` keeps `user_version`.
+- Phase 1 still to do: remaining preference keys (step 2), materials (5), backups (6),
+  strings (7), then the round-trip checkpoint.
 Checklist version (shared doc): https://claude.ai/artifact/69itshWJ1fKM1Y9dkYhFGv
 
 ## Goal

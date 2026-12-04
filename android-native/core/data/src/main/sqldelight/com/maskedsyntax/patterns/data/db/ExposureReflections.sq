@@ -17,3 +17,25 @@ SELECT count(*) FROM exposure_reflections;
 
 selectAll:
 SELECT * FROM exposure_reflections ORDER BY id;
+
+-- Repository queries (generated from the table above; ordering copied from db_helper.dart).
+
+reflections:
+SELECT * FROM exposure_reflections ORDER BY datetime DESC;
+
+insert:
+INSERT INTO exposure_reflections (datetime, what_happened, ocd_predicted, actually_happened, what_i_learned, do_differently, created_at)
+VALUES (:datetime, :what_happened, :ocd_predicted, :actually_happened, :what_i_learned, :do_differently, :created_at);
+
+update:
+UPDATE exposure_reflections SET datetime = :datetime, what_happened = :what_happened, ocd_predicted = :ocd_predicted, actually_happened = :actually_happened, what_i_learned = :what_i_learned, do_differently = :do_differently, created_at = :created_at
+WHERE id = :id;
+
+deleteById:
+DELETE FROM exposure_reflections WHERE id = :id;
+
+deleteAll:
+DELETE FROM exposure_reflections;
+
+lastInsertRowId:
+SELECT last_insert_rowid();

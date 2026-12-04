@@ -19,3 +19,28 @@ SELECT count(*) FROM erp_exercise_plans;
 
 selectAll:
 SELECT * FROM erp_exercise_plans ORDER BY id;
+
+-- Repository queries (generated from the table above; ordering copied from db_helper.dart).
+
+active:
+SELECT * FROM erp_exercise_plans WHERE archived = 0 ORDER BY updated_at DESC;
+
+insert:
+INSERT INTO erp_exercise_plans (exercise_id, exercise_title, trigger_or_exposure, fear_prediction, prevention_commitment, default_seconds, archived, created_at, updated_at)
+VALUES (:exercise_id, :exercise_title, :trigger_or_exposure, :fear_prediction, :prevention_commitment, :default_seconds, :archived, :created_at, :updated_at);
+
+update:
+UPDATE erp_exercise_plans SET exercise_id = :exercise_id, exercise_title = :exercise_title, trigger_or_exposure = :trigger_or_exposure, fear_prediction = :fear_prediction, prevention_commitment = :prevention_commitment, default_seconds = :default_seconds, archived = :archived, created_at = :created_at, updated_at = :updated_at
+WHERE id = :id;
+
+deleteById:
+DELETE FROM erp_exercise_plans WHERE id = :id;
+
+deleteAll:
+DELETE FROM erp_exercise_plans;
+
+lastInsertRowId:
+SELECT last_insert_rowid();
+
+archive:
+UPDATE erp_exercise_plans SET archived = 1, updated_at = :updatedAt WHERE id = :id;

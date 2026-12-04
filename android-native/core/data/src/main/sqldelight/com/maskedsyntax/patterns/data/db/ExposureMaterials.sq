@@ -18,3 +18,25 @@ SELECT count(*) FROM exposure_materials;
 
 selectAll:
 SELECT * FROM exposure_materials ORDER BY id;
+
+-- Repository queries (generated from the table above; ordering copied from db_helper.dart).
+
+materials:
+SELECT * FROM exposure_materials ORDER BY created_at DESC;
+
+insert:
+INSERT INTO exposure_materials (type, title, text, url, file_name, linked_hierarchy_id, linked_step_id, created_at)
+VALUES (:type, :title, :text, :url, :file_name, :linked_hierarchy_id, :linked_step_id, :created_at);
+
+update:
+UPDATE exposure_materials SET type = :type, title = :title, text = :text, url = :url, file_name = :file_name, linked_hierarchy_id = :linked_hierarchy_id, linked_step_id = :linked_step_id, created_at = :created_at
+WHERE id = :id;
+
+deleteById:
+DELETE FROM exposure_materials WHERE id = :id;
+
+deleteAll:
+DELETE FROM exposure_materials;
+
+lastInsertRowId:
+SELECT last_insert_rowid();

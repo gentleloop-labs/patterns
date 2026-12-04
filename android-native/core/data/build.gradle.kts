@@ -51,6 +51,7 @@ sqldelight {
 dependencies {
     coreLibraryDesugaring(libs.desugar.jdk.libs)
     api(libs.sqldelight.android.driver)
+    api(libs.sqldelight.coroutines)
     implementation(libs.kotlinx.serialization.json)
 
     testImplementation(libs.junit)

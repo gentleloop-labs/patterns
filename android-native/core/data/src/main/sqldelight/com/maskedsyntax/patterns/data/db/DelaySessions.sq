@@ -19,3 +19,25 @@ SELECT count(*) FROM delay_sessions;
 
 selectAll:
 SELECT * FROM delay_sessions ORDER BY id;
+
+-- Repository queries (generated from the table above; ordering copied from db_helper.dart).
+
+sessions:
+SELECT * FROM delay_sessions ORDER BY created_at DESC;
+
+insert:
+INSERT INTO delay_sessions (compulsion, planned_seconds, actual_seconds, completed, urge_before, urge_after, outcome, note, created_at)
+VALUES (:compulsion, :planned_seconds, :actual_seconds, :completed, :urge_before, :urge_after, :outcome, :note, :created_at);
+
+update:
+UPDATE delay_sessions SET compulsion = :compulsion, planned_seconds = :planned_seconds, actual_seconds = :actual_seconds, completed = :completed, urge_before = :urge_before, urge_after = :urge_after, outcome = :outcome, note = :note, created_at = :created_at
+WHERE id = :id;
+
+deleteById:
+DELETE FROM delay_sessions WHERE id = :id;
+
+deleteAll:
+DELETE FROM delay_sessions;
+
+lastInsertRowId:
+SELECT last_insert_rowid();
