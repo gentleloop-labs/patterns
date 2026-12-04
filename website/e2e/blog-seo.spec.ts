@@ -184,6 +184,16 @@ const newArticles = [
     slug: 'ocd-interrupts-things-you-enjoy',
     title: 'When OCD Interrupts the Things You Enjoy',
     contextualLink: '/blog/why-ocd-feels-louder-when-resting'
+  },
+  {
+    slug: 'ocd-during-family-gatherings',
+    title: 'OCD During Family Gatherings: When a Visit Feels Complicated',
+    contextualLink: '/blog/why-ocd-pulls-others-into-rituals'
+  },
+  {
+    slug: 'what-patterns-can-show-beyond-one-difficult-day',
+    title: 'What Patterns Can Show You Beyond One Difficult Day',
+    contextualLink: '/blog/track-ocd-progress-without-every-thought'
   }
 ];
 
