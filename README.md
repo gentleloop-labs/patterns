@@ -71,7 +71,8 @@ There is one optional, off-by-default setting that shares a small, fixed set of 
 | --- | --- |
 | On-device database (Android) | [`lib/database`](lib/database) |
 | On-device database (iPhone) | [`apple/Packages/PatternsCore`](apple/Packages/PatternsCore) |
-| Every analytics event that can ever be sent | [`backend/analytics/src/events.ts`](backend/analytics/src/events.ts) |
+| Every analytics event the Android app can send | [`lib/services/usage_analytics.dart`](lib/services/usage_analytics.dart) |
+| Every analytics event the iPhone app can send | [`apple/Packages/PatternsCore/Sources/PatternsCore/Analytics/UsageAnalytics.swift`](apple/Packages/PatternsCore/Sources/PatternsCore/Analytics/UsageAnalytics.swift) |
 | How the app decides whether to send them | [`lib/services/usage_analytics.dart`](lib/services/usage_analytics.dart) |
 
 Manual exports are plain JSON or PDF files saved wherever you choose, so keep them somewhere private. The full policy is at [patternsocd.com/privacy](https://patternsocd.com/privacy).
@@ -93,7 +94,6 @@ Patterns is built by one person. Every bit of help reaches more people who are t
 | [`apple`](apple) | The native iPhone app, written in SwiftUI | `open apple/Patterns.xcodeproj` (regenerate with `xcodegen generate` after editing `project.yml`) |
 | [`lib`](lib), [`android`](android) | The Android app, built with Flutter | `flutter pub get && flutter run` |
 | [`website`](website) | [patternsocd.com](https://patternsocd.com/), built with SvelteKit | `cd website && npm install && npm run dev` |
-| [`backend`](backend) | The optional analytics endpoint and Google Play purchase handler | See each folder's README |
 
 Run `flutter test` for the shared app tests. The iPhone app reads the same on-device data format as the Flutter app, and [`apple/README.md`](apple/README.md) explains how that compatibility is tested.
 
