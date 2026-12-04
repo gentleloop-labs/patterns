@@ -48,9 +48,9 @@ app.*.map.json
 # Signing certificates and local release credentials
 *.pem
 
-# backend/play-rtdn (Node/TS Cloud Function)
-backend/play-rtdn/node_modules/
-backend/play-rtdn/build/
+# The analytics and Play purchase backends moved to the private
+# gentleloop-labs/patterns-ops repo. Ignore leftover local copies.
+/backend/
 
 # Node
 node_modules/
