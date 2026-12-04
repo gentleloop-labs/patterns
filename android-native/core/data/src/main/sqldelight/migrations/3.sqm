@@ -1,0 +1,20 @@
+-- Flutter _onUpgrade step: v3 -> v4
+CREATE TABLE IF NOT EXISTS exposure_hierarchies (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  title TEXT,
+  theme TEXT,
+  archived INTEGER,
+  created_at TEXT,
+  updated_at TEXT
+);
+
+CREATE TABLE IF NOT EXISTS exposure_steps (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  hierarchy_id INTEGER,
+  order_index INTEGER,
+  description TEXT,
+  difficulty INTEGER,
+  anxiety_rating INTEGER,
+  status INTEGER,
+  completed_at TEXT
+);

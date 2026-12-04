@@ -1,0 +1,19 @@
+-- Copied verbatim from lib/database/db_helper.dart (Flutter, schema v10).
+-- Do not change: the native app opens Flutter's database file in place.
+
+CREATE TABLE exposure_steps (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  hierarchy_id INTEGER,
+  order_index INTEGER,
+  description TEXT,
+  difficulty INTEGER,
+  anxiety_rating INTEGER,
+  status INTEGER,
+  completed_at TEXT
+);
+
+count:
+SELECT count(*) FROM exposure_steps;
+
+selectAll:
+SELECT * FROM exposure_steps ORDER BY id;

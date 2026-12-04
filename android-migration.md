@@ -1,0 +1,225 @@
+# Plan: Android from Flutter to Kotlin + Jetpack Compose (Material 3)
+
+Status: in progress on branch `android/native`. Written 2026-12-04.
+
+Progress:
+- 2026-12-04: Phase 0 done except the install-over-Flutter check. Phase 1 step 1 (database)
+  done: 6 JVM tests and 4 on-device tests (Android 17 emulator) pass against the Flutter
+  fixtures. Toolchain: AGP 9.5.3, Gradle 9.9.3, Kotlin 2.3.20, compileSdk 37.2 (required by
+  current AndroidX), targetSdk 36 (same as Flutter), minSdk 24, JDK 21 for Gradle.
+- Found while doing it: Android's default SQLite corruption handler deletes the database
+  file; the opener replaces it (as sqflite does). Confirmed on a device that Flutter keeps
+  `files/patterns.db` in rollback-journal mode, prefs in
+  `shared_prefs/FlutterSharedPreferences.xml`, and notification state in
+  `shared_prefs/notification_plugin_cache.xml`.
+- Not yet done in Phase 0: installing the native debug build over a Flutter debug build
+  (both use the debug key), because the only emulator holds the Flutter app with test data.
+Checklist version (shared doc): https://claude.ai/artifact/69itshWJ1fKM1Y9dkYhFGv
+
+## Goal
+
+Replace the Flutter Android app with a native Kotlin app built on Jetpack Compose and
+Material 3, so Patterns runs well on more devices (small phones, tablets, foldables,
+ChromeOS). The native app ships as an **update over the Flutter app** and reads the
+Flutter app's data in place. No user loses data, re-enters anything, or buys Pro again.
+
+This follows the SwiftUI iOS rewrite (`apple/`, branch `ios/swiftui`). Reuse its rules,
+fixtures and lessons wherever possible.
+
+## Ground rules
+
+- Same application ID `com.maskedsyntax.patterns`, same upload key, versionCode above the
+  last Flutter build (currently 67).
+- **Port first, redesign later.** Same screens, flows and copy as Flutter. Material 3
+  components and adaptive layouts are in scope; new features are not.
+- **Schema frozen at v10** for the first native release. No table or column changes, so a
+  Flutter build can still be shipped over native if something goes wrong.
+- **Keep Flutter's names:** database columns, `flutter.`-prefixed preference keys,
+  notification IDs and channel ID, backup keys.
+- The Flutter `android/` host stays buildable until native has been live and stable,
+  because it is the rollback path.
+- Multiple journal entries per day (schema v11, planned for 2.1 on all platforms) waits
+  until native Android has shipped on v10.
+
+## Decisions already made
+
+| Topic | Decision | Why |
+| --- | --- | --- |
+| Database library | **SQLDelight** | Opened every Flutter schema (v1, v4, v9, v10) without changing the file. Room only works with fully nullable mirror classes and adds `room_master_table` + WAL. See "Database test" below. |
+| UI | Jetpack Compose + Material 3, gold brand color scheme | Dynamic color only as an opt-in setting. |
+| minSdk | 24 (same as Flutter today) | Open question in the doc: go lower? Check the Play Console device catalog first. |
+| Newer-file guard | Show a "please update" screen, never touch the file | Same as iOS (`PatternsDatabase.swift`). SQLDelight's default is a crash. |
+| Repo | Stays in the public `patterns` repo | Mobile and watch code stays open source. The Tauri desktop app is a separate private repo. |
+
+## Project layout
+
+During the migration both apps live side by side:
+
+```
+android/            Flutter host (unchanged; used for Flutter releases and rollback builds)
+android-native/     New Gradle project
+  app/              Compose UI, navigation, Android integrations
+  core/data/        SQLDelight database, preferences, materials, backups, codecs (no Android UI)
+```
+
+`core/model` and `core/testing` modules get added when there is code to put in them;
+for now tests read `apple/Fixtures/flutter/` directly through Gradle.
+
+`core/data` stays free of Compose so it can be reused later by a Wear OS app. After
+native has been stable for one release cycle, `android-native/` replaces `android/`.
+
+## Phases
+
+Each phase ends with a checkpoint. Don't start the next phase until the current one's
+checkpoint passes.
+
+### Phase 0: Setup
+
+- Create `android-native/` with Gradle version catalog, Kotlin, Compose BOM, Material 3,
+  SQLDelight, Hilt (or manual DI), kotlinx-serialization, JUnit + Robolectric.
+- Same `applicationId`, signing config reading `android/key.properties`, R8 enabled,
+  `minSdk 24`, current `targetSdk`.
+- CI job: build, unit tests, lint.
+- Point `core/testing` at `apple/Fixtures/flutter/` (read the files in place, do
+  not duplicate them).
+
+Checkpoint: an empty Compose app builds in CI and installs over a Flutter debug build
+without a signature error.
+
+### Phase 1: Data layer (the critical part)
+
+All of this is plain Kotlin in `core/data`, tested against Flutter-written files before
+any screen exists.
+
+1. **Database**
+    - Copy the 18 `CREATE TABLE` statements from `lib/database/db_helper.dart` into `.sq`
+      files unchanged. Flutter's `_onUpgrade` steps become `1.sqm` to `9.sqm`.
+    - Open `filesDir/patterns.db` (Flutter's app support directory, not `databases/`).
+    - Version handling: `0` + no tables = create; `< 10` = run upgrade steps; `10` = open
+      as is; `> 10` = return a "newer data" result the UI turns into a friendly screen.
+    - Repositories with the same method names as Dart's `DbHelper` / Swift's repositories.
+2. **Preferences**: read and write `FlutterSharedPreferences.xml` with the `flutter.`
+   prefix. Decode Flutter's encodings (ints as Long, doubles and string lists as prefixed
+   strings). Port every key in `lib/app_preferences.dart` and `lib/services/review_prompt.dart`.
+3. **Dates**: codec for Dart's ISO 8601 local timestamps (no time zone), byte-for-byte
+   identical output. Use `apple/Fixtures/flutter/dates.json`.
+4. **Journal rich text**: Quill Delta codec (parse, render model, serialize) that keeps
+   unknown attributes and handles legacy plain-text entries. Use `journal-content.json`.
+5. **Materials**: `filesDir/materials/` store with the confinement rules from
+   `lib/services/material_file_store.dart`.
+6. **Backups**: export and import of the v10 backup zip, accepting older `schema_version`
+   values and rejecting newer ones, with Flutter's messages. Use `v10-backup.zip` and
+   `validation-cases.json`.
+7. **Strings**: convert the ARB files to `strings.xml` / `<plurals>` with a script; check
+   against `l10n.json`. Fix the `pt` vs `pt-BR` gap in `locales_config.xml`.
+
+Checkpoint: fixture tests pass for v1, v4, v9, v10 databases, preferences, dates, Delta
+content and backups; a round trip (Flutter writes, native reads and writes, Flutter reads)
+passes, mirroring `apple/scripts/compat-check.sh`.
+
+### Phase 2: App shell and platform services
+
+- Navigation with `NavigationSuiteScaffold` (bottom bar, rail or drawer by window size).
+- Theme: Material 3 color scheme built from the gold accent, light and dark, Plus Jakarta
+  Sans / Manrope / Fraunces bundled (no runtime font downloads).
+- Edge-to-edge and predictive back from the start.
+- App lock with `androidx.biometric`, honouring `appLockEnabled`.
+- Notifications: cancel the Flutter plugin's old alarms, reschedule the daily reminder from
+  prefs with the same IDs and the `daily_reminder` channel, own boot receiver.
+- Per-app language using `appLanguage`.
+- Analytics: same consent-gated payload as `lib/services/telemetry.dart` /
+  `usage_analytics.dart`, same platform field.
+
+Checkpoint: installed over a Flutter build with real data, the app opens, keeps the lock,
+language and reminder, and shows the right tab.
+
+### Phase 3: Screens
+
+Port in this order, so the app is usable early and Pro tools come last:
+
+1. First run and onboarding (`first_run.dart`, `onboarding_screen.dart`, `first_run_result_screen.dart`)
+2. Journal with the Delta editor (`journal_screen.dart`): the largest UI task
+3. OCD tracker (`ocd_tracker_screen.dart`)
+4. Insights / analytics with Vico charts (`analytics_screen.dart`, `recovery_metrics_screen.dart`)
+5. Settings, backup export/import, PDF report (`settings_screen.dart`, `pdf_report_service.dart`)
+6. Recovery hub, emergency toolkit, coping library
+7. Free tools: compulsion delay, urge surfing, ERP exercises, Y-BOCS
+8. Pro tools: exposure hierarchy, exposure materials (record + play audio), response
+   prevention, structured programs, behavioral experiments, exposure reflection,
+   action planner, implementation intentions, uncertainty training
+
+Each screen: match the Flutter screenshot in `android-screenshots/`, adapt to large
+screens (list-detail where it makes sense), TalkBack labels, 200% font scale.
+
+Not ported: `main_marketing.dart` and `lib/marketing_animations/`, `debug_funnel_screen.dart`
+(unless still needed), desktop pairing (`pro_pairing_service.dart`).
+
+Checkpoint: every Flutter screen has a native equivalent; manual test plan
+(`MANUAL_TEST_PLAN.txt`) passes on a phone and a tablet.
+
+### Phase 4: Pro and billing
+
+- Play Billing Library for `com.maskedsyntax.patterns.pro` (one-time).
+- On launch: `queryPurchasesAsync`, acknowledge unacknowledged purchases, set
+  `proUnlocked`. Never clear the cached flag because the store is unreachable.
+- Paywall shows the store's price (no hard-coded prices), same as Flutter.
+- `backend/play-rtdn` stays as the backup acknowledger; no change needed.
+- In-app review prompt with the same `rating_*` rules.
+
+Checkpoint: purchase, restore on a fresh install, refund handling and offline launch all
+verified with license testers.
+
+### Phase 5: Device coverage and performance
+
+- Test matrix: small phone (API 24), mid-range phone, tablet, foldable, ChromeOS or
+  desktop windowing, Android 16 large-screen behaviour.
+- Baseline Profiles, startup time, APK size; 16 KB page-size alignment for any native libs.
+- Accessibility pass: TalkBack, font scale, contrast in both themes.
+
+Checkpoint: no layout breaks on the matrix; cold start not slower than the Flutter build.
+
+### Phase 6: Release
+
+1. Upgrade drill: install native over several past Flutter versionCodes with real data.
+2. Rollback drill: build Flutter with a higher versionCode, install over native, confirm
+   all data opens.
+3. Internal testing, then closed testing; read the Play pre-launch report.
+4. Update the Play Data safety form if SDKs changed.
+5. Staged production rollout (for example 5%, 20%, 50%, 100%), watching crashes, ANRs and
+   reviews; keep the Flutter rollback build ready.
+6. After one stable release cycle: move `android-native/` to `android/`, remove the Flutter
+   Android host, then start schema v11 work (multiple journal entries) on all platforms.
+
+## Database test (2026-12-04)
+
+Run on the JVM against `apple/Fixtures/flutter/` with Room 2.8.5 and SQLDelight 2.4.1;
+then the real Flutter `DbHelper.exportAll()` read the files back.
+
+| Check | Room (mirror classes) | SQLDelight |
+| --- | --- | --- |
+| Opens v1, v4, v9, v10 and upgrades to 10 | Yes | Yes |
+| Rows match Flutter's export | Yes | Yes |
+| `trigger` column (SQL keyword) | Yes | Yes |
+| Flutter reads the file afterwards | Yes | Yes |
+| File left as Flutter wrote it | No (`room_master_table`, WAL) | Yes |
+| Ordinary Kotlin classes (`id: Long = 0`, unique index, non-null fields) | Crash on open | n/a |
+
+All 15 historical versions of `db_helper.dart` upgrade to the same v10 schema, so one
+data model covers every user. Repeat the check on a real device in Phase 1.
+
+## Risks
+
+| Risk | Mitigation |
+| --- | --- |
+| Data not found or misread after update | Phase 1 fixture tests + upgrade drill before any release |
+| Journal formatting lost | Delta codec keeps unknown attributes; round-trip tests |
+| Reminders stop or fire twice | Cancel old alarms, same IDs and channel, test after reboot |
+| Pro not recognised | Cached flag kept; restore on launch; license-tester checks |
+| Newer data opened by older build | "Please update" screen, file untouched |
+| Native release goes badly | Staged rollout + ready Flutter rollback build (schema v10) |
+
+## Open questions
+
+- minSdk: keep 24 or go lower? (comment in the shared doc)
+- Is `debug_funnel_screen.dart` still needed in release builds?
+- Wear OS app: in scope after the port, or later?

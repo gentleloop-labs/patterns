@@ -1,0 +1,14 @@
+-- Copied verbatim from lib/database/db_helper.dart (Flutter, schema v10).
+-- Do not change: the native app opens Flutter's database file in place.
+
+CREATE TABLE program_enrollments (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  program_id TEXT,
+  created_at TEXT
+);
+
+count:
+SELECT count(*) FROM program_enrollments;
+
+selectAll:
+SELECT * FROM program_enrollments ORDER BY id;

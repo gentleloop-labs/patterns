@@ -1,0 +1,19 @@
+-- Copied verbatim from lib/database/db_helper.dart (Flutter, schema v10).
+-- Do not change: the native app opens Flutter's database file in place.
+
+CREATE TABLE ocd (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  type INTEGER,
+  datetime TEXT,
+  content TEXT,
+  distress_level INTEGER,
+  response TEXT,
+  action_taken TEXT,
+  created_at TEXT
+);
+
+count:
+SELECT count(*) FROM ocd;
+
+selectAll:
+SELECT * FROM ocd ORDER BY id;

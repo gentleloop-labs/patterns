@@ -1,0 +1,23 @@
+-- Flutter _onUpgrade step: v6 -> v7
+CREATE TABLE IF NOT EXISTS behavioral_experiments (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  datetime TEXT,
+  fear_prediction TEXT,
+  confidence INTEGER,
+  experiment TEXT,
+  outcome TEXT,
+  learning TEXT,
+  status INTEGER,
+  created_at TEXT
+);
+
+CREATE TABLE IF NOT EXISTS exposure_reflections (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  datetime TEXT,
+  what_happened TEXT,
+  ocd_predicted TEXT,
+  actually_happened TEXT,
+  what_i_learned TEXT,
+  do_differently TEXT,
+  created_at TEXT
+);

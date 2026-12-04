@@ -1,0 +1,12 @@
+-- Flutter _onUpgrade step: v8 -> v9
+CREATE TABLE IF NOT EXISTS exposure_materials (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  type INTEGER,
+  title TEXT,
+  text TEXT,
+  url TEXT,
+  file_name TEXT,
+  linked_hierarchy_id INTEGER,
+  linked_step_id INTEGER,
+  created_at TEXT
+);

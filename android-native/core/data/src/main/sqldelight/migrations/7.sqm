@@ -1,0 +1,26 @@
+-- Flutter _onUpgrade step: v7 -> v8
+CREATE TABLE IF NOT EXISTS action_plans (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  situation TEXT,
+  planned_action TEXT,
+  date TEXT,
+  notes TEXT,
+  completed INTEGER,
+  created_at TEXT
+);
+
+CREATE TABLE IF NOT EXISTS implementation_intentions (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  trigger TEXT,
+  response TEXT,
+  created_at TEXT
+);
+
+CREATE TABLE IF NOT EXISTS uncertainty_log (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  datetime TEXT,
+  exercise_id TEXT,
+  willingness INTEGER,
+  note TEXT,
+  created_at TEXT
+);

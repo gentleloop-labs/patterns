@@ -1,0 +1,20 @@
+-- Copied verbatim from lib/database/db_helper.dart (Flutter, schema v10).
+-- Do not change: the native app opens Flutter's database file in place.
+
+CREATE TABLE urge_surf_sessions (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  datetime TEXT,
+  trigger TEXT,
+  initial_urge INTEGER,
+  peak_urge INTEGER,
+  final_urge INTEGER,
+  duration_seconds INTEGER,
+  note TEXT,
+  created_at TEXT
+);
+
+count:
+SELECT count(*) FROM urge_surf_sessions;
+
+selectAll:
+SELECT * FROM urge_surf_sessions ORDER BY id;

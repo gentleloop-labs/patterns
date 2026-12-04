@@ -1,0 +1,56 @@
+plugins {
+    alias(libs.plugins.android.library)
+    alias(libs.plugins.sqldelight)
+}
+
+android {
+    namespace = "com.maskedsyntax.patterns.data"
+    compileSdk {
+        version = release(37) { minorApiLevel = 2 }
+    }
+
+    defaultConfig {
+        minSdk = 24
+        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+    }
+
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
+    }
+
+    // Instrumented tests read the same Flutter-written fixture files as the
+    // iOS tests, straight from the shared folder (no copies).
+    sourceSets.getByName("androidTest").assets.directories.add(
+        rootProject.file("../apple/Fixtures/flutter").path,
+    )
+
+    testOptions.unitTests.all {
+        it.systemProperty("fixturesDir", rootProject.file("../apple/Fixtures/flutter").absolutePath)
+    }
+}
+
+kotlin {
+    compilerOptions {
+        jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17)
+    }
+}
+
+sqldelight {
+    databases {
+        create("PatternsDatabase") {
+            packageName.set("com.maskedsyntax.patterns.data.db")
+        }
+    }
+}
+
+dependencies {
+    api(libs.sqldelight.android.driver)
+
+    testImplementation(libs.junit)
+    testImplementation(libs.sqldelight.jdbc.driver)
+    testImplementation(libs.kotlinx.serialization.json)
+
+    androidTestImplementation(libs.androidx.test.junit)
+    androidTestImplementation(libs.androidx.test.runner)
+}

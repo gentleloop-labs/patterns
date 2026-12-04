@@ -1,0 +1,33 @@
+-- Flutter _onUpgrade step: v2 -> v3
+CREATE TABLE IF NOT EXISTS erp_exercise_plans (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  exercise_id TEXT,
+  exercise_title TEXT,
+  trigger_or_exposure TEXT,
+  fear_prediction TEXT,
+  prevention_commitment TEXT,
+  default_seconds INTEGER,
+  archived INTEGER,
+  created_at TEXT,
+  updated_at TEXT
+);
+
+CREATE TABLE IF NOT EXISTS erp_exercise_sessions (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  plan_id INTEGER,
+  exercise_id TEXT,
+  exercise_title TEXT,
+  trigger_or_exposure TEXT,
+  fear_prediction TEXT,
+  prevention_commitment TEXT,
+  planned_seconds INTEGER,
+  actual_seconds INTEGER,
+  completed INTEGER,
+  anxiety_before INTEGER,
+  anxiety_after INTEGER,
+  outcome INTEGER,
+  what_happened TEXT,
+  learning TEXT,
+  note TEXT,
+  created_at TEXT
+);

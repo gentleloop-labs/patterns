@@ -1,0 +1,17 @@
+-- Copied verbatim from lib/database/db_helper.dart (Flutter, schema v10).
+-- Do not change: the native app opens Flutter's database file in place.
+
+CREATE TABLE exposure_hierarchies (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  title TEXT,
+  theme TEXT,
+  archived INTEGER,
+  created_at TEXT,
+  updated_at TEXT
+);
+
+count:
+SELECT count(*) FROM exposure_hierarchies;
+
+selectAll:
+SELECT * FROM exposure_hierarchies ORDER BY id;

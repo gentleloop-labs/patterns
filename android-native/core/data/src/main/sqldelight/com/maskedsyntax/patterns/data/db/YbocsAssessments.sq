@@ -1,0 +1,21 @@
+-- Copied verbatim from lib/database/db_helper.dart (Flutter, schema v10).
+-- Do not change: the native app opens Flutter's database file in place.
+
+CREATE TABLE ybocs_assessments (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  datetime TEXT,
+  obsession_score INTEGER,
+  compulsion_score INTEGER,
+  total_score INTEGER,
+  severity INTEGER,
+  item_scores TEXT,
+  themes TEXT,
+  symptoms TEXT,
+  created_at TEXT
+);
+
+count:
+SELECT count(*) FROM ybocs_assessments;
+
+selectAll:
+SELECT * FROM ybocs_assessments ORDER BY id;

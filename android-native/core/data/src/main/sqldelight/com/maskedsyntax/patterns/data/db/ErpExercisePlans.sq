@@ -1,0 +1,21 @@
+-- Copied verbatim from lib/database/db_helper.dart (Flutter, schema v10).
+-- Do not change: the native app opens Flutter's database file in place.
+
+CREATE TABLE erp_exercise_plans (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  exercise_id TEXT,
+  exercise_title TEXT,
+  trigger_or_exposure TEXT,
+  fear_prediction TEXT,
+  prevention_commitment TEXT,
+  default_seconds INTEGER,
+  archived INTEGER,
+  created_at TEXT,
+  updated_at TEXT
+);
+
+count:
+SELECT count(*) FROM erp_exercise_plans;
+
+selectAll:
+SELECT * FROM erp_exercise_plans ORDER BY id;

@@ -1,0 +1,20 @@
+-- Copied verbatim from lib/database/db_helper.dart (Flutter, schema v10).
+-- Do not change: the native app opens Flutter's database file in place.
+
+CREATE TABLE behavioral_experiments (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  datetime TEXT,
+  fear_prediction TEXT,
+  confidence INTEGER,
+  experiment TEXT,
+  outcome TEXT,
+  learning TEXT,
+  status INTEGER,
+  created_at TEXT
+);
+
+count:
+SELECT count(*) FROM behavioral_experiments;
+
+selectAll:
+SELECT * FROM behavioral_experiments ORDER BY id;

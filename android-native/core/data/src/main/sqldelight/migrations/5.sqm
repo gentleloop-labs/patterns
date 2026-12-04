@@ -1,0 +1,14 @@
+-- Flutter _onUpgrade step: v5 -> v6
+CREATE TABLE IF NOT EXISTS program_enrollments (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  program_id TEXT,
+  created_at TEXT
+);
+
+CREATE TABLE IF NOT EXISTS program_task_progress (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  enrollment_id INTEGER,
+  week_index INTEGER,
+  task_id TEXT,
+  completed_at TEXT
+);

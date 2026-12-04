@@ -1,0 +1,17 @@
+-- Copied verbatim from lib/database/db_helper.dart (Flutter, schema v10).
+-- Do not change: the native app opens Flutter's database file in place.
+
+CREATE TABLE uncertainty_log (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  datetime TEXT,
+  exercise_id TEXT,
+  willingness INTEGER,
+  note TEXT,
+  created_at TEXT
+);
+
+count:
+SELECT count(*) FROM uncertainty_log;
+
+selectAll:
+SELECT * FROM uncertainty_log ORDER BY id;

@@ -1,0 +1,16 @@
+-- Copied verbatim from lib/database/db_helper.dart (Flutter, schema v10).
+-- Do not change: the native app opens Flutter's database file in place.
+
+CREATE TABLE program_task_progress (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  enrollment_id INTEGER,
+  week_index INTEGER,
+  task_id TEXT,
+  completed_at TEXT
+);
+
+count:
+SELECT count(*) FROM program_task_progress;
+
+selectAll:
+SELECT * FROM program_task_progress ORDER BY id;

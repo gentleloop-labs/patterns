@@ -1,0 +1,19 @@
+-- Copied verbatim from lib/database/db_helper.dart (Flutter, schema v10).
+-- Do not change: the native app opens Flutter's database file in place.
+
+CREATE TABLE response_prevention_logs (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  datetime TEXT,
+  situation TEXT,
+  outcome INTEGER,
+  anxiety_level INTEGER,
+  note TEXT,
+  linked_step_id INTEGER,
+  created_at TEXT
+);
+
+count:
+SELECT count(*) FROM response_prevention_logs;
+
+selectAll:
+SELECT * FROM response_prevention_logs ORDER BY id;

@@ -1,0 +1,18 @@
+-- Copied verbatim from lib/database/db_helper.dart (Flutter, schema v10).
+-- Do not change: the native app opens Flutter's database file in place.
+
+CREATE TABLE action_plans (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  situation TEXT,
+  planned_action TEXT,
+  date TEXT,
+  notes TEXT,
+  completed INTEGER,
+  created_at TEXT
+);
+
+count:
+SELECT count(*) FROM action_plans;
+
+selectAll:
+SELECT * FROM action_plans ORDER BY id;

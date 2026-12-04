@@ -1,0 +1,16 @@
+-- Copied verbatim from lib/database/db_helper.dart (Flutter, schema v10).
+-- Do not change: the native app opens Flutter's database file in place.
+
+CREATE TABLE journal (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  date TEXT UNIQUE,
+  content TEXT,
+  created_at TEXT,
+  updated_at TEXT
+);
+
+count:
+SELECT count(*) FROM journal;
+
+selectAll:
+SELECT * FROM journal ORDER BY id;
