@@ -50,8 +50,19 @@ Progress:
   through typed accessors (`RecordTypes.kt`). 10 JVM tests against the v1/v4/v9/v10
   databases, including: rewriting unchanged rows leaves the file byte for byte, journal
   saves keep `created_at`, ladders number their steps, `clearAll` keeps `user_version`.
-- Phase 1 still to do: remaining preference keys (step 2), materials (5), backups (6),
-  strings (7), then the round-trip checkpoint.
+- 2026-12-05: **Phase 1 steps 5 and 6 (materials, backups) done.**
+  - `MaterialFileStore`: `filesDir/materials` (Flutter's folder), plain-file-name rule,
+    staged restore with the same commit marker and crash recovery, recording sweep.
+  - `BackupValidator` / `BackupCodec`: Flutter's JSON and zip formats, limits and messages.
+    All 1,435 Flutter validation cases match, message for message. Restoring Flutter's
+    `v10-backup.json`/`.zip` and exporting again gives Flutter's own export byte for byte, on
+    the JVM and on an Android 17 device. Native bundles restore into a clean install; a
+    failed restore leaves rows and media as they were; open lists refresh after a restore.
+  - Android 14+ refuses zip entries containing `..` while opening the file, so such a backup
+    fails with "Backup is not a valid archive" instead of Flutter's "Invalid material file
+    name in backup". Both refuse it and write nothing.
+- Phase 1 still to do: remaining preference keys (step 2), strings (7), then the round-trip
+  checkpoint.
 Checklist version (shared doc): https://claude.ai/artifact/69itshWJ1fKM1Y9dkYhFGv
 
 ## Goal
