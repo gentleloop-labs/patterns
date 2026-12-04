@@ -72,7 +72,25 @@ Progress:
   ARB files stay the one source of text. All 14,280 Flutter-rendered cases in `l10n.json`
   match in all 6 languages. `locales_config.xml` (same 6 locales as Flutter; non-Brazilian
   Portuguese is deliberately not mapped to pt-BR) and `android:localeConfig` added.
-- Phase 1 still to do: the round-trip checkpoint (Flutter writes, native edits, Flutter reads).
+- 2026-12-05: **Native fixes the French/Portuguese zero plural; Flutter and iOS keep it.**
+  `=0`/`=1`/`=2` match exactly, as in standard ICU, so zero falls through to `other`
+  ("0 entrées de journal"). The ARB files are unchanged. The l10n test checks two things: a
+  Flutter-rules mode still reproduces all 14,280 cases, and the app's output differs only at
+  zero in fr/pt-BR, in 23 messages (the 22 listed below plus `exportEntrySummary`).
+- 2026-12-05: **Phase 1 checkpoint passed: Flutter writes, native edits, Flutter reads.**
+  - `android-native/scripts/compat-check.sh` (like the iOS one): Flutter regenerates the
+    fixtures, native edits Flutter's v10 database through `PatternsRepository` and writes
+    `apple/Fixtures/android-out/`, then `test/native_android_fixtures_test.dart` reads it with
+    Flutter's code. The native edits touch every table: an edited Flutter journal entry,
+    rich and plain entries, OCD update/delete/insert, an ERP archive, a ladder with steps, a
+    program task, and a material file. Flutter opens the database, every getter parses, its
+    export equals native's, it keeps writing, and it restores native's backup zip with media.
+  - On the emulator, over a real Flutter 1.10.4 install: native debug installed on top,
+    `RoundTripOnDeviceTest` (only runs with `-e roundTrip true`) wrote a rich journal entry,
+    an OCD entry, German, light mode and a 07:45 reminder in place. Flutter reinstalled with
+    `adb install -r -d` opened in German and light mode, showed the entry with its bold text,
+    and logged no errors.
+- **Phase 1 is finished.** Next is Phase 2.
 Checklist version (shared doc): https://claude.ai/artifact/69itshWJ1fKM1Y9dkYhFGv
 
 ## Goal
@@ -279,11 +297,12 @@ data model covers every user. Repeat the check on a real device in Phase 1.
 
 ## Open questions
 
-- **Plural bug in the shared ARB files (Flutter and iOS today):** 22 messages in `app_fr.arb`,
+- **Plural bug in the shared ARB files (Flutter and iOS today; native fixed it in code):** 22 messages in `app_fr.arb`,
   `app_pt.arb` and `app_pt_BR.arb` use `=1{...}` with no `=0`. gen_l10n folds `=1` into the
   "one" category, which covers 0 in French and Portuguese, so zero shows the singular text
   ("1 entrée de journal" for no entries). Fix in the ARB files (e.g. `one{{count} ...}`) on
-  master, then regenerate `apple/Fixtures/flutter/l10n.json`; native follows automatically.
+  master, then regenerate `apple/Fixtures/flutter/l10n.json`. After that fix, Flutter and
+  native match again and the l10n test's zero exception can go.
 
 - minSdk: keep 24 or go lower? (comment in the shared doc)
 - Is `debug_funnel_screen.dart` still needed in release builds?

@@ -60,6 +60,9 @@ android {
     testOptions.unitTests.all {
         it.systemProperty("fixturesDir", rootProject.file("../apple/Fixtures/flutter").absolutePath)
         it.systemProperty("arbDir", rootProject.file("../lib/l10n").absolutePath)
+        // scripts/compat-check.sh: -PwriteAndroidOut writes files for Flutter to read back.
+        it.systemProperty("androidOutDir", rootProject.file("../apple/Fixtures/android-out").absolutePath)
+        it.systemProperty("writeAndroidOut", providers.gradleProperty("writeAndroidOut").isPresent.toString())
     }
 }
 
@@ -81,7 +84,7 @@ dependencies {
     coreLibraryDesugaring(libs.desugar.jdk.libs)
     api(libs.sqldelight.android.driver)
     api(libs.sqldelight.coroutines)
-    implementation(libs.kotlinx.serialization.json)
+    api(libs.kotlinx.serialization.json) // journal formatting (DeltaOp attributes) is JSON
 
     testImplementation(libs.junit)
     testImplementation(libs.sqldelight.jdbc.driver)

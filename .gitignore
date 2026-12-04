@@ -66,4 +66,5 @@ website/playwright-report/
 
 # Native Apple build output
 apple/Fixtures/swift-out/
+apple/Fixtures/android-out/
 apple/**/.build/
