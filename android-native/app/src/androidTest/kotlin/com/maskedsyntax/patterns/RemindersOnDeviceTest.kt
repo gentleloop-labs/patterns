@@ -39,6 +39,19 @@ class RemindersOnDeviceTest {
         container.reminders.rearm(saved.enabled, saved.hour, saved.minute)
     }
 
+    /**
+     * notify() is asynchronous: on older Android (seen on API 24 in CI) the notification
+     * isn't in activeNotifications straight away, so wait for it, up to [timeoutMs].
+     */
+    private fun postedNotification(id: Int, timeoutMs: Long = 3_000): android.service.notification.StatusBarNotification? {
+        val deadline = android.os.SystemClock.uptimeMillis() + timeoutMs
+        while (true) {
+            notifications.activeNotifications.firstOrNull { it.id == id }?.let { return it }
+            if (android.os.SystemClock.uptimeMillis() >= deadline) return null
+            Thread.sleep(50)
+        }
+    }
+
     private fun fire(id: Int) = ReminderReceiver().onReceive(
         context, Intent("com.maskedsyntax.patterns.action.NOTIFY").putExtra("id", id),
     )
@@ -48,7 +61,7 @@ class RemindersOnDeviceTest {
         container.reminders.cancelDaily()
         fire(Reminders.DAILY_ID)
 
-        val posted = notifications.activeNotifications.firstOrNull { it.id == Reminders.DAILY_ID }
+        val posted = postedNotification(Reminders.DAILY_ID)
         assertNotNull("reminder posted", posted)
         val strings = container.strings()
         assertEquals(strings.string("dailyReminderTitle"), posted!!.notification.extras.getString("android.title"))
@@ -63,7 +76,8 @@ class RemindersOnDeviceTest {
         container.preferences.reminder = ReminderSettings(enabled = false, hour = 7, minute = 45)
         container.reminders.cancelDaily()
         fire(Reminders.DAILY_ID)
-        assertTrue(notifications.activeNotifications.none { it.id == Reminders.DAILY_ID })
+        // Waits the full timeout, so a late post would still be caught.
+        assertTrue(postedNotification(Reminders.DAILY_ID, timeoutMs = 1_000) == null)
         assertFalse(container.reminders.hasPendingAlarm(Reminders.DAILY_ID))
     }
 }
