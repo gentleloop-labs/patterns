@@ -56,8 +56,6 @@ backend/play-rtdn/build/
 node_modules/
 
 # Playwright
-website/test-results/
-website/playwright-report/
 
 # Tooling
 .claude/
