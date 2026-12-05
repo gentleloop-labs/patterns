@@ -1,90 +1,44 @@
 package com.maskedsyntax.patterns
 
+import android.content.Context
+import android.content.res.Configuration
+import android.os.Build
 import android.os.Bundle
-import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeDrawingPadding
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
-import com.maskedsyntax.patterns.data.DatabaseOpenResult
-import com.maskedsyntax.patterns.data.PatternsDatabaseOpener
-import com.maskedsyntax.patterns.ui.PatternsTheme
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
+import androidx.fragment.app.FragmentActivity
+import com.maskedsyntax.patterns.ui.PatternsRoot
+import java.util.Locale
 
-class MainActivity : ComponentActivity() {
+/** A FragmentActivity because the app lock's BiometricPrompt needs one. */
+class MainActivity : FragmentActivity() {
+    private val container get() = (application as PatternsApplication).container
+
+    /**
+     * Per-app language: the activity runs in the effective locale (`appLanguage`, else the
+     * device's), so text, dates and Material's own labels agree, as Flutter's locale override
+     * did. Changing the language recreates the activity.
+     */
+    override fun attachBaseContext(newBase: Context) {
+        val container = (newBase.applicationContext as PatternsApplication).container
+        val locale = Locale.forLanguageTag(container.effectiveLocale(newBase.resources.configuration))
+        val configuration = Configuration(newBase.resources.configuration).apply { setLocale(locale) }
+        super.attachBaseContext(newBase.createConfigurationContext(configuration))
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
-        setContent {
-            PatternsTheme {
-                Surface(Modifier.fillMaxSize()) { StartupScreen() }
-            }
-        }
+        // Flutter's privacy cover is meant to hide entries in the app switcher, but Android
+        // snapshots the window before the cover can draw. From Android 13 the snapshot can be
+        // turned off; earlier versions rely on the cover alone. Screenshots stay allowed.
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) setRecentsScreenshotEnabled(false)
+        container.startSession()
+        setContent { PatternsRoot(container) }
     }
-}
 
-private sealed interface Startup {
-    data object Loading : Startup
-    data class Ready(val journalEntries: Long, val ocdEvents: Long) : Startup
-    data object NewerData : Startup
-    data object Unreadable : Startup
-}
-
-/** Phase 0 placeholder: proves the native app opens the Flutter database in place. */
-@Composable
-private fun StartupScreen() {
-    val context = androidx.compose.ui.platform.LocalContext.current
-    var state by remember { mutableStateOf<Startup>(Startup.Loading) }
-    LaunchedEffect(Unit) {
-        state = withContext(Dispatchers.IO) {
-            when (val result = PatternsDatabaseOpener(context.applicationContext).open()) {
-                is DatabaseOpenResult.Ready -> try {
-                    Startup.Ready(
-                        journalEntries = result.database.journalQueries.count().executeAsOne(),
-                        ocdEvents = result.database.ocdQueries.count().executeAsOne(),
-                    )
-                } finally {
-                    result.driver.close()
-                }
-                is DatabaseOpenResult.NewerThanSupported -> Startup.NewerData
-                is DatabaseOpenResult.Unreadable -> Startup.Unreadable
-            }
-        }
-    }
-    Column(
-        Modifier.fillMaxSize().safeDrawingPadding().padding(24.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
-        when (val s = state) {
-            Startup.Loading -> Text("Patterns", style = MaterialTheme.typography.headlineMedium)
-            is Startup.Ready -> {
-                Text("Patterns", style = MaterialTheme.typography.headlineMedium)
-                Text("Native preview. Your data opened: ${s.journalEntries} journal entries, ${s.ocdEvents} tracked moments.")
-            }
-            Startup.NewerData -> {
-                Text(stringResource(R.string.newer_data_title), style = MaterialTheme.typography.headlineSmall)
-                Text(stringResource(R.string.newer_data_body))
-            }
-            Startup.Unreadable -> {
-                Text(stringResource(R.string.unreadable_data_title), style = MaterialTheme.typography.headlineSmall)
-                Text(stringResource(R.string.unreadable_data_body))
-            }
-        }
+    override fun onStop() {
+        super.onStop()
+        container.flushAnalytics()
     }
 }

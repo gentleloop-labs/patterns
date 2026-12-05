@@ -91,6 +91,44 @@ Progress:
     `adb install -r -d` opened in German and light mode, showed the entry with its bold text,
     and logged no errors.
 - **Phase 1 is finished.** Next is Phase 2.
+- 2026-12-05: **Look decided: the Material 3 concept in `design/android-material/`** (light and
+  `dark/`), not Flutter's look. Roboto (system font), the concept's palette mapped onto M3
+  roles, its stroke icons as vector drawables, a standard M3 navigation bar. Flutter's fonts
+  are not bundled. Phase 3 screens follow the concept where it has a screen, and Flutter's
+  content and flows everywhere else.
+- 2026-12-05: **Phase 2 (app shell and platform services) done; checkpoint passed.**
+  - Shell: `NavigationSuiteScaffold` (bar, rail or drawer by width), tab saved in
+    `mobileSelectedTab` with Flutter's journal/insights events; first run and What's New
+    route as in Flutter, with Phase 3 placeholders for those screens and the tabs. The
+    analytics consent dialog uses Flutter's rules.
+  - Edge-to-edge, predictive back (`enableOnBackInvokedCallback`), light/dark windows.
+  - App lock: `BiometricPrompt` (biometrics or device PIN), the same lifecycle rules as
+    Flutter's `_PrivacyScreen` (cover when not in front, re-lock after a real backgrounding,
+    no re-prompt loop, fails closed). Rotation doesn't re-lock; a new process starts locked.
+    The app-switcher snapshot is turned off on Android 13+, because the cover can't draw in
+    time; Flutter's version doesn't reliably hide it either.
+  - Language: the activity runs in the effective locale (`appLanguage`, else the device or
+    per-app language), so ARB text, dates and Material labels agree; App Bundle language
+    splits are off for that reason.
+  - Notifications: AlarmManager with Flutter's IDs (1001, 1002) and channels, inexact like
+    Flutter, own boot/update/time-change receiver. Flutter's alarms survive the update, so
+    native cancels them (`cancelFlutterAlarms`, also on `MY_PACKAGE_REPLACED`).
+  - Startup: Flutter's `main()` order: preference migrations, telemetry session and
+    retention, first_open, scratch sweep, review counters, reminder re-arm, release note.
+  - Analytics: `Telemetry` (local `tel_*` log, byte-identical lines), `UsageAnalytics`
+    (same queue keys, payload, batching, consent rules, `platform: android`; release builds
+    only), `AppEvents`, `ReviewSessions`.
+  - Checkpoint on the emulator, over Flutter 1.10.4 with data: native opened in German,
+    light mode, on the Journal tab; the 07:45 reminder was re-armed before first launch;
+    App Lock asked for the PIN, re-locked after backgrounding. Dark mode and tablet rail
+    checked. Rolling back to Flutter: clean start, Flutter re-arms its own reminder.
+  - Release build signed with the Flutter upload certificate (SHA-256 89:98:99:85…), after
+    fixing the keystore path (it is resolved from `android/app`, like Flutter).
+  - Device tests no longer uninstall the app afterwards
+    (`android.injected.androidTest.leaveApksInstalledAfterRun`): on the upgrade-test
+    emulator the uninstall had deleted the seeded install (restored from a snapshot).
+  - Not done yet: the practice timer notifications (2001, 2002) come with their screens in
+    Phase 3, and so does the demo seed (debug only).
 Checklist version (shared doc): https://claude.ai/artifact/69itshWJ1fKM1Y9dkYhFGv
 
 ## Goal
@@ -197,8 +235,8 @@ passes, mirroring `apple/scripts/compat-check.sh`.
 ### Phase 2: App shell and platform services
 
 - Navigation with `NavigationSuiteScaffold` (bottom bar, rail or drawer by window size).
-- Theme: Material 3 color scheme built from the gold accent, light and dark, Plus Jakarta
-  Sans / Manrope / Fraunces bundled (no runtime font downloads).
+- Theme: Material 3 colour scheme from the concept in `design/android-material/`, light and
+  dark, Roboto (changed from "Flutter's fonts bundled" on 2026-12-05).
 - Edge-to-edge and predictive back from the start.
 - App lock with `androidx.biometric`, honouring `appLockEnabled`.
 - Notifications: cancel the Flutter plugin's old alarms, reschedule the daily reminder from

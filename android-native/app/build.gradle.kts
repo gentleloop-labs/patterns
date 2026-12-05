@@ -37,14 +37,20 @@ android {
             if (hasReleaseKeystore) {
                 keyAlias = keystoreProperties.getProperty("keyAlias")
                 keyPassword = keystoreProperties.getProperty("keyPassword")
-                storeFile = rootProject.file("../android/" + keystoreProperties.getProperty("storeFile"))
+                // As Flutter's android/app/build.gradle: relative to android/app, or absolute.
+                storeFile = rootProject.file("../android/app").resolve(keystoreProperties.getProperty("storeFile"))
                 storePassword = keystoreProperties.getProperty("storePassword")
             }
         }
     }
 
     buildTypes {
+        debug {
+            // As in Flutter, only release builds send (consented) usage analytics.
+            buildConfigField("String", "ANALYTICS_ENDPOINT", "\"\"")
+        }
         release {
+            buildConfigField("String", "ANALYTICS_ENDPOINT", "\"https://patterns-analytics.maskedsyntax.workers.dev\"")
             signingConfig = if (hasReleaseKeystore) signingConfigs.getByName("release") else null
             isMinifyEnabled = true
             isShrinkResources = true
@@ -59,8 +65,15 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
     }
 
+    // The language can change inside the app, so every language's resources must be in
+    // the install, not in Play's per-language splits.
+    bundle {
+        language { enableSplit = false }
+    }
+
     buildFeatures {
         compose = true
+        buildConfig = true
     }
 }
 
@@ -80,9 +93,12 @@ dependencies {
     implementation(platform(libs.compose.bom))
     implementation(libs.compose.ui)
     implementation(libs.compose.material3)
+    implementation(libs.compose.material3.navigation.suite)
+    implementation(libs.androidx.biometric)
     implementation(libs.compose.ui.tooling.preview)
     debugImplementation(libs.compose.ui.tooling)
 
+    testImplementation(libs.junit)
     androidTestImplementation(libs.androidx.test.junit)
     androidTestImplementation(libs.androidx.test.runner)
 }
