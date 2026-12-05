@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- From design/android-material ("track"), 24-unit stroke icon. Tinted in code. -->
+<!-- The Material 3 concept's "track" icon, 24-unit stroke. Tinted in code. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="24dp"
     android:height="24dp"

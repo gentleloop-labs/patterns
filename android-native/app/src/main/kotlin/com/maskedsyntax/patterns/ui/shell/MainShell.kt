@@ -53,7 +53,7 @@ private val tabs = listOf(
 /**
  * `MobileHome`: the five tabs, remembered across launches in `mobileSelectedTab`. A bottom
  * bar on phones, a rail on medium widths and a drawer on expanded ones
- * (NavigationSuiteScaffold), styled as in design/android-material.
+ * (NavigationSuiteScaffold), styled as in the Material 3 concept.
  */
 @Composable
 fun MainShell(container: AppContainer, initialTab: MobileTab) {

@@ -20,8 +20,8 @@ import androidx.core.view.WindowCompat
 import com.maskedsyntax.patterns.data.prefs.AppAppearance
 
 /*
- * The Material 3 concept in design/android-material/ (light) and design/android-material/dark/.
- * Every colour below is taken from those files; error colours, which the concept doesn't
+ * The Material 3 concept for Patterns on Android (a design board kept offline, light and dark).
+ * Every colour below is taken from the concept; error colours, which the concept doesn't
  * show, come from Flutter's palette.
  *   primary: buttons, accents        primaryContainer: next step card, active tab, FAB
  *   secondary: support/practice green secondaryContainer: green cards and icon chips

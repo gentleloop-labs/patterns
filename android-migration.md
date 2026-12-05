@@ -91,8 +91,8 @@ Progress:
     `adb install -r -d` opened in German and light mode, showed the entry with its bold text,
     and logged no errors.
 - **Phase 1 is finished.** Next is Phase 2.
-- 2026-12-05: **Look decided: the Material 3 concept in `design/android-material/`** (light and
-  `dark/`), not Flutter's look. Roboto (system font), the concept's palette mapped onto M3
+- 2026-12-05: **Look decided: the Material 3 concept** (a design board kept offline, light and
+  dark), not Flutter's look. Roboto (system font), the concept's palette mapped onto M3
   roles, its stroke icons as vector drawables, a standard M3 navigation bar. Flutter's fonts
   are not bundled. Phase 3 screens follow the concept where it has a screen, and Flutter's
   content and flows everywhere else.
@@ -235,7 +235,7 @@ passes, mirroring `apple/scripts/compat-check.sh`.
 ### Phase 2: App shell and platform services
 
 - Navigation with `NavigationSuiteScaffold` (bottom bar, rail or drawer by window size).
-- Theme: Material 3 colour scheme from the concept in `design/android-material/`, light and
+- Theme: Material 3 colour scheme from the Material 3 concept (kept offline), light and
   dark, Roboto (changed from "Flutter's fonts bundled" on 2026-12-05).
 - Edge-to-edge and predictive back from the start.
 - App lock with `androidx.biometric`, honouring `appLockEnabled`.
