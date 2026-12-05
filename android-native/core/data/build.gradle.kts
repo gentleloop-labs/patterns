@@ -57,6 +57,8 @@ android {
     // Android-only fixtures (e.g. FlutterSharedPreferences.xml captured from a device).
     sourceSets.getByName("androidTest").assets.directories.add("src/test/resources")
 
+    // FlutterPreferences logs through android.util.Log; JVM tests get no-op defaults.
+    testOptions.unitTests.isReturnDefaultValues = true
     testOptions.unitTests.all {
         it.systemProperty("fixturesDir", rootProject.file("../apple/Fixtures/flutter").absolutePath)
         it.systemProperty("arbDir", rootProject.file("../lib/l10n").absolutePath)
