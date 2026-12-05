@@ -3,6 +3,7 @@ import java.util.Properties
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
+    alias(libs.plugins.kotlin.serialization) // Navigation 3 keys, saved across recreation
 }
 
 // Same upload key as the Flutter app (android/key.properties, never committed),
@@ -95,6 +96,9 @@ dependencies {
     implementation(libs.compose.material3)
     implementation(libs.compose.material3.navigation.suite)
     implementation(libs.androidx.biometric)
+    implementation(libs.androidx.navigation3.runtime)
+    implementation(libs.androidx.navigation3.ui)
+    implementation(libs.androidx.lifecycle.viewmodel.navigation3)
     implementation(libs.compose.ui.tooling.preview)
     debugImplementation(libs.compose.ui.tooling)
 

@@ -1,0 +1,33 @@
+package com.maskedsyntax.patterns.ui.nav
+
+import androidx.navigation3.runtime.NavKey
+import com.maskedsyntax.patterns.data.prefs.FirstRunPath
+import kotlinx.serialization.Serializable
+
+/**
+ * Screens on the app's back stack, above the tabs. Serializable so the stack survives
+ * rotation, a language change and process death.
+ */
+@Serializable
+sealed interface Route : NavKey {
+    /** The five tabs (`MobileHome`). Always at the bottom of the stack. */
+    @Serializable data object Home : Route
+
+    /** The activity a new user picked on "What would help right now?". */
+    @Serializable data class FirstRunActivity(val path: FirstRunPath) : Route
+
+    /** `FirstRunResultScreen`: the close of that first activity. */
+    @Serializable data class FirstRunResult(
+        val path: FirstRunPath,
+        val intensityBefore: Int? = null,
+        val intensityAfter: Int? = null,
+    ) : Route
+
+    @Serializable data object Settings : Route
+}
+
+/**
+ * `FirstRunActivityResult`: what a first-run activity reports when the user completes it
+ * (backing out reports nothing). Urge/anxiety before and after, if the activity measured it.
+ */
+data class FirstRunActivityResult(val intensityBefore: Int? = null, val intensityAfter: Int? = null)

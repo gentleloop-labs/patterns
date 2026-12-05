@@ -129,6 +129,19 @@ Progress:
     emulator the uninstall had deleted the seeded install (restored from a snapshot).
   - Not done yet: the practice timer notifications (2001, 2002) come with their screens in
     Phase 3, and so does the demo seed (debug only).
+- 2026-12-05: **Phase 3 started. Step 1 (first run and onboarding) done.**
+  - Navigation 3 (`navigation3` 1.2.2): a saved back stack above the tabs (`ui/nav/`), so
+    rotation, a language change or process death keep the open screen. Predictive back
+    comes with it.
+  - Welcome (the concept's layout and art, Flutter's copy), "What would help right now?",
+    the first-activity result screen with the reminder ask (time picker, then the
+    notification permission, then Flutter's IDs and keys), What's New, and the import path
+    (lands on Settings). Same preference keys and telemetry events as Flutter, checked on
+    the emulator, plus 200% text, landscape and German/dark.
+  - The four first-run activities open a stand-in until their screens are ported (delay,
+    OCD event, ERP, Y-BOCS); debug builds can finish it to reach the result screen.
+  - Startup now also cancels the daily reminder when it is off (Flutter only schedules).
+  - Next: the Journal (step 2).
 Checklist version (shared doc): https://claude.ai/artifact/69itshWJ1fKM1Y9dkYhFGv
 
 ## Goal

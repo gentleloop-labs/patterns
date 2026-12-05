@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
-import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -16,6 +15,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
@@ -25,9 +25,13 @@ import com.maskedsyntax.patterns.AppContainer
 import com.maskedsyntax.patterns.CURRENT_RELEASE_ID
 import com.maskedsyntax.patterns.R
 import com.maskedsyntax.patterns.data.DatabaseOpenResult
+import com.maskedsyntax.patterns.data.prefs.FirstRunPath
 import com.maskedsyntax.patterns.data.prefs.MobileTab
+import com.maskedsyntax.patterns.ui.nav.AppNavigation
+import com.maskedsyntax.patterns.ui.nav.StartAction
+import com.maskedsyntax.patterns.ui.onboarding.WelcomeScreen
+import com.maskedsyntax.patterns.ui.onboarding.WhatsNewScreen
 import com.maskedsyntax.patterns.ui.shell.AppLockGate
-import com.maskedsyntax.patterns.ui.shell.MainShell
 import com.maskedsyntax.patterns.ui.theme.PatternsTheme
 
 @Composable
@@ -56,22 +60,51 @@ fun PatternsRoot(container: AppContainer) {
 @Composable
 private fun AppFlow(container: AppContainer) {
     val preferences = container.preferences
-    var hasStarted by remember { mutableStateOf(preferences.hasStarted) }
-    var releaseSeen by remember { mutableStateOf(!hasStarted || preferences.lastSeenReleaseId == CURRENT_RELEASE_ID) }
+    var hasStarted by rememberSaveable { mutableStateOf(preferences.hasStarted) }
+    var releaseSeen by rememberSaveable { mutableStateOf(!hasStarted || preferences.lastSeenReleaseId == CURRENT_RELEASE_ID) }
+    // The path a new user just picked, consumed once by the shell (`_pendingFirstRun`).
+    var pendingPath by rememberSaveable { mutableStateOf<FirstRunPath?>(null) }
+    var start by rememberSaveable { mutableStateOf(StartAction.None) }
+
+    fun begin(path: FirstRunPath, action: StartAction) {
+        preferences.hasStarted = true
+        preferences.firstRunPath = path
+        preferences.lastSeenReleaseId = CURRENT_RELEASE_ID
+        pendingPath = path
+        start = action
+        hasStarted = true
+        releaseSeen = true
+    }
+
+    fun markReleaseSeen(showHome: Boolean) {
+        preferences.lastSeenReleaseId = CURRENT_RELEASE_ID
+        if (showHome) preferences.selectedTab = MobileTab.Home
+        container.reminders.cancelUpdateAnnouncement()
+        releaseSeen = true
+    }
+
     when {
-        !hasStarted -> Phase3Placeholder(l10n("appTitle"), "Welcome and first run are ported in Phase 3.") {
-            // Flutter's onImport/explore path: start without a guided activity.
-            preferences.hasStarted = true
-            preferences.lastSeenReleaseId = CURRENT_RELEASE_ID
-            hasStarted = true
-            releaseSeen = true
-        }
-        !releaseSeen -> Phase3Placeholder(l10n("appTitle"), "What's New is ported in Phase 3.") {
-            preferences.lastSeenReleaseId = CURRENT_RELEASE_ID
-            container.reminders.cancelUpdateAnnouncement()
-            releaseSeen = true
-        }
-        else -> MainShell(container, initialTab = preferences.selectedTab ?: MobileTab.Home)
+        !hasStarted -> WelcomeScreen(
+            container,
+            onChoosePath = { path ->
+                container.telemetry.log("onboarding.path_chosen", mapOf("path" to path.stored))
+                // Choosing a path is the last step of onboarding.
+                container.events.logOnboardingCompleted(path.stored)
+                begin(path, StartAction.FirstRunActivity)
+            },
+            // Returning users with a backup skip the activity and land on Settings to import.
+            onImport = { begin(FirstRunPath.Explore, StartAction.Import) },
+        )
+        !releaseSeen -> WhatsNewScreen(
+            onShowHome = { markReleaseSeen(showHome = true) },
+            onContinue = { markReleaseSeen(showHome = false) },
+        )
+        else -> AppNavigation(
+            container,
+            initialTab = preferences.selectedTab ?: MobileTab.Home,
+            firstRunPath = pendingPath,
+            start = start,
+        )
     }
 }
 
@@ -80,15 +113,5 @@ private fun Message(title: Int, body: Int) {
     Column(Modifier.fillMaxSize().safeDrawingPadding().padding(24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Text(stringResource(title), style = MaterialTheme.typography.headlineSmall)
         Text(stringResource(body), style = MaterialTheme.typography.bodyLarge)
-    }
-}
-
-/** Development only: stands in for a Flutter screen until Phase 3 ports it. */
-@Composable
-private fun Phase3Placeholder(title: String, note: String, onContinue: () -> Unit) {
-    Column(Modifier.fillMaxSize().safeDrawingPadding().padding(24.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-        Text(title, style = MaterialTheme.typography.displaySmall)
-        Text(note, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        Button(onClick = onContinue) { Text(l10n("continueToPatternsAction")) }
     }
 }

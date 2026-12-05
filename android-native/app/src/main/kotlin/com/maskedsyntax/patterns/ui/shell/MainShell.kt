@@ -56,7 +56,7 @@ private val tabs = listOf(
  * (NavigationSuiteScaffold), styled as in the Material 3 concept.
  */
 @Composable
-fun MainShell(container: AppContainer, initialTab: MobileTab) {
+fun MainShell(container: AppContainer, initialTab: MobileTab, offerAnalyticsConsent: Boolean = true) {
     var selected by rememberSaveable { mutableStateOf(initialTab) }
     val snackbar = remember { SnackbarHostState() }
 
@@ -114,7 +114,9 @@ fun MainShell(container: AppContainer, initialTab: MobileTab) {
         }
     }
 
-    AnalyticsConsentPrompt(container, onFailed = { snackbar.showSnackbar(it) })
+    // Not in the session where a new user picks a path: the choice must not race the
+    // first activity and its result screen.
+    if (offerAnalyticsConsent) AnalyticsConsentPrompt(container, onFailed = { snackbar.showSnackbar(it) })
 }
 
 private fun logTabOpened(container: AppContainer, tab: MobileTab) {

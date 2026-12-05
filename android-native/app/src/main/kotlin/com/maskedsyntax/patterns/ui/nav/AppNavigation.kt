@@ -1,0 +1,131 @@
+package com.maskedsyntax.patterns.ui.nav
+
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
+import androidx.navigation3.runtime.NavBackStack
+import androidx.navigation3.runtime.NavKey
+import androidx.navigation3.runtime.entryProvider
+import androidx.navigation3.runtime.rememberNavBackStack
+import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
+import androidx.navigation3.ui.NavDisplay
+import com.maskedsyntax.patterns.AppContainer
+import com.maskedsyntax.patterns.data.prefs.FirstRunPath
+import com.maskedsyntax.patterns.data.prefs.MobileTab
+import com.maskedsyntax.patterns.ui.components.NotPortedScreen
+import com.maskedsyntax.patterns.ui.l10n
+import com.maskedsyntax.patterns.ui.onboarding.FirstRunResultScreen
+import com.maskedsyntax.patterns.ui.shell.MainShell
+
+/** What the shell should open once, right after the first-run screens. */
+enum class StartAction { None, FirstRunActivity, Import }
+
+/**
+ * The tabs and every screen pushed above them. A new user who picked a path on the
+ * first-run screen goes straight into that activity (`_startFirstRun` in Flutter), and on
+ * completion to the result screen. Predictive back comes from [NavDisplay].
+ */
+@Composable
+fun AppNavigation(container: AppContainer, initialTab: MobileTab, firstRunPath: FirstRunPath?, start: StartAction) {
+    val backStack = rememberNavBackStack(Route.Home)
+    // Once per install of this screen, not on every recreation.
+    var startHandled by rememberSaveable { mutableStateOf(false) }
+
+    LaunchedEffect(Unit) {
+        if (startHandled) return@LaunchedEffect
+        startHandled = true
+        when (start) {
+            StartAction.None -> Unit
+            // Flutter's onImport: land on a normal home, then open Settings for the import.
+            StartAction.Import -> backStack.add(Route.Settings)
+            StartAction.FirstRunActivity -> if (firstRunPath != null && firstRunPath != FirstRunPath.Explore) {
+                container.telemetry.log("activity.started", mapOf("kind" to firstRunPath.stored))
+                if (firstRunPath == FirstRunPath.SelfCheck) container.telemetry.log("selfcheck.started")
+                backStack.add(Route.FirstRunActivity(firstRunPath))
+            }
+        }
+    }
+
+    NavDisplay(
+        backStack = backStack,
+        onBack = { backStack.pop() },
+        entryDecorators = listOf(
+            rememberSaveableStateHolderNavEntryDecorator(),
+            rememberViewModelStoreNavEntryDecorator(),
+        ),
+        entryProvider = entryProvider {
+            entry<Route.Home> {
+                MainShell(container, initialTab = initialTab, offerAnalyticsConsent = firstRunPath == null)
+            }
+            entry<Route.FirstRunActivity> { route ->
+                FirstRunActivityHost(
+                    path = route.path,
+                    onCompleted = { result -> completeFirstRun(container, backStack, route.path, result) },
+                    onAbandoned = {
+                        container.telemetry.log("activity.abandoned", mapOf("kind" to route.path.stored))
+                        backStack.pop()
+                    },
+                )
+            }
+            entry<Route.FirstRunResult> { route ->
+                FirstRunResultScreen(container, route.path, onDone = { backStack.pop() })
+            }
+            entry<Route.Settings> {
+                NotPortedScreen(l10n("settingsTitle"), onBack = { backStack.pop() })
+            }
+        },
+    )
+}
+
+private fun NavBackStack<NavKey>.pop() {
+    if (size > 1) removeAt(lastIndex)
+}
+
+/** `_startFirstRun` after the activity pops a result. */
+private fun completeFirstRun(
+    container: AppContainer,
+    backStack: NavBackStack<NavKey>,
+    path: FirstRunPath,
+    result: FirstRunActivityResult,
+) {
+    container.preferences.firstActivityDone = true
+    container.telemetry.log(
+        "activity.completed",
+        buildMap {
+            put("kind", path.stored)
+            result.intensityBefore?.let { put("before", it) }
+            result.intensityAfter?.let { put("after", it) }
+        },
+    )
+    if (path == FirstRunPath.SelfCheck) {
+        container.telemetry.log("selfcheck.completed")
+        container.events.logFirstSelfCheckCompleted()
+    }
+    backStack.pop()
+    backStack.add(Route.FirstRunResult(path, result.intensityBefore, result.intensityAfter))
+}
+
+/**
+ * The four first-run flows: `CompulsionDelayFlow`, `OcdEventFlow`, `ErpPlanPracticeFlow` and
+ * `YbocsScreen`, each in first-run mode. They are ported with their own screens later in
+ * Phase 3; until then this stands in.
+ */
+@Composable
+private fun FirstRunActivityHost(
+    path: FirstRunPath,
+    onCompleted: (FirstRunActivityResult) -> Unit,
+    onAbandoned: () -> Unit,
+) {
+    val title = when (path) {
+        FirstRunPath.Urge -> l10n("onboardingUrgeTitle")
+        FirstRunPath.Journal -> l10n("onboardingJournalTitle")
+        FirstRunPath.Erp -> l10n("onboardingErpTitle")
+        FirstRunPath.SelfCheck -> l10n("onboardingSelfCheckTitle")
+        FirstRunPath.Explore -> l10n("onboardingExploreTitle")
+    }
+    NotPortedScreen(title, onBack = onAbandoned, onFinishForTesting = { onCompleted(FirstRunActivityResult()) })
+}

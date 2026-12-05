@@ -101,7 +101,9 @@ class AppContainer(private val app: Application) {
         Reminders.ensureChannels(app, strings)
         reminders.cancelFlutterAlarms()
         val reminder = preferences.reminder
-        if (reminder.enabled) reminders.scheduleDaily(reminder.hour, reminder.minute)
+        // Flutter only schedules here; cancelling too clears an alarm left from a state
+        // that changed outside the app (a restored backup, a Flutter build in between).
+        if (reminder.enabled) reminders.scheduleDaily(reminder.hour, reminder.minute) else reminders.cancelDaily()
         if (preferences.hasStarted &&
             preferences.lastSeenReleaseId != CURRENT_RELEASE_ID &&
             preferences.releaseAnnouncementScheduledId != CURRENT_RELEASE_ID &&
