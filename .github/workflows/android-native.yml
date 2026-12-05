@@ -70,3 +70,13 @@ jobs:
           target: google_apis
           working-directory: android-native
           script: ./gradlew :core:data:connectedDebugAndroidTest :app:connectedDebugAndroidTest
+      - name: Keep the device test reports
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: device-test-reports
+          path: |
+            android-native/*/build/reports/androidTests
+            android-native/*/*/build/reports/androidTests
+            android-native/*/build/outputs/androidTest-results
+            android-native/*/*/build/outputs/androidTest-results
