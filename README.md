@@ -19,10 +19,10 @@
 Patterns helps you notice what happens between an intrusive thought and a compulsion, and practise doing something different. Write, log what OCD is asking of you, delay an urge, and work through exposures at your own pace. Everything stays on your phone. There is no account to create and nobody else reads your notes.
 
 <p align="center">
-  <img src="website/static/assets/screens/ios-today.webp" width="23%" alt="Today: recent activity and your next ERP step">
-  <img src="website/static/assets/screens/ios-delay.webp" width="23%" alt="Compulsion delay: sitting with an urge on a timer">
-  <img src="website/static/assets/screens/ios-ladder.webp" width="23%" alt="Exposure ladder: steps ranked by difficulty">
-  <img src="website/static/assets/screens/ios-insights.webp" width="23%" alt="Insights: practice and distress over time">
+  <img src=".github/readme/ios-today.webp" width="23%" alt="Today: recent activity and your next ERP step">
+  <img src=".github/readme/ios-delay.webp" width="23%" alt="Compulsion delay: sitting with an urge on a timer">
+  <img src=".github/readme/ios-ladder.webp" width="23%" alt="Exposure ladder: steps ranked by difficulty">
+  <img src=".github/readme/ios-insights.webp" width="23%" alt="Insights: practice and distress over time">
 </p>
 
 ## Why Patterns exists
@@ -92,8 +92,9 @@ Patterns is built by one person. Every bit of help reaches more people who are t
 | --- | --- | --- |
 | [`apple`](apple) | The native iPhone app, written in SwiftUI | `open apple/Patterns.xcodeproj` (regenerate with `xcodegen generate` after editing `project.yml`) |
 | [`lib`](lib), [`android`](android) | The Android app, built with Flutter | `flutter pub get && flutter run` |
-| [`website`](website) | [patternsocd.com](https://patternsocd.com/), built with SvelteKit | `cd website && npm install && npm run dev` |
 | [`backend`](backend) | The optional analytics endpoint and Google Play purchase handler | See each folder's README |
+
+The website, [patternsocd.com](https://patternsocd.com/), lives in its own repo: [gentleloop-labs/patterns-website](https://github.com/gentleloop-labs/patterns-website).
 
 Run `flutter test` for the shared app tests. The iPhone app reads the same on-device data format as the Flutter app, and [`apple/README.md`](apple/README.md) explains how that compatibility is tested.
 
