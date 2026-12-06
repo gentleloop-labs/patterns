@@ -18,6 +18,7 @@ import com.maskedsyntax.patterns.data.analytics.UsageAnalytics
 import com.maskedsyntax.patterns.data.files.MaterialFileStore
 import com.maskedsyntax.patterns.data.l10n.LocaleResolver
 import com.maskedsyntax.patterns.data.l10n.StringTable
+import com.maskedsyntax.patterns.data.prefs.AnalyticsConsentDecision
 import com.maskedsyntax.patterns.data.prefs.AppAppearance
 import com.maskedsyntax.patterns.data.prefs.AppLanguage
 import com.maskedsyntax.patterns.data.prefs.AppPreferences
@@ -63,6 +64,15 @@ class AppContainer(private val app: Application) {
     val materials = MaterialFileStore.forContext(app)
     val reminders = Reminders(app)
     val settings = SettingsState(preferences)
+
+    /**
+     * Whether Home may ask for analytics consent this launch, fixed the first time Home opens
+     * (Flutter's `_offerAnalyticsConsentThisSession`): an action taken now counts next launch.
+     */
+    val consentPromptEligible: Boolean by lazy {
+        preferences.analyticsConsent == AnalyticsConsentDecision.Undecided &&
+            preferences.meaningfulActionCount > 0
+    }
 
     /** The app lock, per process: rotation keeps it open, a new process starts locked. */
     var locked by mutableStateOf(preferences.appLockEnabled)

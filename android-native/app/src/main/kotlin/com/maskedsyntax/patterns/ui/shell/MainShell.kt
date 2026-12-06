@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
+import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -29,15 +30,23 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.maskedsyntax.patterns.AppContainer
 import com.maskedsyntax.patterns.BuildConfig
 import com.maskedsyntax.patterns.R
 import com.maskedsyntax.patterns.data.prefs.AnalyticsConsentDecision
 import com.maskedsyntax.patterns.data.prefs.MobileTab
 import com.maskedsyntax.patterns.ui.LocalStrings
+import com.maskedsyntax.patterns.ui.journal.JournalScreen
+import com.maskedsyntax.patterns.ui.journal.today
+import com.maskedsyntax.patterns.ui.nav.LocalNavigator
+import com.maskedsyntax.patterns.ui.nav.Route
 import com.maskedsyntax.patterns.ui.l10n
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -60,20 +69,22 @@ private val tabs = listOf(
 @Composable
 fun MainShell(
     container: AppContainer,
-    initialTab: MobileTab,
+    selected: MobileTab,
+    onSelect: (MobileTab) -> Unit,
     offerAnalyticsConsent: Boolean = true,
     onOpenDebugFunnel: () -> Unit = {},
 ) {
-    var selected by rememberSaveable { mutableStateOf(initialTab) }
-    val snackbar = remember { SnackbarHostState() }
+    val navigator = LocalNavigator.current
+    val snackbar = navigator.messages
 
     fun select(tab: MobileTab) {
-        if (tab == selected) return
-        container.preferences.selectedTab = tab
-        logTabOpened(container, tab)
-        selected = tab
+        if (tab != selected) onSelect(tab)
     }
-    LaunchedEffect(Unit) { logTabOpened(container, selected) }
+    // Once per launch of the shell, not when returning from a screen above it.
+    var openLogged by rememberSaveable { mutableStateOf(false) }
+    LaunchedEffect(Unit) {
+        if (!openLogged) { openLogged = true; logTabOpened(container, selected) }
+    }
 
     val colors = MaterialTheme.colorScheme
     val itemColors = NavigationSuiteDefaults.itemColors(
@@ -103,7 +114,19 @@ fun MainShell(
                     onClick = { select(spec.tab) },
                     icon = { Icon(painterResource(spec.icon), contentDescription = null) },
                     label = {
-                        Text(l10n(spec.label), fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium, maxLines = 1)
+                        // Flutter caps tab labels (10.5sp at up to 150%) so five fit side by
+                        // side; the full label stays in the item's semantics.
+                        val fontScale = LocalDensity.current.fontScale
+                        val base = MaterialTheme.typography.labelMedium.fontSize
+                        val capped = 15.75f / fontScale
+                        Text(
+                            l10n(spec.label),
+                            fontSize = if (base.value > capped) capped.sp else base,
+                            letterSpacing = if (fontScale > 1f) 0.sp else TextUnit.Unspecified,
+                            fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
                     },
                     colors = itemColors,
                 )
@@ -116,8 +139,23 @@ fun MainShell(
         ),
         containerColor = colors.background,
     ) {
-        Scaffold(snackbarHost = { SnackbarHost(snackbar) }, containerColor = colors.background) { padding ->
-            TabPlaceholder(selected, onOpenDebugFunnel, Modifier.padding(padding))
+        // Flutter hides the FAB at the largest text sizes, where it would cover the content.
+        val showFab = selected == MobileTab.Journal && LocalDensity.current.fontScale < 2f
+        Scaffold(
+            snackbarHost = { SnackbarHost(snackbar) },
+            floatingActionButton = {
+                if (showFab) {
+                    FloatingActionButton(onClick = { navigator.open(Route.JournalEditor(today().toString())) }) {
+                        Icon(painterResource(R.drawable.ic_edit), contentDescription = l10n("journalNewEntryAction"))
+                    }
+                }
+            },
+            containerColor = colors.background,
+        ) { padding ->
+            when (selected) {
+                MobileTab.Journal -> JournalScreen(Modifier.padding(padding))
+                else -> TabPlaceholder(selected, onOpenDebugFunnel, Modifier.padding(padding))
+            }
         }
     }
 
@@ -126,7 +164,7 @@ fun MainShell(
     if (offerAnalyticsConsent) AnalyticsConsentPrompt(container, onFailed = { snackbar.showSnackbar(it) })
 }
 
-private fun logTabOpened(container: AppContainer, tab: MobileTab) {
+internal fun logTabOpened(container: AppContainer, tab: MobileTab) {
     when (tab) {
         MobileTab.Journal -> container.events.logJournalOpened()
         MobileTab.Insights -> container.events.logInsightsOpened()
@@ -157,9 +195,8 @@ private fun TabPlaceholder(tab: MobileTab, onOpenDebugFunnel: () -> Unit, modifi
 @Composable
 private fun AnalyticsConsentPrompt(container: AppContainer, onFailed: suspend (String) -> Unit) {
     val preferences = container.preferences
-    val eligible = remember {
-        preferences.analyticsConsent == AnalyticsConsentDecision.Undecided && preferences.meaningfulActionCount > 0
-    }
+    // Home leaves composition while a screen covers it, so the answer is kept per launch.
+    val eligible = container.consentPromptEligible
     var showing by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
     val strings = LocalStrings.current

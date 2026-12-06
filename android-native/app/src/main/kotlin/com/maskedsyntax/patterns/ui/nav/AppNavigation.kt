@@ -1,6 +1,10 @@
 package com.maskedsyntax.patterns.ui.nav
 
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -21,7 +25,10 @@ import com.maskedsyntax.patterns.ui.components.NotPortedScreen
 import com.maskedsyntax.patterns.ui.debug.DebugFunnelScreen
 import com.maskedsyntax.patterns.ui.l10n
 import com.maskedsyntax.patterns.ui.onboarding.FirstRunResultScreen
+import com.maskedsyntax.patterns.ui.journal.JournalEditorScreen
 import com.maskedsyntax.patterns.ui.shell.MainShell
+import com.maskedsyntax.patterns.ui.shell.logTabOpened
+import java.time.LocalDate
 
 /** What the shell should open once, right after the first-run screens. */
 enum class StartAction { None, FirstRunActivity, Import }
@@ -34,6 +41,19 @@ enum class StartAction { None, FirstRunActivity, Import }
 @Composable
 fun AppNavigation(container: AppContainer, initialTab: MobileTab, firstRunPath: FirstRunPath?, start: StartAction) {
     val backStack = rememberNavBackStack(Route.Home)
+    // The selected tab lives here, so an activity screen can return to Today.
+    var tab by rememberSaveable { mutableStateOf(initialTab) }
+    val messages = remember { SnackbarHostState() }
+    val scope = rememberCoroutineScope()
+    val navigator = remember(backStack) {
+        Navigator(backStack, messages, scope) { next ->
+            if (next != tab) {
+                container.preferences.selectedTab = next
+                logTabOpened(container, next)
+                tab = next
+            }
+        }
+    }
     // Once per install of this screen, not on every recreation.
     var startHandled by rememberSaveable { mutableStateOf(false) }
 
@@ -52,6 +72,7 @@ fun AppNavigation(container: AppContainer, initialTab: MobileTab, firstRunPath: 
         }
     }
 
+    CompositionLocalProvider(LocalNavigator provides navigator) {
     NavDisplay(
         backStack = backStack,
         onBack = { backStack.pop() },
@@ -63,7 +84,12 @@ fun AppNavigation(container: AppContainer, initialTab: MobileTab, firstRunPath: 
             entry<Route.Home> {
                 MainShell(
                     container,
-                    initialTab = initialTab,
+                    selected = tab,
+                    onSelect = { next ->
+                        container.preferences.selectedTab = next
+                        logTabOpened(container, next)
+                        tab = next
+                    },
                     offerAnalyticsConsent = firstRunPath == null,
                     onOpenDebugFunnel = { backStack.add(Route.DebugFunnel) },
                 )
@@ -89,12 +115,16 @@ fun AppNavigation(container: AppContainer, initialTab: MobileTab, firstRunPath: 
                     debugLinks = listOf("Funnel" to { backStack.add(Route.DebugFunnel) }),
                 )
             }
+            entry<Route.JournalEditor> { route ->
+                JournalEditorScreen(container, LocalDate.parse(route.date))
+            }
             entry<Route.DebugFunnel> {
                 // A restored back stack can hold it only in the build that pushed it.
                 if (BuildConfig.DEBUG) DebugFunnelScreen(container, onBack = { backStack.pop() })
             }
         },
     )
+    }
 }
 
 private fun NavBackStack<NavKey>.pop() {

@@ -25,9 +25,11 @@ import com.maskedsyntax.patterns.AppContainer
 import com.maskedsyntax.patterns.CURRENT_RELEASE_ID
 import com.maskedsyntax.patterns.R
 import com.maskedsyntax.patterns.data.DatabaseOpenResult
+import com.maskedsyntax.patterns.data.PatternsRepository
 import com.maskedsyntax.patterns.data.prefs.FirstRunPath
 import com.maskedsyntax.patterns.data.prefs.MobileTab
 import com.maskedsyntax.patterns.ui.nav.AppNavigation
+import com.maskedsyntax.patterns.ui.nav.LocalRepository
 import com.maskedsyntax.patterns.ui.nav.StartAction
 import com.maskedsyntax.patterns.ui.onboarding.WelcomeScreen
 import com.maskedsyntax.patterns.ui.onboarding.WhatsNewScreen
@@ -46,7 +48,10 @@ fun PatternsRoot(container: AppContainer) {
                     val database by produceState<DatabaseOpenResult?>(null) { value = container.database.await() }
                     when (database) {
                         null -> Box(Modifier.fillMaxSize())
-                        is DatabaseOpenResult.Ready -> AppFlow(container)
+                        is DatabaseOpenResult.Ready -> {
+                            val repository by produceState<PatternsRepository?>(null) { value = container.repository.await() }
+                            repository?.let { CompositionLocalProvider(LocalRepository provides it) { AppFlow(container) } }
+                        }
                         is DatabaseOpenResult.NewerThanSupported -> Message(R.string.newer_data_title, R.string.newer_data_body)
                         is DatabaseOpenResult.Unreadable -> Message(R.string.unreadable_data_title, R.string.unreadable_data_body)
                     }

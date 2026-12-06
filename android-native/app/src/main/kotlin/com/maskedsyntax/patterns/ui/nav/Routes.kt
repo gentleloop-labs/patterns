@@ -25,6 +25,9 @@ sealed interface Route : NavKey {
 
     @Serializable data object Settings : Route
 
+    /** `JournalEntryEditor` for one day, as Flutter's `yyyy-MM-dd` key. */
+    @Serializable data class JournalEditor(val date: String) : Route
+
     /** `DebugFunnelScreen`: debug builds only. */
     @Serializable data object DebugFunnel : Route
 }

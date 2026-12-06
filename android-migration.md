@@ -151,7 +151,22 @@ Progress:
     (Dart subtracts 24-hour durations).
   - `AppContainer.repository`: one `PatternsRepository` for the screens, once the
     database is open.
-  - The Journal step includes the Today tab: `TodayScreen` lives in `journal_screen.dart`.
+- 2026-12-06: **Phase 3 step 2: Journal.**
+  - `RichTextModel` edits the Quill Delta directly (bold, italic, bullets), keeping unknown
+    attributes and embeds; `RichEditText` draws it in an `EditText`. Return on an empty
+    bullet ends the list, as in Quill. 10 unit tests cover round trips and typing.
+  - Journal list: search, date picker (today and earlier), 10-day strip, today's entry card,
+    rich previews; a long press clears a day. Back closes the search first.
+  - Editor: autosaves 2 s after typing stops, when the app goes to the background and when
+    the screen closes (as on iOS; Flutter mobile only saves on Save). Save shows the quiet
+    completion sheet, then returns to Today. Counts and usage events match Flutter.
+  - Checked on the emulator: the stored Delta matches Flutter's format; rotation keeps the
+    draft; German, dark mode and 200% text. The emulator's data was restored afterwards.
+  - Fixes on the way: the analytics consent prompt is decided once per launch (it appeared
+    on returning to Today after the first save); tab labels are capped like Flutter's
+    (10.5sp up to 150%) so all five fit at 200% text.
+  - Today is not part of this step: `TodayScreen` lives in `journal_screen.dart` but needs
+    the analytics service (score, next step), so it is ported after Insights.
 Checklist version (shared doc): https://claude.ai/artifact/69itshWJ1fKM1Y9dkYhFGv
 
 ## Goal
@@ -276,9 +291,10 @@ language and reminder, and shows the right tab.
 Port in this order, so the app is usable early and Pro tools come last:
 
 1. First run and onboarding (`first_run.dart`, `onboarding_screen.dart`, `first_run_result_screen.dart`)
-2. Journal with the Delta editor, and the Today tab (`journal_screen.dart`): the largest UI task
+2. Journal with the Delta editor (`journal_screen.dart`): the largest UI task
 3. OCD tracker (`ocd_tracker_screen.dart`)
-4. Insights / analytics with Vico charts (`analytics_screen.dart`, `recovery_metrics_screen.dart`)
+4. Insights / analytics with Vico charts (`analytics_screen.dart`, `recovery_metrics_screen.dart`),
+   then the Today tab (`TodayScreen` in `journal_screen.dart`), which uses the same analytics
 5. Settings, backup export/import, PDF report (`settings_screen.dart`, `pdf_report_service.dart`)
 6. Recovery hub, emergency toolkit, coping library
 7. Free tools: compulsion delay, urge surfing, ERP exercises, Y-BOCS
