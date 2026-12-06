@@ -37,6 +37,9 @@ class Dates(val locale: Locale) {
     /** "December 2026". */
     fun monthYear(date: LocalDate) = format("yMMMM", date)
 
+    /** `formatMonthDayTime` (MMMd + jm): "Dec 3, 8:15 PM", in the language's hour cycle. */
+    fun monthDayTime(dateTime: java.time.LocalDateTime) = format("MMMdjm", dateTime)
+
     /** "Thursday, Dec 3", with the year when it isn't the current one. */
     fun weekdayMonthDay(date: LocalDate, today: LocalDate = LocalDate.now()) =
         format(if (date.year == today.year) "EEEEMMMd" else "yEEEEMMMd", date)

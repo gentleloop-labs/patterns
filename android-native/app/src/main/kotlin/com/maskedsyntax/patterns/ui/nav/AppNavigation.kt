@@ -28,6 +28,9 @@ import com.maskedsyntax.patterns.ui.onboarding.FirstRunResultScreen
 import com.maskedsyntax.patterns.ui.journal.JournalEditorScreen
 import com.maskedsyntax.patterns.ui.shell.MainShell
 import com.maskedsyntax.patterns.ui.shell.logTabOpened
+import com.maskedsyntax.patterns.ui.tracker.OcdEventScreen
+import com.maskedsyntax.patterns.ui.tracker.OcdType
+import androidx.activity.compose.BackHandler
 import java.time.LocalDate
 
 /** What the shell should open once, right after the first-run screens. */
@@ -96,6 +99,7 @@ fun AppNavigation(container: AppContainer, initialTab: MobileTab, firstRunPath: 
             }
             entry<Route.FirstRunActivity> { route ->
                 FirstRunActivityHost(
+                    container = container,
                     path = route.path,
                     onCompleted = { result -> completeFirstRun(container, backStack, route.path, result) },
                     onAbandoned = {
@@ -117,6 +121,12 @@ fun AppNavigation(container: AppContainer, initialTab: MobileTab, firstRunPath: 
             }
             entry<Route.JournalEditor> { route ->
                 JournalEditorScreen(container, LocalDate.parse(route.date))
+            }
+            entry<Route.OcdEvent> { route ->
+                OcdEventScreen(container, OcdType.of(route.type.toLong()), route.id)
+            }
+            entry<Route.CompulsionDelay> {
+                NotPortedScreen(l10n("trackerPauseUrgeAction"), onBack = { backStack.pop() })
             }
             entry<Route.DebugFunnel> {
                 // A restored back stack can hold it only in the build that pushed it.
@@ -156,16 +166,28 @@ private fun completeFirstRun(
 }
 
 /**
- * The four first-run flows: `CompulsionDelayFlow`, `OcdEventFlow`, `ErpPlanPracticeFlow` and
- * `YbocsScreen`, each in first-run mode. They are ported with their own screens later in
- * Phase 3; until then this stands in.
+ * The four first-run flows, each in first-run mode: `OcdEventFlow` is ported;
+ * `CompulsionDelayFlow`, `ErpPlanPracticeFlow` and `YbocsScreen` come with their screens
+ * later in Phase 3, and a stand-in takes their place until then.
  */
 @Composable
 private fun FirstRunActivityHost(
+    container: AppContainer,
     path: FirstRunPath,
     onCompleted: (FirstRunActivityResult) -> Unit,
     onAbandoned: () -> Unit,
 ) {
+    // "Write something down" tracks an obsession (`OcdEventFlow(firstRun: true)`).
+    if (path == FirstRunPath.Journal) {
+        BackHandler(onBack = onAbandoned)
+        OcdEventScreen(
+            container,
+            OcdType.Obsession,
+            onFirstRunDone = { onCompleted(FirstRunActivityResult()) },
+            onBack = onAbandoned,
+        )
+        return
+    }
     val title = when (path) {
         FirstRunPath.Urge -> l10n("onboardingUrgeTitle")
         FirstRunPath.Journal -> l10n("onboardingJournalTitle")

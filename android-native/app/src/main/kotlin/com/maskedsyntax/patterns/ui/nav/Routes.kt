@@ -28,6 +28,15 @@ sealed interface Route : NavKey {
     /** `JournalEntryEditor` for one day, as Flutter's `yyyy-MM-dd` key. */
     @Serializable data class JournalEditor(val date: String) : Route
 
+    /**
+     * `OcdEventFlow`: a new event (no [id]) or an existing one. [type] is the stored
+     * `OcdType` index, 0 obsession and 1 compulsion.
+     */
+    @Serializable data class OcdEvent(val type: Int = 0, val id: Long? = null) : Route
+
+    /** `CompulsionDelayFlow`, ported with the free tools (Phase 3 step 7). */
+    @Serializable data object CompulsionDelay : Route
+
     /** `DebugFunnelScreen`: debug builds only. */
     @Serializable data object DebugFunnel : Route
 }

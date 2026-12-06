@@ -45,6 +45,7 @@ import com.maskedsyntax.patterns.data.prefs.MobileTab
 import com.maskedsyntax.patterns.ui.LocalStrings
 import com.maskedsyntax.patterns.ui.journal.JournalScreen
 import com.maskedsyntax.patterns.ui.journal.today
+import com.maskedsyntax.patterns.ui.tracker.OcdTrackerScreen
 import com.maskedsyntax.patterns.ui.nav.LocalNavigator
 import com.maskedsyntax.patterns.ui.nav.Route
 import com.maskedsyntax.patterns.ui.l10n
@@ -140,11 +141,15 @@ fun MainShell(
         containerColor = colors.background,
     ) {
         // Flutter hides the FAB at the largest text sizes, where it would cover the content.
-        val showFab = selected == MobileTab.Journal && LocalDensity.current.fontScale < 2f
+        val showFab = (selected == MobileTab.Journal || selected == MobileTab.Track) && LocalDensity.current.fontScale < 2f
         Scaffold(
             snackbarHost = { SnackbarHost(snackbar) },
             floatingActionButton = {
-                if (showFab) {
+                if (showFab && selected == MobileTab.Track) {
+                    FloatingActionButton(onClick = { navigator.open(Route.OcdEvent()) }) {
+                        Icon(painterResource(R.drawable.ic_plus), contentDescription = l10n("trackerEmptyAction"))
+                    }
+                } else if (showFab) {
                     FloatingActionButton(onClick = { navigator.open(Route.JournalEditor(today().toString())) }) {
                         Icon(painterResource(R.drawable.ic_edit), contentDescription = l10n("journalNewEntryAction"))
                     }
@@ -154,6 +159,7 @@ fun MainShell(
         ) { padding ->
             when (selected) {
                 MobileTab.Journal -> JournalScreen(Modifier.padding(padding))
+                MobileTab.Track -> OcdTrackerScreen(Modifier.padding(padding))
                 else -> TabPlaceholder(selected, onOpenDebugFunnel, Modifier.padding(padding))
             }
         }

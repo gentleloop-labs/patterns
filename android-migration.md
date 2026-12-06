@@ -167,6 +167,17 @@ Progress:
     (10.5sp up to 150%) so all five fit at 200% text.
   - Today is not part of this step: `TodayScreen` lives in `journal_screen.dart` but needs
     the analytics service (score, next step), so it is ported after Insights.
+- 2026-12-06: **Phase 3 step 3: OCD tracker.**
+  - Track tab: All / Obsessions / Compulsions (chips that scroll above 130% text), the
+    "Pause an urge" card, and events newest first with type, time, distress and response.
+    A row opens the event; its menu (and a TalkBack action) deletes it after confirming.
+  - Event screen for new and existing events, in the concept's style: type, three fields,
+    distress 0 to 10, Save. Rows are stored as Flutter stores them; an update keeps the
+    original time. Saving counts toward the review prompt only, as in Flutter.
+  - First run: "Write something down" now opens this screen (an obsession) and goes on to
+    the result screen. "Pause an urge" opens a stand-in until the compulsion delay is ported.
+  - Checked on the emulator: add, edit, delete, rotation, German and 200% text, and the
+    first-run path; the emulator's data was restored afterwards.
 Checklist version (shared doc): https://claude.ai/artifact/69itshWJ1fKM1Y9dkYhFGv
 
 ## Goal
