@@ -66,6 +66,8 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.maskedsyntax.patterns.R
 import com.maskedsyntax.patterns.data.records.OcdEntry
+import com.maskedsyntax.patterns.data.records.OcdType
+import com.maskedsyntax.patterns.data.records.ocdType
 import com.maskedsyntax.patterns.ui.Dates
 import com.maskedsyntax.patterns.ui.LocalStrings
 import com.maskedsyntax.patterns.ui.l10n
@@ -80,14 +82,8 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
-/** `OcdType`, as stored: its index in Dart's enum. */
-enum class OcdType(val stored: Long) {
-    Obsession(0), Compulsion(1);
-
-    companion object {
-        fun of(stored: Long?) = if (stored == 1L) Compulsion else Obsession
-    }
-}
+/** A stored type this build doesn't know shows as an obsession. */
+internal fun OcdEntry.kind(): OcdType = ocdType ?: OcdType.Obsession
 
 private sealed interface Events {
     data object Loading : Events
@@ -152,7 +148,7 @@ fun OcdTrackerScreen(modifier: Modifier = Modifier) {
                 )
             }
             is Events.Loaded -> {
-                val shown = s.entries.filter { filter == null || OcdType.of(it.type) == filter }
+                val shown = s.entries.filter { filter == null || it.kind() == filter }
                 if (shown.isEmpty()) {
                     item(key = "empty") { EmptyTrackState(onAdd = ::add) }
                 } else {
@@ -160,7 +156,7 @@ fun OcdTrackerScreen(modifier: Modifier = Modifier) {
                         EventRow(
                             entry,
                             dates,
-                            onEdit = { navigator.open(Route.OcdEvent(OcdType.of(entry.type).ordinal, entry.id)) },
+                            onEdit = { navigator.open(Route.OcdEvent(entry.kind().ordinal, entry.id)) },
                             onDelete = { deleting = entry.id },
                         )
                     }
@@ -264,7 +260,7 @@ private fun PauseUrgeCard(onClick: () -> Unit) {
 /** `_OcdEventCard`, as a concept list row: type, time, the moment, distress and response. */
 @Composable
 private fun EventRow(entry: OcdEntry, dates: Dates, onEdit: () -> Unit, onDelete: () -> Unit) {
-    val type = OcdType.of(entry.type)
+    val type = entry.kind()
     val typeLabel = l10n(if (type == OcdType.Obsession) "trackerTypeObsession" else "trackerTypeCompulsion")
     val dateTime = entry.datetime?.toInstant()?.atZone(ZoneId.systemDefault())?.toLocalDateTime()
     val date = dateTime?.let(dates::monthDayTime).orEmpty()

@@ -1,0 +1,791 @@
+package com.maskedsyntax.patterns.ui.today
+
+import androidx.annotation.DrawableRes
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Button
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.LocalContentColor
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.rotate
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.semantics.CustomAccessibilityAction
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.customActions
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.onClick
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.Hyphens
+import androidx.compose.ui.text.style.LineBreak
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.maskedsyntax.patterns.AppContainer
+import com.maskedsyntax.patterns.R
+import com.maskedsyntax.patterns.data.analytics.ActivitySnapshot
+import com.maskedsyntax.patterns.data.analytics.CalmInsightsSummary
+import com.maskedsyntax.patterns.data.analytics.ProEntryPoint
+import com.maskedsyntax.patterns.data.analytics.RecoveryDashboard
+import com.maskedsyntax.patterns.data.analytics.RecoveryInsights
+import com.maskedsyntax.patterns.data.analytics.RecoveryStep
+import com.maskedsyntax.patterns.data.analytics.activitySnapshot
+import com.maskedsyntax.patterns.data.prefs.FirstRunPath
+import com.maskedsyntax.patterns.data.prefs.MobileTab
+import com.maskedsyntax.patterns.data.records.DelaySession
+import com.maskedsyntax.patterns.data.records.JournalEntry
+import com.maskedsyntax.patterns.data.records.OcdType
+import com.maskedsyntax.patterns.data.records.dayKey
+import com.maskedsyntax.patterns.ui.journal.today
+import com.maskedsyntax.patterns.ui.l10n
+import com.maskedsyntax.patterns.ui.nav.LocalNavigator
+import com.maskedsyntax.patterns.ui.nav.LocalRepository
+import com.maskedsyntax.patterns.ui.nav.Navigator
+import com.maskedsyntax.patterns.ui.nav.Route
+import kotlinx.coroutines.flow.catch
+import java.time.LocalTime
+import kotlin.math.abs
+import kotlin.math.roundToInt
+
+/** Flutter's `_usesLargeText`: text at 150% or more stacks what sits side by side. */
+@Composable
+private fun usesLargeText() = LocalDensity.current.fontScale >= 1.5f
+
+/** The copy of a "next step" card. */
+private class NextStepCopy(val title: String, val body: String, val action: String)
+
+@Composable
+private fun RecoveryStep.copy() = when (this) {
+    RecoveryStep.SelfCheck -> NextStepCopy(l10n("todayNextSelfCheckTitle"), l10n("todayNextSelfCheckBody"), l10n("todayNextSelfCheckAction"))
+    RecoveryStep.BuildHierarchy -> NextStepCopy(l10n("todayNextHierarchyTitle"), l10n("todayNextHierarchyBody"), l10n("todayNextHierarchyAction"))
+    RecoveryStep.DailyPractice -> NextStepCopy(l10n("todayNextPracticeTitle"), l10n("todayNextPracticeBody"), l10n("todayNextPracticeAction"))
+    RecoveryStep.Reflect -> NextStepCopy(l10n("todayNextReflectTitle"), l10n("todayNextReflectBody"), l10n("todayNextReflectAction"))
+    RecoveryStep.Journal -> NextStepCopy(l10n("todayNextJournalTitle"), l10n("todayNextJournalBody"), l10n("todayNextJournalAction"))
+}
+
+/** The actions Today hands out, as `MainShell` wires them in Flutter. */
+private class TodayActions(private val container: AppContainer, private val navigator: Navigator) {
+    fun journal() {
+        // `_openJournalEditor`: today's entry, from wherever Today sends you.
+        container.events.logJournalOpened()
+        navigator.open(Route.JournalEditor(today().toString()))
+    }
+
+    fun track() = navigator.open(Route.OcdEvent(OcdType.Obsession.ordinal))
+    fun delay() = navigator.open(Route.CompulsionDelay)
+    fun erp() = navigator.showTab(MobileTab.Erp)
+    fun insights() = navigator.showTab(MobileTab.Insights)
+    fun settings() = navigator.open(Route.Settings)
+    fun paywall() = navigator.open(Route.Paywall)
+
+    /** `_openNextStep`. Pro steps are only suggested to Pro users; the check is defensive, as in Flutter. */
+    fun nextStep(step: RecoveryStep, pro: Boolean) {
+        when (step) {
+            RecoveryStep.SelfCheck -> navigator.open(Route.SelfCheck)
+            RecoveryStep.BuildHierarchy -> if (pro) navigator.open(Route.ExposureHierarchy) else proRequired()
+            RecoveryStep.DailyPractice -> {
+                container.events.logErpOpened()
+                navigator.open(Route.ErpExercises)
+            }
+            RecoveryStep.Reflect -> if (pro) navigator.open(Route.ExposureReflection) else proRequired()
+            RecoveryStep.Journal -> journal()
+        }
+    }
+
+    private fun proRequired() {
+        container.events.logProFeatureTapped(ProEntryPoint.TodayNextStep)
+        paywall()
+    }
+}
+
+/**
+ * `TodayScreen` (in `lib/mobile/screens/journal_screen.dart`). Before any real activity it
+ * is the calm first-run layout: one suggested step, three choices and an optional
+ * self-check. After that it is the full home: progress, the next step, practice and quick
+ * actions. The layout is the concept's; the content and its order are Flutter's.
+ */
+@Composable
+fun TodayScreen(container: AppContainer, modifier: Modifier = Modifier) {
+    val repository = LocalRepository.current
+    val navigator = LocalNavigator.current
+    val actions = remember(container, navigator) { TodayActions(container, navigator) }
+    // Until the first read, an empty snapshot: the first-run layout, never a flash of the full one.
+    val data by remember(repository) {
+        repository.activitySnapshot().catch { emit(ActivitySnapshot()) }
+    }.collectAsStateWithLifecycle(null)
+
+    val prefs = container.preferences
+    val calm = prefs.calmInsightsEnabled
+    val pro = prefs.proUnlocked
+    // Bumped when the Pro card is hidden, so the card re-reads the preference.
+    var proCardRevision by remember { mutableIntStateOf(0) }
+
+    Column(
+        modifier.fillMaxSize().verticalScroll(rememberScrollState()),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Column(
+            Modifier.widthIn(max = 720.dp).fillMaxWidth().padding(start = 16.dp, end = 16.dp, bottom = 32.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp),
+        ) {
+            val snapshot = data ?: return@Column
+            val metrics = remember(snapshot) { RecoveryInsights.metrics(snapshot) }
+            val streak = metrics.practiceStreakDays
+            Header(streak = if (snapshot.hasActivity && !calm && streak > 0) streak else null, onSettings = actions::settings)
+            if (snapshot.hasActivity) {
+                Established(snapshot, calm, pro, actions, showProCard(container, pro, proCardRevision)) {
+                    prefs.proCardDismissedUntil = System.currentTimeMillis() + 7L * 24 * 60 * 60 * 1000
+                    proCardRevision++
+                }
+            } else {
+                FirstRun(snapshot, prefs.firstRunPath, pro, actions)
+            }
+        }
+    }
+}
+
+/** `_ProProgressionCard` shows after two meaningful actions, unless Pro or hidden for 7 days. */
+private fun showProCard(container: AppContainer, pro: Boolean, @Suppress("UNUSED_PARAMETER") revision: Int): Boolean {
+    val prefs = container.preferences
+    return !pro && prefs.meaningfulActionCount >= 2 && System.currentTimeMillis() >= prefs.proCardDismissedUntil
+}
+
+// region Header
+
+@Composable
+private fun greeting(): String {
+    val hour = LocalTime.now().hour
+    return l10n(
+        when {
+            hour < 12 -> "todayGreetingMorning"
+            hour < 17 -> "todayGreetingAfternoon"
+            else -> "todayGreetingEvening"
+        },
+    )
+}
+
+/** The concept's header: settings at the top, the greeting large, Flutter's encouragement under it. */
+@Composable
+private fun Header(streak: Int?, onSettings: () -> Unit) {
+    Column(Modifier.padding(horizontal = 4.dp)) {
+        Row(Modifier.fillMaxWidth().padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+            Spacer(Modifier.weight(1f))
+            if (streak != null) {
+                val label = l10n("recoveryMetricsDayStreak", "days" to streak)
+                Surface(
+                    shape = CircleShape,
+                    color = MaterialTheme.colorScheme.primaryContainer,
+                    modifier = Modifier.heightIn(min = 40.dp).clearAndSetSemantics { contentDescription = label },
+                ) {
+                    Row(Modifier.padding(horizontal = 14.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Icon(painterResource(R.drawable.ic_sparkle), contentDescription = null, Modifier.size(18.dp), tint = MaterialTheme.colorScheme.primary)
+                        Spacer(Modifier.width(6.dp))
+                        Text("$streak", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold)
+                    }
+                }
+                Spacer(Modifier.width(4.dp))
+            }
+            IconButton(onClick = onSettings) {
+                Icon(painterResource(R.drawable.ic_settings), contentDescription = l10n("settingsTitle"))
+            }
+        }
+        Text(
+            greeting(),
+            style = MaterialTheme.typography.displaySmall,
+            modifier = Modifier.padding(top = 8.dp).semantics { heading() },
+        )
+        Spacer(Modifier.height(6.dp))
+        Text(l10n("todayEncouragement"), style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    }
+}
+
+@Composable
+private fun SectionHeader(title: String, action: String? = null, onAction: (() -> Unit)? = null) {
+    Row(Modifier.fillMaxWidth().padding(start = 4.dp, top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+        Text(
+            title,
+            style = MaterialTheme.typography.titleLarge,
+            fontWeight = FontWeight.Bold,
+            modifier = Modifier.weight(1f).semantics { heading() },
+        )
+        if (action != null && onAction != null) TextButton(onClick = onAction) { Text(action) }
+    }
+}
+
+// endregion
+
+// region Layouts
+
+@Composable
+private fun Established(
+    data: ActivitySnapshot,
+    calm: Boolean,
+    pro: Boolean,
+    actions: TodayActions,
+    showProCard: Boolean,
+    onHideProCard: () -> Unit,
+) {
+    if (calm) {
+        CalmActivityCard(remember(data) { RecoveryInsights.calmInsights(data) }, onClick = actions::insights)
+    } else {
+        ScoreCard(
+            remember(data) { RecoveryInsights.dashboard(data) },
+            enoughData = remember(data) { RecoveryInsights.hasEnoughForProgress(data) },
+            onClick = actions::insights,
+        )
+    }
+    val step = RecoveryInsights.nextStep(
+        isPro = pro,
+        hasYbocs = data.ybocsAssessments.isNotEmpty(),
+        hasHierarchy = data.exposureSteps.isNotEmpty(),
+        practicedToday = RecoveryInsights.practicedToday(data),
+    )
+    NextStepCard(step.copy(), eyebrow = l10n("todayNextStep")) { actions.nextStep(step, pro) }
+    if (showProCard) ProCard(onClick = actions::paywall, onHide = onHideProCard)
+
+    SectionHeader(l10n("todayContinuePractice"), l10n("todaySeeAllAction"), actions::erp)
+    val latest = remember(data) { data.delaySessions.maxByOrNull { it.createdAt?.raw.orEmpty() } }
+    ContinuePractice(latest, onClick = if (latest == null) actions::erp else actions::delay)
+
+    SectionHeader(l10n("todayQuickActions"))
+    QuickActionGrid(actions)
+
+    val todayKey = JournalEntry.dayKey(today())
+    DailyCheckIn(checkedIn = data.journals.any { it.date == todayKey }, onClick = actions::journal)
+}
+
+@Composable
+private fun FirstRun(data: ActivitySnapshot, path: FirstRunPath?, pro: Boolean, actions: TodayActions) {
+    // The suggestion echoes what the person picked on the welcome screen.
+    when (path) {
+        FirstRunPath.Journal -> NextStepCard(
+            NextStepCopy(l10n("todayFirstJournalTitle"), l10n("todayFirstJournalBody"), l10n("journalNewEntryAction")),
+            onClick = actions::track,
+        )
+        FirstRunPath.Erp -> NextStepCard(
+            NextStepCopy(l10n("todayFirstErpTitle"), l10n("todayFirstErpBody"), l10n("todayStartPracticeAction")),
+            onClick = actions::erp,
+        )
+        else -> NextStepCard(
+            NextStepCopy(l10n("todayFirstDelayTitle"), l10n("todayFirstDelayBody"), l10n("todayStartDelayAction")),
+            onClick = actions::delay,
+        )
+    }
+
+    SectionHeader(l10n("todayChooseActivity"))
+    Column {
+        ActionRow(R.drawable.ic_edit, l10n("todayWriteSomethingTitle"), l10n("todayWriteSomethingBody"), actions::track)
+        ActionRow(R.drawable.ic_hourglass, l10n("todayDelayUrgeTitle"), l10n("todayDelayUrgeBody"), actions::delay)
+        ActionRow(R.drawable.ic_leaf, l10n("todayPracticeErpTitle"), l10n("todayPracticeErpBody"), actions::erp, divider = false)
+    }
+    if (data.ybocsAssessments.isEmpty()) {
+        Surface(color = MaterialTheme.colorScheme.surfaceContainerLow, shape = MaterialTheme.shapes.large) {
+            ActionRow(
+                R.drawable.ic_clipboard,
+                l10n("todaySelfCheckTitle"),
+                l10n("todaySelfCheckDuration"),
+                onClick = { actions.nextStep(RecoveryStep.SelfCheck, pro) },
+                divider = false,
+            )
+        }
+    }
+    // `_InsightsPlaceholder`: where analytics will grow, without inventing any yet.
+    Row(Modifier.padding(horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+        Icon(painterResource(R.drawable.ic_insights), contentDescription = null, Modifier.size(20.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
+        Spacer(Modifier.width(10.dp))
+        Text(l10n("todayInsightsPlaceholder"), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    }
+}
+
+// endregion
+
+// region Cards
+
+/** The concept's next-step card: an eyebrow, the step, its reason, one button, and contour art. */
+@Composable
+private fun NextStepCard(copy: NextStepCopy, eyebrow: String? = null, onClick: () -> Unit) {
+    Surface(
+        color = MaterialTheme.colorScheme.primaryContainer,
+        shape = MaterialTheme.shapes.extraLarge,
+        modifier = Modifier.fillMaxWidth().semantics(mergeDescendants = true) {},
+    ) {
+        Box {
+            if (!usesLargeText()) {
+                ContourArt(Modifier.align(Alignment.TopEnd).padding(top = 28.dp, end = 16.dp).size(width = 88.dp, height = 64.dp))
+            }
+            Column(Modifier.padding(24.dp)) {
+                if (eyebrow != null) {
+                    Text(
+                        eyebrow.uppercase(),
+                        style = MaterialTheme.typography.labelLarge,
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.primary,
+                    )
+                    Spacer(Modifier.height(10.dp))
+                }
+                Text(
+                    copy.title,
+                    style = MaterialTheme.typography.headlineMedium,
+                    modifier = Modifier.padding(end = if (usesLargeText()) 0.dp else 96.dp),
+                )
+                Spacer(Modifier.height(8.dp))
+                Text(copy.body, style = MaterialTheme.typography.bodyLarge)
+                Spacer(Modifier.height(20.dp))
+                Button(onClick = onClick, modifier = Modifier.heightIn(min = 48.dp)) {
+                    Text(copy.action, fontWeight = FontWeight.Bold)
+                }
+            }
+        }
+    }
+}
+
+/** The concept's contour lines: five nested, slightly tilted loops. */
+@Composable
+private fun ContourArt(modifier: Modifier) {
+    val color = MaterialTheme.colorScheme.primary.copy(alpha = 0.7f)
+    Canvas(modifier.clearAndSetSemantics {}) {
+        val stroke = Stroke(1.2.dp.toPx())
+        rotate(-8f) {
+            for (i in 0 until 5) {
+                val f = 1f - i * 0.17f
+                val w = size.width * f
+                val h = size.height * f
+                val left = (size.width - w) / 2
+                val top = (size.height - h) / 2 + i * 1.5.dp.toPx()
+                // A soft rounded triangle in the box (left, top, w, h).
+                fun p(x: Float, y: Float) = Offset(left + w * x, top + h * y)
+                val path = Path().apply {
+                    p(0.5f, 0.02f).let { moveTo(it.x, it.y) }
+                    fun c(a: Offset, b: Offset, e: Offset) = cubicTo(a.x, a.y, b.x, b.y, e.x, e.y)
+                    c(p(0.78f, 0.02f), p(1.02f, 0.5f), p(0.98f, 0.78f))
+                    c(p(0.95f, 0.98f), p(0.6f, 1.0f), p(0.38f, 0.98f))
+                    c(p(0.12f, 0.96f), p(-0.02f, 0.86f), p(0.02f, 0.66f))
+                    c(p(0.07f, 0.4f), p(0.25f, 0.02f), p(0.5f, 0.02f))
+                    close()
+                }
+                drawPath(path, color, style = stroke)
+            }
+        }
+    }
+}
+
+/** `_HomeScoreCard`: no number until there is enough activity; then a ring and what changed. */
+@Composable
+private fun ScoreCard(summary: RecoveryDashboard, enoughData: Boolean, onClick: () -> Unit) {
+    val hint = l10n("todayInsightsBody")
+    val scoreLabel = scoreLabel(summary)
+    val spoken = if (enoughData) {
+        l10n("todayScoreA11y", "score" to summary.recoveryScore, "label" to scoreLabel)
+    } else {
+        l10n("todayPracticeProgress")
+    }
+    Surface(
+        onClick = onClick,
+        color = MaterialTheme.colorScheme.surfaceContainerLow,
+        shape = MaterialTheme.shapes.extraLarge,
+        modifier = Modifier.fillMaxWidth().clearAndSetSemantics {
+            contentDescription = spoken
+            role = Role.Button
+            onClick(label = hint) { onClick(); true }
+        },
+    ) {
+        Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+            val eyebrow = @Composable {
+                Text(
+                    l10n("todayPracticeProgress"),
+                    style = MaterialTheme.typography.labelLarge,
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.primary,
+                )
+            }
+            if (!enoughData) {
+                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    eyebrow()
+                    Text(l10n("todayProgressStartedTitle"), style = MaterialTheme.typography.titleMedium)
+                    Muted(l10n("todayProgressPendingBody"))
+                }
+                return@Column
+            }
+            val details = @Composable { mod: Modifier ->
+                Column(mod, verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    eyebrow()
+                    Text(
+                        l10n(if (summary.hasAnyData) "todaySteadyPractice" else "todayStartGently"),
+                        style = MaterialTheme.typography.titleMedium,
+                    )
+                    Muted(l10n(if (summary.hasAnyData) "todayPracticeActiveBody" else "todayPracticeEmptyBody"))
+                    Text(
+                        deltaText(summary),
+                        style = MaterialTheme.typography.labelLarge,
+                        color = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.padding(top = 4.dp),
+                    )
+                }
+            }
+            if (usesLargeText()) {
+                ScoreRing(summary.recoveryScore, scoreLabel)
+                details(Modifier)
+            } else {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    ScoreRing(summary.recoveryScore, scoreLabel)
+                    Spacer(Modifier.width(18.dp))
+                    details(Modifier.weight(1f))
+                    Icon(painterResource(R.drawable.ic_chevron_right), contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+            }
+            Text(l10n("todayProgressDisclaimer"), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+    }
+}
+
+@Composable
+private fun scoreLabel(summary: RecoveryDashboard): String {
+    val score = summary.recoveryScore
+    return l10n(
+        when {
+            !summary.hasAnyData -> "todayScoreNew"
+            score >= 80 -> "todayScoreStrong"
+            score >= 60 -> "todayScoreSteady"
+            score >= 40 -> "todayScoreBuilding"
+            else -> "todayScoreStarting"
+        },
+    )
+}
+
+@Composable
+private fun deltaText(summary: RecoveryDashboard): String {
+    if (!summary.hasAnyData) return l10n("todayBeginCheckIn")
+    val rounded = summary.scoreDelta.value.roundToInt()
+    return when {
+        rounded == 0 -> l10n("todayNoChange")
+        rounded > 0 -> l10n("todayPointsUp", "points" to abs(rounded))
+        else -> l10n("todayPointsDown", "points" to abs(rounded))
+    }
+}
+
+/** `_HomeScoreRing`: 108dp, the score and its label inside. */
+@Composable
+private fun ScoreRing(score: Int, label: String) {
+    val track = MaterialTheme.colorScheme.surfaceContainerHighest
+    val accent = MaterialTheme.colorScheme.primary
+    val glow = MaterialTheme.colorScheme.inversePrimary
+    Box(Modifier.size(108.dp), contentAlignment = Alignment.Center) {
+        Canvas(Modifier.fillMaxSize().padding(4.dp)) {
+            val stroke = 8.dp.toPx()
+            val inset = stroke / 2
+            val arcSize = Size(size.width - stroke, size.height - stroke)
+            drawArc(track, 0f, 360f, false, Offset(inset, inset), arcSize, style = Stroke(stroke))
+            drawArc(
+                Brush.sweepGradient(listOf(accent, glow, accent)),
+                -90f,
+                360f * score.coerceIn(0, 100) / 100f,
+                false,
+                Offset(inset, inset),
+                arcSize,
+                style = Stroke(stroke, cap = StrokeCap.Round),
+            )
+        }
+        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            Text("$score", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
+            Text(label, style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold, color = accent, maxLines = 1)
+        }
+    }
+}
+
+@Composable
+private fun CalmActivityCard(summary: CalmInsightsSummary, onClick: () -> Unit) {
+    val facts = listOfNotNull(
+        summary.journalCount.takeIf { it > 0 }?.let { R.drawable.ic_book to l10n("calmJournalActivity", "count" to it) },
+        summary.trackedMomentCount.takeIf { it > 0 }?.let { R.drawable.ic_track to l10n("calmTrackedActivity", "count" to it) },
+        summary.delayCount.takeIf { it > 0 }?.let { R.drawable.ic_hourglass to l10n("calmDelayActivity", "count" to it) },
+        summary.erpPracticeCount.takeIf { it > 0 }?.let { R.drawable.ic_practice to l10n("calmErpActivity", "count" to it) },
+        summary.exposureCount.takeIf { it > 0 }?.let { R.drawable.ic_layers to l10n("calmExposureActivity", "count" to it) },
+    )
+    val title = l10n("calmRecentActivityTitle")
+    val value = if (facts.isEmpty()) l10n("calmNoRecentActivity") else facts.joinToString(", ") { it.second }
+    Surface(
+        onClick = onClick,
+        color = MaterialTheme.colorScheme.secondaryContainer,
+        contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+        shape = MaterialTheme.shapes.extraLarge,
+        modifier = Modifier.fillMaxWidth().clearAndSetSemantics {
+            contentDescription = "$title. $value"
+            role = Role.Button
+        },
+    ) {
+        Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Icon(painterResource(R.drawable.ic_leaf), contentDescription = null)
+                Spacer(Modifier.width(8.dp))
+                Text(title, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
+                Icon(painterResource(R.drawable.ic_chevron_right), contentDescription = null)
+            }
+            if (facts.isEmpty()) {
+                Text(value, style = MaterialTheme.typography.bodyMedium)
+            } else {
+                for ((icon, text) in facts) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        IconChip(icon, MaterialTheme.colorScheme.surface.copy(alpha = 0.5f), LocalContentColor.current, size = 32.dp)
+                        Spacer(Modifier.width(10.dp))
+                        Text(text, style = MaterialTheme.typography.bodyMedium)
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun ProCard(onClick: () -> Unit, onHide: () -> Unit) {
+    val hide = l10n("todayHideSevenDays")
+    Surface(
+        color = MaterialTheme.colorScheme.surfaceContainerLow,
+        shape = MaterialTheme.shapes.large,
+        modifier = Modifier.fillMaxWidth().semantics {
+            customActions = listOf(CustomAccessibilityAction(hide) { onHide(); true })
+        },
+    ) {
+        Row(Modifier.padding(start = 16.dp, top = 8.dp, bottom = 8.dp, end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+            Row(
+                Modifier.weight(1f).clickable(onClick = onClick).padding(vertical = 8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Icon(painterResource(R.drawable.ic_sparkle), contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+                Spacer(Modifier.width(12.dp))
+                Column {
+                    Text(l10n("todayProTitle"), style = MaterialTheme.typography.titleSmall)
+                    Muted(l10n("todayProBody"))
+                }
+            }
+            IconButton(onClick = onHide) {
+                Icon(painterResource(R.drawable.ic_close), contentDescription = hide, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+        }
+    }
+}
+
+/** `_ContinuePracticeCard`: the last compulsion delay as a timer to resume, or a start. */
+@Composable
+private fun ContinuePractice(session: DelaySession?, onClick: () -> Unit) {
+    val planned = session?.plannedSeconds ?: 0L
+    val actual = session?.actualSeconds ?: 0L
+    // With no session yet, Flutter shows an illustrative half-full timer.
+    val progress = if (session == null) 0.58f else if (planned > 0) (actual.toFloat() / planned).coerceIn(0f, 1f) else 0f
+    val elapsed = if (session == null) "2:30" else clock(actual)
+    val total = if (session == null) "5:00" else clock(planned)
+    val timerLabel = l10n("todayTimerA11y", "elapsed" to elapsed, "planned" to total)
+    val title = l10n(if (session == null) "todayStartErp" else "todayCompulsionDelay")
+    val body = l10n(if (session == null) "todayBuildToleranceBody" else "todayResistUrgeBody")
+    val action = l10n(if (session == null) "todayStartAction" else "todayResumeAction")
+    val large = usesLargeText()
+
+    Surface(color = MaterialTheme.colorScheme.surfaceContainerLow, shape = MaterialTheme.shapes.extraLarge, modifier = Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+            Row(verticalAlignment = if (large) Alignment.Top else Alignment.CenterVertically) {
+                Box(
+                    Modifier.size(56.dp).clearAndSetSemantics { contentDescription = timerLabel },
+                    contentAlignment = Alignment.Center,
+                ) {
+                    val track = MaterialTheme.colorScheme.surfaceContainerHighest
+                    val ring = MaterialTheme.colorScheme.secondary
+                    Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.secondaryContainer, RoundedCornerShape(16.dp)))
+                    Canvas(Modifier.size(44.dp)) {
+                        val s = 4.dp.toPx()
+                        val arc = Size(size.width - s, size.height - s)
+                        drawArc(track, 0f, 360f, false, Offset(s / 2, s / 2), arc, style = Stroke(s))
+                        drawArc(ring, -90f, 360f * progress, false, Offset(s / 2, s / 2), arc, style = Stroke(s, cap = StrokeCap.Round))
+                    }
+                    Icon(painterResource(R.drawable.ic_clock), contentDescription = null, Modifier.size(18.dp), tint = MaterialTheme.colorScheme.secondary)
+                }
+                Spacer(Modifier.width(16.dp))
+                Column(Modifier.weight(1f)) {
+                    Text(title, style = MaterialTheme.typography.titleMedium)
+                    Muted(body)
+                    Row(
+                        Modifier.padding(top = 10.dp).clearAndSetSemantics {},
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        LinearProgressIndicator(
+                            progress = { progress },
+                            color = MaterialTheme.colorScheme.secondary,
+                            trackColor = MaterialTheme.colorScheme.surfaceContainerHighest,
+                            drawStopIndicator = {},
+                            gapSize = 0.dp,
+                            modifier = Modifier.weight(1f),
+                        )
+                        Spacer(Modifier.width(8.dp))
+                        Text("$elapsed / $total", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                }
+                if (!large) {
+                    Spacer(Modifier.width(12.dp))
+                    Button(onClick = onClick) { Text(action) }
+                }
+            }
+            if (large) Button(onClick = onClick) { Text(action) }
+        }
+    }
+}
+
+private fun clock(seconds: Long): String = "${seconds / 60}:${(seconds % 60).toString().padStart(2, '0')}"
+
+/** `_QuickActionGrid` as the concept's coloured tiles, two by two. */
+@Composable
+private fun QuickActionGrid(actions: TodayActions) {
+    val colors = MaterialTheme.colorScheme
+    val tiles = listOf(
+        Tile(R.drawable.ic_edit, l10n("navJournal"), l10n("todayJournalBody"), colors.secondaryContainer, colors.onSecondaryContainer, actions::journal),
+        Tile(R.drawable.ic_leaf, l10n("todayStartErp"), l10n("todayBuildToleranceBody"), colors.tertiaryContainer, colors.onTertiaryContainer, actions::erp),
+        Tile(R.drawable.ic_layers, l10n("todayExposureTools"), l10n("todayExposureToolsBody"), colors.primaryContainer, colors.primary, actions::erp),
+        Tile(R.drawable.ic_insights, l10n("navInsights"), l10n("todayInsightsBody"), colors.surfaceContainerHigh, colors.onSurface, actions::insights),
+    )
+    BoxWithConstraints {
+        val perRow = if (usesLargeText() || maxWidth < 320.dp) 1 else if (maxWidth >= 600.dp) 4 else 2
+        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            for (row in tiles.chunked(perRow)) {
+                Row(Modifier.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    for (tile in row) QuickTile(tile, Modifier.weight(1f).fillMaxHeight())
+                }
+            }
+        }
+    }
+}
+
+private class Tile(
+    @DrawableRes val icon: Int,
+    val title: String,
+    val body: String,
+    val container: Color,
+    val accent: Color,
+    val onClick: () -> Unit,
+)
+
+@Composable
+private fun QuickTile(tile: Tile, modifier: Modifier) {
+    Surface(
+        onClick = tile.onClick,
+        color = tile.container,
+        contentColor = MaterialTheme.colorScheme.onSurface,
+        shape = MaterialTheme.shapes.extraLarge,
+        modifier = modifier.semantics(mergeDescendants = true) {},
+    ) {
+        Column(Modifier.padding(16.dp).heightIn(min = 72.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Icon(painterResource(tile.icon), contentDescription = null, tint = tile.accent)
+            Spacer(Modifier.height(10.dp))
+            // Long compound words ("Expositionswerkzeuge") break at a syllable, with a hyphen.
+            Text(tile.title, style = MaterialTheme.typography.titleMedium.copy(hyphens = Hyphens.Auto, lineBreak = LineBreak.Paragraph))
+            Muted(tile.body)
+        }
+    }
+}
+
+@Composable
+private fun DailyCheckIn(checkedIn: Boolean, onClick: () -> Unit) {
+    val title = l10n(if (checkedIn) "todayDailyCheckInComplete" else "todayDailyCheckIn")
+    val body = l10n(if (checkedIn) "todayDailyCompleteBody" else "todayDailyBody")
+    val action = l10n(if (checkedIn) "todayOpenAction" else "todayCheckInAction")
+    Surface(color = MaterialTheme.colorScheme.surfaceContainerLow, shape = MaterialTheme.shapes.extraLarge, modifier = Modifier.fillMaxWidth()) {
+        if (usesLargeText()) {
+            Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Text(title, style = MaterialTheme.typography.titleMedium)
+                Muted(body)
+                OutlinedButton(onClick = onClick) { Text(action) }
+            }
+        } else {
+            Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
+                IconChip(R.drawable.ic_leaf, MaterialTheme.colorScheme.secondaryContainer, MaterialTheme.colorScheme.secondary, size = 44.dp)
+                Spacer(Modifier.width(14.dp))
+                Column(Modifier.weight(1f)) {
+                    Text(title, style = MaterialTheme.typography.titleMedium)
+                    Muted(body)
+                }
+                Spacer(Modifier.width(12.dp))
+                OutlinedButton(onClick = onClick) { Text(action) }
+            }
+        }
+    }
+}
+
+// endregion
+
+// region Building blocks
+
+@Composable
+private fun Muted(text: String) {
+    Text(text, style = MaterialTheme.typography.bodyMedium, color = LocalContentColor.current.copy(alpha = 0.75f))
+}
+
+@Composable
+private fun IconChip(@DrawableRes icon: Int, container: Color, tint: Color, size: androidx.compose.ui.unit.Dp) {
+    Box(Modifier.size(size).background(container, RoundedCornerShape(size / 3)), contentAlignment = Alignment.Center) {
+        Icon(painterResource(icon), contentDescription = null, Modifier.size(size / 2), tint = tint)
+    }
+}
+
+/** The concept's list row: an icon chip, a title and a line, a chevron. */
+@Composable
+private fun ActionRow(@DrawableRes icon: Int, title: String, body: String, onClick: () -> Unit, divider: Boolean = true) {
+    Column {
+        Row(
+            Modifier.fillMaxWidth().clickable(onClick = onClick).padding(horizontal = 4.dp, vertical = 12.dp)
+                .semantics(mergeDescendants = true) {},
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            IconChip(icon, MaterialTheme.colorScheme.secondaryContainer, MaterialTheme.colorScheme.secondary, size = 44.dp)
+            Spacer(Modifier.width(16.dp))
+            Column(Modifier.weight(1f)) {
+                Text(title, style = MaterialTheme.typography.titleMedium)
+                Text(body, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+            Icon(painterResource(R.drawable.ic_chevron_right), contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+        if (divider) HorizontalDivider(Modifier.padding(start = 64.dp), color = MaterialTheme.colorScheme.outlineVariant)
+    }
+}
+
+// endregion

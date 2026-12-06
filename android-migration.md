@@ -178,6 +178,23 @@ Progress:
     the result screen. "Pause an urge" opens a stand-in until the compulsion delay is ported.
   - Checked on the emulator: add, edit, delete, rotation, German and 200% text, and the
     first-run path; the emulator's data was restored afterwards.
+- 2026-12-06: **Phase 3 step 4: Insights and Today.**
+  - `AnalyticsService` is ported to `core/data` as `RecoveryInsights` (by way of the iOS
+    port), with Flutter's formulas and rounding so the score doesn't change with the update;
+    12 unit tests from the iOS suite. The repository gives one combined `activitySnapshot()`.
+  - Insights: range menu (7, 30, 90 days, a year), Overview / Obsessions / Compulsions /
+    ERP, and the cards in Flutter's order: practice score (or calm counts), mood, Y-BOCS,
+    urge and ERP tiles, consistency, themes, practice activity (a teaser without Pro).
+    Charts are drawn with Canvas; no chart library. Two columns at 840dp and wider.
+  - Today: the first-run layout before any activity; after that the score ring, next step,
+    the Pro card (hide for 7 days), continue practice, four quick actions and the daily
+    check-in. Layout from the concept, content and order from Flutter.
+  - Stand-ins until their steps: the self-check, ERP practice, exposure hierarchy,
+    reflection and the paywall. Not yet: the report export button (step 5), the
+    20-second "linger" review request (Phase 4), the tab tour.
+  - Checked on the emulator: real data in German and dark mode, an empty install in English
+    and light mode, 200% text. Long German tab labels switch to scrolling chips. The
+    emulator's data was restored afterwards.
 Checklist version (shared doc): https://claude.ai/artifact/69itshWJ1fKM1Y9dkYhFGv
 
 ## Goal
@@ -304,7 +321,7 @@ Port in this order, so the app is usable early and Pro tools come last:
 1. First run and onboarding (`first_run.dart`, `onboarding_screen.dart`, `first_run_result_screen.dart`)
 2. Journal with the Delta editor (`journal_screen.dart`): the largest UI task
 3. OCD tracker (`ocd_tracker_screen.dart`)
-4. Insights / analytics with Vico charts (`analytics_screen.dart`, `recovery_metrics_screen.dart`),
+4. Insights / analytics with Canvas charts (`analytics_screen.dart`, `recovery_metrics_screen.dart`),
    then the Today tab (`TodayScreen` in `journal_screen.dart`), which uses the same analytics
 5. Settings, backup export/import, PDF report (`settings_screen.dart`, `pdf_report_service.dart`)
 6. Recovery hub, emergency toolkit, coping library

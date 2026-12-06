@@ -54,6 +54,8 @@ import com.maskedsyntax.patterns.AppContainer
 import com.maskedsyntax.patterns.R
 import com.maskedsyntax.patterns.data.codec.DartTimestamp
 import com.maskedsyntax.patterns.data.records.OcdEntry
+import com.maskedsyntax.patterns.data.records.OcdType
+import com.maskedsyntax.patterns.data.records.stored
 import com.maskedsyntax.patterns.ui.LocalStrings
 import com.maskedsyntax.patterns.ui.components.CompletionKind
 import com.maskedsyntax.patterns.ui.components.QuietCompletionSheet
@@ -104,7 +106,7 @@ fun OcdEventScreen(
         }.getOrNull()
         existing = entry
         if (entry != null && !loaded) {
-            type = OcdType.of(entry.type)
+            type = entry.kind()
             content = entry.content.orEmpty()
             action = entry.actionTaken.orEmpty()
             response = entry.response.orEmpty()

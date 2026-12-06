@@ -45,6 +45,8 @@ import com.maskedsyntax.patterns.data.prefs.MobileTab
 import com.maskedsyntax.patterns.ui.LocalStrings
 import com.maskedsyntax.patterns.ui.journal.JournalScreen
 import com.maskedsyntax.patterns.ui.journal.today
+import com.maskedsyntax.patterns.ui.insights.InsightsScreen
+import com.maskedsyntax.patterns.ui.today.TodayScreen
 import com.maskedsyntax.patterns.ui.tracker.OcdTrackerScreen
 import com.maskedsyntax.patterns.ui.nav.LocalNavigator
 import com.maskedsyntax.patterns.ui.nav.Route
@@ -158,8 +160,10 @@ fun MainShell(
             containerColor = colors.background,
         ) { padding ->
             when (selected) {
+                MobileTab.Home -> TodayScreen(container, Modifier.padding(padding))
                 MobileTab.Journal -> JournalScreen(Modifier.padding(padding))
                 MobileTab.Track -> OcdTrackerScreen(Modifier.padding(padding))
+                MobileTab.Insights -> InsightsScreen(container, Modifier.padding(padding))
                 else -> TabPlaceholder(selected, onOpenDebugFunnel, Modifier.padding(padding))
             }
         }

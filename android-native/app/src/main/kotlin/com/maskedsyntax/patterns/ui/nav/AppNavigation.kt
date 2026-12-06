@@ -29,7 +29,7 @@ import com.maskedsyntax.patterns.ui.journal.JournalEditorScreen
 import com.maskedsyntax.patterns.ui.shell.MainShell
 import com.maskedsyntax.patterns.ui.shell.logTabOpened
 import com.maskedsyntax.patterns.ui.tracker.OcdEventScreen
-import com.maskedsyntax.patterns.ui.tracker.OcdType
+import com.maskedsyntax.patterns.data.records.OcdType
 import androidx.activity.compose.BackHandler
 import java.time.LocalDate
 
@@ -123,10 +123,17 @@ fun AppNavigation(container: AppContainer, initialTab: MobileTab, firstRunPath: 
                 JournalEditorScreen(container, LocalDate.parse(route.date))
             }
             entry<Route.OcdEvent> { route ->
-                OcdEventScreen(container, OcdType.of(route.type.toLong()), route.id)
+                OcdEventScreen(container, OcdType.entries.getOrElse(route.type) { OcdType.Obsession }, route.id)
             }
             entry<Route.CompulsionDelay> {
                 NotPortedScreen(l10n("trackerPauseUrgeAction"), onBack = { backStack.pop() })
+            }
+            entry<Route.SelfCheck> { NotPortedScreen(l10n("todaySelfCheckTitle"), onBack = { backStack.pop() }) }
+            entry<Route.ErpExercises> { NotPortedScreen(l10n("todayNextPracticeTitle"), onBack = { backStack.pop() }) }
+            entry<Route.ExposureHierarchy> { NotPortedScreen(l10n("todayNextHierarchyTitle"), onBack = { backStack.pop() }) }
+            entry<Route.ExposureReflection> { NotPortedScreen(l10n("todayNextReflectTitle"), onBack = { backStack.pop() }) }
+            entry<Route.Paywall> {
+                NotPortedScreen(l10n("recoveryProBadge"), onBack = { backStack.pop() })
             }
             entry<Route.DebugFunnel> {
                 // A restored back stack can hold it only in the build that pushed it.

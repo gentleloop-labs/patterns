@@ -37,6 +37,16 @@ sealed interface Route : NavKey {
     /** `CompulsionDelayFlow`, ported with the free tools (Phase 3 step 7). */
     @Serializable data object CompulsionDelay : Route
 
+    // The next-step destinations on Today. Stand-ins until their screens are ported
+    // (the self-check and ERP practice in step 7, the Pro tools in step 8).
+    @Serializable data object SelfCheck : Route
+    @Serializable data object ErpExercises : Route
+    @Serializable data object ExposureHierarchy : Route
+    @Serializable data object ExposureReflection : Route
+
+    /** The Pro purchase. A stand-in until billing lands in Phase 4. */
+    @Serializable data object Paywall : Route
+
     /** `DebugFunnelScreen`: debug builds only. */
     @Serializable data object DebugFunnel : Route
 }

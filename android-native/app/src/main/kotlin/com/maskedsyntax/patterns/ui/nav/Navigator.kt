@@ -30,6 +30,9 @@ class Navigator internal constructor(
         selectTab(MobileTab.Home)
     }
 
+    /** Switches tab, leaving any screen above the tabs where it is. */
+    fun showTab(tab: MobileTab) = selectTab(tab)
+
     fun showMessage(text: String) {
         scope.launch {
             messages.currentSnackbarData?.dismiss()
