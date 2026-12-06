@@ -31,6 +31,9 @@ import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
+import com.maskedsyntax.patterns.ui.report.ExportReportSheet
+import com.maskedsyntax.patterns.data.analytics.ReportRange
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -239,16 +242,32 @@ private fun Header(
     tab: InsightTab,
     onTab: (InsightTab) -> Unit,
 ) {
+    var exporting by rememberSaveable { mutableStateOf(false) }
     Column(Modifier.padding(start = 4.dp, end = 4.dp, top = 56.dp)) {
-        Text(
-            l10n("insightsTitle"),
-            style = MaterialTheme.typography.displaySmall,
-            modifier = Modifier.semantics { heading() },
-        )
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(
+                l10n("insightsTitle"),
+                style = MaterialTheme.typography.displaySmall,
+                modifier = Modifier.weight(1f).semantics { heading() },
+            )
+            // Flutter's export button: the report sheet, starting from the range shown here.
+            IconButton(onClick = { exporting = true }) {
+                Icon(painterResource(R.drawable.ic_report), contentDescription = l10n("insightsExportReport"))
+            }
+        }
         Spacer(Modifier.height(20.dp))
         RangePicker(range, onRange)
         Spacer(Modifier.height(16.dp))
         TabBar(tab, onTab)
+    }
+    if (exporting) {
+        val initial = when (range) {
+            RecoveryInsights.Range.Seven -> ReportRange.Seven
+            RecoveryInsights.Range.Thirty -> ReportRange.Thirty
+            RecoveryInsights.Range.Ninety -> ReportRange.Ninety
+            RecoveryInsights.Range.Year -> ReportRange.Year
+        }
+        ExportReportSheet(initial, onDismiss = { exporting = false })
     }
 }
 
@@ -721,7 +740,7 @@ private fun MetricRow(label: String, value: String) {
 private val YbocsSeverity.labelKey: String get() = "ybocsSeverity$name"
 
 /** `YbocsSeverityDisplay.range`. */
-private val YbocsSeverity.rangeText: String
+internal val YbocsSeverity.rangeText: String
     get() = when (this) {
         YbocsSeverity.Subclinical -> "0–7"
         YbocsSeverity.Mild -> "8–15"

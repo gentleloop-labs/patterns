@@ -25,6 +25,12 @@ class Dates(val locale: Locale) {
     /** "Thursday, December 3, 2026". */
     fun fullDateWithWeekday(date: LocalDate) = format("yMMMMEEEEd", date)
 
+    /** `DateFormat.yMMMd`: "Dec 3, 2026". */
+    fun mediumDate(date: LocalDate) = format("yMMMd", date)
+
+    /** `DateFormat.yMMMd().add_jm()`: "Dec 3, 2026, 8:15 PM". */
+    fun mediumDateTime(dateTime: java.time.LocalDateTime) = format("yMMMdjm", dateTime)
+
     /** `formatMonthDay` (MMMd): "Dec 3". */
     fun monthDay(date: LocalDate) = format("MMMd", date)
 

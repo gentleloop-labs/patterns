@@ -23,6 +23,7 @@ import com.maskedsyntax.patterns.data.prefs.FirstRunPath
 import com.maskedsyntax.patterns.data.prefs.MobileTab
 import com.maskedsyntax.patterns.ui.components.NotPortedScreen
 import com.maskedsyntax.patterns.ui.debug.DebugFunnelScreen
+import com.maskedsyntax.patterns.ui.settings.SettingsScreen
 import com.maskedsyntax.patterns.ui.l10n
 import com.maskedsyntax.patterns.ui.onboarding.FirstRunResultScreen
 import com.maskedsyntax.patterns.ui.journal.JournalEditorScreen
@@ -112,12 +113,7 @@ fun AppNavigation(container: AppContainer, initialTab: MobileTab, firstRunPath: 
                 FirstRunResultScreen(container, route.path, onDone = { backStack.pop() })
             }
             entry<Route.Settings> {
-                // Flutter's Settings has a Debug section in debug builds; the stand-in keeps its link.
-                NotPortedScreen(
-                    l10n("settingsTitle"),
-                    onBack = { backStack.pop() },
-                    debugLinks = listOf("Funnel" to { backStack.add(Route.DebugFunnel) }),
-                )
+                SettingsScreen(container, onBack = { backStack.pop() }, onOpenDebugFunnel = { backStack.add(Route.DebugFunnel) })
             }
             entry<Route.JournalEditor> { route ->
                 JournalEditorScreen(container, LocalDate.parse(route.date))

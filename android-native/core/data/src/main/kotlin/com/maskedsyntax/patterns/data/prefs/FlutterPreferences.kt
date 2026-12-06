@@ -1,5 +1,6 @@
 package com.maskedsyntax.patterns.data.prefs
 
+import android.annotation.SuppressLint
 import android.content.Context
 import android.content.SharedPreferences
 import android.util.Base64
@@ -36,6 +37,14 @@ class FlutterPreferences(private val prefs: SharedPreferences) {
             val value = decodeOrNull(rawKey, raw) ?: continue
             put(rawKey.removePrefix(FlutterPreferenceCodec.KEY_PREFIX), value)
         }
+    }
+
+    /** Dart's `clear()`: removes every `flutter.` key, synchronously, and leaves other keys alone. */
+    @SuppressLint("ApplySharedPref") // A wipe must be on disk before it's reported done.
+    fun clearAll() {
+        val editor = prefs.edit()
+        for (key in prefs.all.keys) if (key.startsWith(FlutterPreferenceCodec.KEY_PREFIX)) editor.remove(key)
+        editor.commit()
     }
 
     fun edit(block: Editor.() -> Unit) {

@@ -9,6 +9,7 @@ import androidx.core.os.ConfigurationCompat
 import com.maskedsyntax.patterns.data.DatabaseOpenResult
 import com.maskedsyntax.patterns.data.PatternsDatabaseOpener
 import com.maskedsyntax.patterns.data.PatternsRepository
+import com.maskedsyntax.patterns.data.backup.BackupCodec
 import com.maskedsyntax.patterns.data.demo.DemoSeed
 import com.maskedsyntax.patterns.data.analytics.AppEvents
 import com.maskedsyntax.patterns.data.analytics.HttpAnalyticsTransport
@@ -100,6 +101,11 @@ class AppContainer(private val app: Application) {
         scope.async { (database.await() as? DatabaseOpenResult.Ready)?.let { PatternsRepository(it.database) } }
     }
 
+    /** Full backup export and restore, over the same connection; null when the database can't be used. */
+    val backup: Deferred<BackupCodec?> by lazy {
+        scope.async { (database.await() as? DatabaseOpenResult.Ready)?.let { BackupCodec(it.database, it.driver, materials) } }
+    }
+
     private var sessionStarted = false
 
     /**
@@ -165,4 +171,11 @@ class SettingsState(private val preferences: AppPreferences) {
     fun updateLanguage(value: AppLanguage) { preferences.language = value; language = value }
 
     fun updateAppLock(enabled: Boolean) { preferences.appLockEnabled = enabled; appLockEnabled = enabled }
+
+    /** Reads everything again, after a wipe cleared the stored values. */
+    fun reload() {
+        appearance = preferences.appearance
+        language = preferences.language
+        appLockEnabled = preferences.appLockEnabled
+    }
 }

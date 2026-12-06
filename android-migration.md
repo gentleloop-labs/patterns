@@ -190,11 +190,38 @@ Progress:
     the Pro card (hide for 7 days), continue practice, four quick actions and the daily
     check-in. Layout from the concept, content and order from Flutter.
   - Stand-ins until their steps: the self-check, ERP practice, exposure hierarchy,
-    reflection and the paywall. Not yet: the report export button (step 5), the
+    reflection and the paywall. Not yet: the report export button (done in step 5), the
     20-second "linger" review request (Phase 4), the tab tour.
   - Checked on the emulator: real data in German and dark mode, an empty install in English
     and light mode, 200% text. Long German tab labels switch to scrolling chips. The
     emulator's data was restored afterwards.
+- 2026-12-07: **Phase 3 step 5: Settings, backup and the PDF report.**
+  - Settings: every Flutter section and row in the concept's layout, with Flutter's text and
+    messages: appearance, language (the activity restarts in the new language), calm
+    insights, backup export, report, import, daily reminder and its time, privacy sheet,
+    usage analytics, app lock (device authentication before turning it on), wipe, Pro rows,
+    help, rate, feedback, version, and the debug-only Funnel link. First run's "Import
+    existing data" now lands here.
+  - Backup: export saves `patterns_backup.zip` through the system save screen; import takes
+    a ZIP or JSON backup, shows the counts (Pro tool tables summed, as in Flutter) and
+    replaces the data only after a destructive confirmation. Uses the existing `BackupCodec`.
+  - Wipe: all rows, materials, recording scratch and every `flutter.` preference, then the
+    reminder alarm is cancelled and the lock cleared, as in Flutter.
+  - Report: `ReportRange` / `ReportFilter` / `ReportData` in `core/data` (3 unit tests), the
+    export sheet (range chips, custom start and end, section switches, entry count) from
+    Settings and from a new button on the Insights header, and `ReportPdf`, drawn with
+    Android's `PdfDocument`: same sections, order, sizes and greys as Flutter, US Letter,
+    48-point margins, long entries continue onto the next page. System fonts instead of the
+    bundled Manrope, which also covers Japanese.
+  - Until Phase 4: "Unlock Pro" and "Restore purchases" open the paywall stand-in. "Redeem a
+    code" opens Google Play's redeem page, as Flutter does. "Replay the app tour" resets the
+    flag; the tour itself isn't ported yet.
+  - Checked on the emulator: report saved and read back (8 pages, German), export, wipe and
+    import round trip with byte-identical data, the reminder with the permission prompt and
+    alarm, the language change, 200% text. The emulator's data, permission and Downloads
+    were restored afterwards.
+  - Same as Flutter, noted for later: after a wipe, any setting saved before the next launch
+    makes the launch migration treat the install as established (dark, English).
 Checklist version (shared doc): https://claude.ai/artifact/69itshWJ1fKM1Y9dkYhFGv
 
 ## Goal

@@ -421,7 +421,7 @@ internal fun dartRound(value: Double): Int = (if (value < 0) -(-value + 0.5).let
 private val Long?.int: Int get() = (this ?: 0L).toInt()
 
 /** The timestamp as local wall-clock time in [zone]. */
-internal fun DartTimestamp.local(zone: ZoneId): LocalDateTime? = DartDateTime.parse(raw)?.localIn(zone)
+fun DartTimestamp.local(zone: ZoneId): LocalDateTime? = DartDateTime.parse(raw)?.localIn(zone)
 
 private fun DartDateTime.Value.localIn(zone: ZoneId): LocalDateTime = when (this) {
     is DartDateTime.Value.Local -> dateTime
