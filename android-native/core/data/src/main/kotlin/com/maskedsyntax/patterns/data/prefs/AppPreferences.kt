@@ -169,6 +169,11 @@ class AppPreferences(val raw: FlutterPreferences, private val analyticsDefault: 
         get() = fromStored<FirstRunPath>(raw.getString(PreferenceKey.FIRST_RUN_PATH)) { it.stored }
         set(v) = set { if (v == null) remove(PreferenceKey.FIRST_RUN_PATH) else putString(PreferenceKey.FIRST_RUN_PATH, v.stored) }
 
+    /** Debug builds only: seed demo data on the next launch (`DemoSeedService`). */
+    var debugSeedEnabled: Boolean
+        get() = bool(PreferenceKey.DEBUG_SEED_ENABLED, false)
+        set(v) = set { putBoolean(PreferenceKey.DEBUG_SEED_ENABLED, v) }
+
     var firstActivityDone: Boolean
         get() = bool(PreferenceKey.FIRST_ACTIVITY_DONE, false)
         set(v) = set { putBoolean(PreferenceKey.FIRST_ACTIVITY_DONE, v) }

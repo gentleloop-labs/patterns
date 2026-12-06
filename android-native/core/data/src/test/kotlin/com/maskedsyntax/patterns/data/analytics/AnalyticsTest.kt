@@ -54,6 +54,29 @@ class AnalyticsTest {
         assertEquals(true, prefs.getBoolean("tel_once_first_open"))
     }
 
+    @Test fun funnelReadoutAndReset() {
+        telemetry.recordSessionStart()
+        telemetry.log("onboarding.path_chosen", mapOf("path" to "urge"))
+        assertTrue(telemetry.logOnce("first_open"))
+        prefs.edit { putStringList("tel_log", prefs.getStringList("tel_log")!! + "not json") }
+
+        assertEquals(
+            listOf("first_open", "onboarding.path_chosen", "onboarding.path_chosen.path:urge", "session.start", "session.start.day:0"),
+            telemetry.counters().keys.toList(),
+        )
+        val events = telemetry.recentEvents()
+        assertEquals(Telemetry.RecentEvent("not json", null), events[0])
+        assertEquals(Telemetry.RecentEvent("first_open", null), events[1])
+        assertEquals(Telemetry.RecentEvent("onboarding.path_chosen", """{"path":"urge"}"""), events[2])
+
+        telemetry.reset()
+        assertTrue(telemetry.counters().isEmpty())
+        assertTrue(telemetry.recentEvents().isEmpty())
+        assertNull(prefs.getLong("tel_install_day"))
+        // Once-only markers survive a reset, as in Dart.
+        assertFalse(telemetry.logOnce("first_open"))
+    }
+
     @Test fun slugMatchesDart() {
         assertEquals("compulsion_delay", Telemetry.slug("Compulsion Delay!"))
         assertEquals("unknown", Telemetry.slug("—"))

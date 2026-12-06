@@ -142,6 +142,16 @@ Progress:
     OCD event, ERP, Y-BOCS); debug builds can finish it to reach the result screen.
   - Startup now also cancels the daily reminder when it is off (Flutter only schedules).
   - Next: the Journal (step 2).
+- 2026-12-06: **Debug funnel screen and demo seed ported (debug builds only).**
+  - `Telemetry.counters()`, `recentEvents()` and `reset()` as in Dart; `DebugFunnelScreen`
+    reads the counters and log Flutter already wrote. Until Settings is ported it opens from
+    the tab stand-ins and the Settings stand-in; it moves to Settings' Debug section then.
+  - `DemoSeed` ports `DemoSeedService`: same rows and counts, written at launch only when
+    `debugSeedEnabled` is on and the data tables are empty. Days are calendar days
+    (Dart subtracts 24-hour durations).
+  - `AppContainer.repository`: one `PatternsRepository` for the screens, once the
+    database is open.
+  - The Journal step includes the Today tab: `TodayScreen` lives in `journal_screen.dart`.
 Checklist version (shared doc): https://claude.ai/artifact/69itshWJ1fKM1Y9dkYhFGv
 
 ## Goal
@@ -175,7 +185,7 @@ fixtures and lessons wherever possible.
 | --- | --- | --- |
 | Database library | **SQLDelight** | Opened every Flutter schema (v1, v4, v9, v10) without changing the file. Room only works with fully nullable mirror classes and adds `room_master_table` + WAL. See "Database test" below. |
 | UI | Jetpack Compose + Material 3, gold brand color scheme | Dynamic color only as an opt-in setting. |
-| minSdk | 24 (same as Flutter today) | Open question in the doc: go lower? Check the Play Console device catalog first. |
+| minSdk | 24 (same as Flutter today) | Can't go lower: Compose UI 1.13 and Navigation 3 require API 24. Current Flutter users are all on 24+. |
 | Newer-file guard | Show a "please update" screen, never touch the file | Same as iOS (`PatternsDatabase.swift`). SQLDelight's default is a crash. |
 | Repo | Stays in the public `patterns` repo | Mobile and watch code stays open source. The Tauri desktop app is a separate private repo. |
 
@@ -266,7 +276,7 @@ language and reminder, and shows the right tab.
 Port in this order, so the app is usable early and Pro tools come last:
 
 1. First run and onboarding (`first_run.dart`, `onboarding_screen.dart`, `first_run_result_screen.dart`)
-2. Journal with the Delta editor (`journal_screen.dart`): the largest UI task
+2. Journal with the Delta editor, and the Today tab (`journal_screen.dart`): the largest UI task
 3. OCD tracker (`ocd_tracker_screen.dart`)
 4. Insights / analytics with Vico charts (`analytics_screen.dart`, `recovery_metrics_screen.dart`)
 5. Settings, backup export/import, PDF report (`settings_screen.dart`, `pdf_report_service.dart`)
@@ -279,8 +289,8 @@ Port in this order, so the app is usable early and Pro tools come last:
 Each screen: match the Flutter screenshot in `android-screenshots/`, adapt to large
 screens (list-detail where it makes sense), TalkBack labels, 200% font scale.
 
-Not ported: `main_marketing.dart` and `lib/marketing_animations/`, `debug_funnel_screen.dart`
-(unless still needed), desktop pairing (`pro_pairing_service.dart`).
+Not ported: `main_marketing.dart` and `lib/marketing_animations/`, desktop pairing
+(`pro_pairing_service.dart`). `debug_funnel_screen.dart` is ported, debug builds only.
 
 Checkpoint: every Flutter screen has a native equivalent; manual test plan
 (`MANUAL_TEST_PLAN.txt`) passes on a phone and a tablet.
@@ -346,15 +356,14 @@ data model covers every user. Repeat the check on a real device in Phase 1.
 | Newer data opened by older build | "Please update" screen, file untouched |
 | Native release goes badly | Staged rollout + ready Flutter rollback build (schema v10) |
 
+## Decisions (2026-12-06)
+
+- **Plural bug (French and Portuguese zero):** fixed only in the native Android code. The
+  shared ARB files, Flutter and iOS stay as they are; the l10n test's zero exception stays.
+- **Wear OS:** after the port, not part of it.
+- **minSdk:** stays 24 (see the table above).
+- **Debug funnel screen:** ported as a debug-only screen, like Flutter's.
+
 ## Open questions
 
-- **Plural bug in the shared ARB files (Flutter and iOS today; native fixed it in code):** 22 messages in `app_fr.arb`,
-  `app_pt.arb` and `app_pt_BR.arb` use `=1{...}` with no `=0`. gen_l10n folds `=1` into the
-  "one" category, which covers 0 in French and Portuguese, so zero shows the singular text
-  ("1 entrée de journal" for no entries). Fix in the ARB files (e.g. `one{{count} ...}`) on
-  master, then regenerate `apple/Fixtures/flutter/l10n.json`. After that fix, Flutter and
-  native match again and the l10n test's zero exception can go.
-
-- minSdk: keep 24 or go lower? (comment in the shared doc)
-- Is `debug_funnel_screen.dart` still needed in release builds?
-- Wear OS app: in scope after the port, or later?
+(none right now)

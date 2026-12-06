@@ -22,11 +22,16 @@ import com.maskedsyntax.patterns.ui.l10n
 
 /**
  * Development only: stands in for a Flutter screen that a later Phase 3 step ports. Debug
- * builds can finish a stand-in activity to test what follows it.
+ * builds can finish a stand-in activity to test what follows it, and open debug screens.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun NotPortedScreen(title: String, onBack: () -> Unit, onFinishForTesting: (() -> Unit)? = null) {
+fun NotPortedScreen(
+    title: String,
+    onBack: () -> Unit,
+    onFinishForTesting: (() -> Unit)? = null,
+    debugLinks: List<Pair<String, () -> Unit>> = emptyList(),
+) {
     Scaffold(
         topBar = {
             TopAppBar(
@@ -50,6 +55,9 @@ fun NotPortedScreen(title: String, onBack: () -> Unit, onFinishForTesting: (() -
             )
             if (BuildConfig.DEBUG && onFinishForTesting != null) {
                 OutlinedButton(onClick = onFinishForTesting) { Text("Finish (debug)") }
+            }
+            if (BuildConfig.DEBUG) {
+                for ((label, open) in debugLinks) OutlinedButton(onClick = open) { Text("$label (debug)") }
             }
         }
     }

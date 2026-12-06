@@ -9,6 +9,7 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.NavigationDrawerItemDefaults
 import androidx.compose.material3.NavigationRailItemDefaults
@@ -32,6 +33,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.maskedsyntax.patterns.AppContainer
+import com.maskedsyntax.patterns.BuildConfig
 import com.maskedsyntax.patterns.R
 import com.maskedsyntax.patterns.data.prefs.AnalyticsConsentDecision
 import com.maskedsyntax.patterns.data.prefs.MobileTab
@@ -56,7 +58,12 @@ private val tabs = listOf(
  * (NavigationSuiteScaffold), styled as in the Material 3 concept.
  */
 @Composable
-fun MainShell(container: AppContainer, initialTab: MobileTab, offerAnalyticsConsent: Boolean = true) {
+fun MainShell(
+    container: AppContainer,
+    initialTab: MobileTab,
+    offerAnalyticsConsent: Boolean = true,
+    onOpenDebugFunnel: () -> Unit = {},
+) {
     var selected by rememberSaveable { mutableStateOf(initialTab) }
     val snackbar = remember { SnackbarHostState() }
 
@@ -110,7 +117,7 @@ fun MainShell(container: AppContainer, initialTab: MobileTab, offerAnalyticsCons
         containerColor = colors.background,
     ) {
         Scaffold(snackbarHost = { SnackbarHost(snackbar) }, containerColor = colors.background) { padding ->
-            TabPlaceholder(selected, Modifier.padding(padding))
+            TabPlaceholder(selected, onOpenDebugFunnel, Modifier.padding(padding))
         }
     }
 
@@ -129,7 +136,7 @@ private fun logTabOpened(container: AppContainer, tab: MobileTab) {
 
 /** Development only: each tab's screen is ported in Phase 3. */
 @Composable
-private fun TabPlaceholder(tab: MobileTab, modifier: Modifier) {
+private fun TabPlaceholder(tab: MobileTab, onOpenDebugFunnel: () -> Unit, modifier: Modifier) {
     val spec = tabs.first { it.tab == tab }
     Column(
         modifier.fillMaxSize().padding(horizontal = 20.dp, vertical = 24.dp),
@@ -137,6 +144,8 @@ private fun TabPlaceholder(tab: MobileTab, modifier: Modifier) {
     ) {
         Text(l10n(spec.label), style = MaterialTheme.typography.displaySmall)
         Text("Ported in Phase 3.", style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        // Until Settings (and its Debug section) is ported, the funnel opens from here.
+        if (BuildConfig.DEBUG) OutlinedButton(onClick = onOpenDebugFunnel) { Text("Funnel (debug)") }
     }
 }
 

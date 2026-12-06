@@ -4,8 +4,12 @@ import com.maskedsyntax.patterns.data.codec.DartDateTime
 import com.maskedsyntax.patterns.data.codec.DartJson
 import com.maskedsyntax.patterns.data.prefs.FlutterPreferences
 import com.maskedsyntax.patterns.data.prefs.PreferenceKey
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.ZoneId
@@ -72,12 +76,54 @@ class Telemetry(
         }
     }
 
+    // Debug funnel readout ---------------------------------------------------------------
+
+    /** `counters()`: every event counter, keyed by event name (prefix stripped), sorted. */
+    fun counters(): Map<String, Long> = synchronized(lock) {
+        prefs.keys()
+            .filter { it.startsWith(COUNT_PREFIX) }
+            .associate { it.removePrefix(COUNT_PREFIX) to (prefs.getLong(it) ?: 0L) }
+            .toSortedMap()
+    }
+
+    /** `recentEvents()`: the ring buffer, newest first. A line that isn't JSON shows as its event. */
+    fun recentEvents(): List<RecentEvent> = synchronized(lock) {
+        (prefs.getStringList(PreferenceKey.TELEMETRY_LOG) ?: emptyList()).asReversed().map(RecentEvent::parse)
+    }
+
+    /** `reset()`: clears counters, the log and the retention anchors. `tel_once_*` markers stay, as in Dart. */
+    fun reset() = synchronized(lock) {
+        val counterKeys = prefs.keys().filter { it.startsWith(COUNT_PREFIX) }
+        prefs.edit {
+            counterKeys.forEach(::remove)
+            remove(PreferenceKey.TELEMETRY_LOG)
+            remove(PreferenceKey.TELEMETRY_INSTALL_DAY)
+            remove(PreferenceKey.TELEMETRY_RETURNED_DAYS)
+        }
+    }
+
+    /** One `tel_log` line: the event, and its properties as JSON text (Dart's `'$props'` differs only in quoting). */
+    data class RecentEvent(val event: String, val props: String?) {
+        companion object {
+            fun parse(line: String): RecentEvent = try {
+                val json = Json.parseToJsonElement(line).jsonObject
+                RecentEvent(
+                    event = json["e"]?.jsonPrimitive?.content ?: line,
+                    props = json["p"]?.takeIf { it !is JsonNull }?.toString(),
+                )
+            } catch (_: Exception) {
+                RecentEvent(line, null)
+            }
+        }
+    }
+
     /** Dart: local midnight's milliseconds since the epoch, integer-divided by a day. */
     private fun dayNumber(date: LocalDate): Long =
         date.atStartOfDay(zone()).toInstant().toEpochMilli() / 86_400_000L
 
     companion object {
         const val MAX_LOG_ENTRIES = 250
+        private val COUNT_PREFIX = PreferenceKey.telemetryCount("")
 
         private fun isCategorical(value: Any): Boolean = when (value) {
             is Boolean -> true

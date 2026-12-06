@@ -57,6 +57,27 @@ class PatternsRepositoryTest {
             }
         }
 
+    @Test fun demoSeedFillsAnEmptyDatabaseOnce() = runBlocking {
+        val (file, repo) = open(null)
+        val seed = com.maskedsyntax.patterns.data.demo.DemoSeed(repo, now = { java.time.LocalDateTime.of(2026, 12, 6, 15, 30) })
+        assertTrue(seed.seedIfEmpty())
+        // The same row counts Flutter's DemoSeedService writes.
+        assertEquals(34, list(repo.journalEntries()).size)
+        assertEquals(30, list(repo.ocdEntries()).size)
+        assertEquals(11, list(repo.delaySessions()).size)
+        assertEquals(2, list(repo.activeErpPlans()).size)
+        assertEquals(15, list(repo.erpSessions()).size)
+        assertEquals(4, list(repo.exposureSteps()).size)
+        assertEquals(6, list(repo.responsePreventionLogs()).size)
+        assertEquals(6, list(repo.urgeSurfSessions()).size)
+        assertEquals(
+            listOf(listOf("2026-12-06", "2026-12-06T09:00:00.000", "2026-12-06T09:12:00.000")),
+            raw(file, "SELECT date, created_at, updated_at FROM journal WHERE date = '2026-12-06'"),
+        )
+        assertFalse(seed.seedIfEmpty())
+        assertEquals(34, list(repo.journalEntries()).size)
+    }
+
     @Test fun readsEveryTableAtEveryVersionInFlutterOrder() {
         for (v in listOf("v1", "v4", "v9", "v10")) {
             val (_, repo) = open(v)

@@ -24,6 +24,9 @@ sealed interface Route : NavKey {
     ) : Route
 
     @Serializable data object Settings : Route
+
+    /** `DebugFunnelScreen`: debug builds only. */
+    @Serializable data object DebugFunnel : Route
 }
 
 /**

@@ -14,9 +14,11 @@ import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
 import com.maskedsyntax.patterns.AppContainer
+import com.maskedsyntax.patterns.BuildConfig
 import com.maskedsyntax.patterns.data.prefs.FirstRunPath
 import com.maskedsyntax.patterns.data.prefs.MobileTab
 import com.maskedsyntax.patterns.ui.components.NotPortedScreen
+import com.maskedsyntax.patterns.ui.debug.DebugFunnelScreen
 import com.maskedsyntax.patterns.ui.l10n
 import com.maskedsyntax.patterns.ui.onboarding.FirstRunResultScreen
 import com.maskedsyntax.patterns.ui.shell.MainShell
@@ -59,7 +61,12 @@ fun AppNavigation(container: AppContainer, initialTab: MobileTab, firstRunPath: 
         ),
         entryProvider = entryProvider {
             entry<Route.Home> {
-                MainShell(container, initialTab = initialTab, offerAnalyticsConsent = firstRunPath == null)
+                MainShell(
+                    container,
+                    initialTab = initialTab,
+                    offerAnalyticsConsent = firstRunPath == null,
+                    onOpenDebugFunnel = { backStack.add(Route.DebugFunnel) },
+                )
             }
             entry<Route.FirstRunActivity> { route ->
                 FirstRunActivityHost(
@@ -75,7 +82,16 @@ fun AppNavigation(container: AppContainer, initialTab: MobileTab, firstRunPath: 
                 FirstRunResultScreen(container, route.path, onDone = { backStack.pop() })
             }
             entry<Route.Settings> {
-                NotPortedScreen(l10n("settingsTitle"), onBack = { backStack.pop() })
+                // Flutter's Settings has a Debug section in debug builds; the stand-in keeps its link.
+                NotPortedScreen(
+                    l10n("settingsTitle"),
+                    onBack = { backStack.pop() },
+                    debugLinks = listOf("Funnel" to { backStack.add(Route.DebugFunnel) }),
+                )
+            }
+            entry<Route.DebugFunnel> {
+                // A restored back stack can hold it only in the build that pushed it.
+                if (BuildConfig.DEBUG) DebugFunnelScreen(container, onBack = { backStack.pop() })
             }
         },
     )

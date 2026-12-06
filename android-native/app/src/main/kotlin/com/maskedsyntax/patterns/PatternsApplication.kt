@@ -8,6 +8,8 @@ import androidx.compose.runtime.setValue
 import androidx.core.os.ConfigurationCompat
 import com.maskedsyntax.patterns.data.DatabaseOpenResult
 import com.maskedsyntax.patterns.data.PatternsDatabaseOpener
+import com.maskedsyntax.patterns.data.PatternsRepository
+import com.maskedsyntax.patterns.data.demo.DemoSeed
 import com.maskedsyntax.patterns.data.analytics.AppEvents
 import com.maskedsyntax.patterns.data.analytics.HttpAnalyticsTransport
 import com.maskedsyntax.patterns.data.analytics.ReviewSessions
@@ -83,6 +85,11 @@ class AppContainer(private val app: Application) {
         scope.async { PatternsDatabaseOpener(app).open() }
     }
 
+    /** The data, once the database is open; null when it can't be used (newer or unreadable). */
+    val repository: Deferred<PatternsRepository?> by lazy {
+        scope.async { (database.await() as? DatabaseOpenResult.Ready)?.let { PatternsRepository(it.database) } }
+    }
+
     private var sessionStarted = false
 
     /**
@@ -95,6 +102,11 @@ class AppContainer(private val app: Application) {
         telemetry.recordSessionStart()
         events.logFirstOpen()
         scope.launch { materials.sweepRecordingScratch() }
+        // Debug builds only, and only when switched on in the funnel screen (Flutter's
+        // `_seedDemoData`). The lists are Flows, so open screens pick the rows up.
+        if (BuildConfig.DEBUG && preferences.debugSeedEnabled) {
+            scope.launch { repository.await()?.let { DemoSeed(it).seedIfEmpty() } }
+        }
         ReviewSessions(flutterPreferences).recordSessionStart()
 
         val strings = strings()

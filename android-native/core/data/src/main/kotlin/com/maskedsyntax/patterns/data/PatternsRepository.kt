@@ -51,6 +51,20 @@ class PatternsRepository(
         }
     }
 
+    /**
+     * `upsertJournalEntry` with the entry's own timestamps (the demo seed and imports):
+     * an existing day keeps its id and `created_at` and takes the rest from [entry].
+     */
+    fun upsertJournalEntry(entry: JournalEntry) = db.transaction {
+        val date = requireNotNull(entry.date) { "A journal entry needs its day" }
+        val existing = db.journalQueries.byDate(date).executeAsOneOrNull()
+        if (existing != null) {
+            db.journalQueries.updateContent(date = date, content = entry.content, updatedAt = entry.updatedAt?.raw, id = existing.id)
+        } else {
+            db.journalQueries.insertRecord(entry.copy(id = null))
+        }
+    }
+
     /** `deleteJournalEntry`: frees the day so it can be written again. */
     fun deleteJournalEntry(date: String) = db.journalQueries.deleteByDate(date)
 
