@@ -79,13 +79,25 @@ sealed interface Route : NavKey {
     /** `ExposureMaterialEditScreen` for a new material of `MaterialType` index [type]. */
     @Serializable data class ExposureMaterialEdit(val type: Int, val stepId: Long? = null, val hierarchyId: Long? = null) : Route
 
-    // The other Practice tools. Stand-ins until their screens are ported in step 8.
+    // The other Practice tools.
     @Serializable data object StructuredPrograms : Route
+
+    /** `ProgramDetailScreen` for [programId], enrolled as [enrollmentId]. */
+    @Serializable data class ProgramDetail(val programId: String, val enrollmentId: Long) : Route
     @Serializable data object ActionPlanner : Route
+    @Serializable data object ActionPlanEdit : Route
     @Serializable data object ImplementationIntentions : Route
+    @Serializable data object ImplementationIntentionEdit : Route
     @Serializable data object ResponsePrevention : Route
+    @Serializable data object ResponsePreventionLog : Route
     @Serializable data object UncertaintyTraining : Route
+
+    /** `UncertaintyPracticeScreen` for the exercise [id]. */
+    @Serializable data class UncertaintyPractice(val id: String) : Route
     @Serializable data object BehavioralExperiments : Route
+
+    /** `BehavioralExperimentEditScreen`: a new experiment, or the outcome of experiment [id]. */
+    @Serializable data class BehavioralExperimentEdit(val id: Long? = null) : Route
 
     /** The Pro purchase. A stand-in until billing lands in Phase 4. */
     @Serializable data object Paywall : Route

@@ -24,6 +24,10 @@ import com.maskedsyntax.patterns.data.prefs.MobileTab
 import com.maskedsyntax.patterns.ui.components.NotPortedScreen
 import com.maskedsyntax.patterns.ui.debug.DebugFunnelScreen
 import com.maskedsyntax.patterns.ui.practice.CompulsionDelayScreen
+import com.maskedsyntax.patterns.ui.practice.ActionPlanEditScreen
+import com.maskedsyntax.patterns.ui.practice.ActionPlannerScreen
+import com.maskedsyntax.patterns.ui.practice.BehavioralExperimentEditScreen
+import com.maskedsyntax.patterns.ui.practice.BehavioralExperimentsScreen
 import com.maskedsyntax.patterns.ui.practice.ErpExercisesScreen
 import com.maskedsyntax.patterns.ui.practice.ExposureHierarchyBuilderScreen
 import com.maskedsyntax.patterns.ui.practice.ExposureHierarchyDetailScreen
@@ -32,6 +36,14 @@ import com.maskedsyntax.patterns.ui.practice.ExposureMaterialEditScreen
 import com.maskedsyntax.patterns.ui.practice.ExposureMaterialsScreen
 import com.maskedsyntax.patterns.ui.practice.ExposureReflectionEditScreen
 import com.maskedsyntax.patterns.ui.practice.ExposureReflectionScreen
+import com.maskedsyntax.patterns.ui.practice.ImplementationIntentionEditScreen
+import com.maskedsyntax.patterns.ui.practice.ImplementationIntentionsScreen
+import com.maskedsyntax.patterns.ui.practice.ProgramDetailScreen
+import com.maskedsyntax.patterns.ui.practice.ResponsePreventionLogScreen
+import com.maskedsyntax.patterns.ui.practice.ResponsePreventionScreen
+import com.maskedsyntax.patterns.ui.practice.StructuredProgramsScreen
+import com.maskedsyntax.patterns.ui.practice.UncertaintyPracticeScreen
+import com.maskedsyntax.patterns.ui.practice.UncertaintyTrainingScreen
 import com.maskedsyntax.patterns.ui.practice.ErpPlanEditorScreen
 import com.maskedsyntax.patterns.ui.practice.ErpPracticeScreen
 import com.maskedsyntax.patterns.ui.practice.UrgeSurfFlowScreen
@@ -97,10 +109,6 @@ fun AppNavigation(container: AppContainer, initialTab: MobileTab, firstRunPath: 
     }
 
     CompositionLocalProvider(LocalNavigator provides navigator) {
-    /** A Practice tool's stand-in, titled as the Practice tab names it. */
-    @Composable
-    fun tool(id: String) = NotPortedScreen(l10n("recoveryToolTitle", "tool" to id), onBack = { backStack.pop() })
-
     NavDisplay(
         backStack = backStack,
         onBack = { backStack.pop() },
@@ -162,12 +170,18 @@ fun AppNavigation(container: AppContainer, initialTab: MobileTab, firstRunPath: 
             entry<Route.UrgeSurfFlow> { UrgeSurfFlowScreen(it.record) }
             entry<Route.ExposureMaterials> { ExposureMaterialsScreen(container, it.stepId, it.hierarchyId) }
             entry<Route.ExposureMaterialEdit> { ExposureMaterialEditScreen(container, it.type, it.stepId, it.hierarchyId) }
-            entry<Route.StructuredPrograms> { tool("structuredPrograms") }
-            entry<Route.ActionPlanner> { tool("actionPlanner") }
-            entry<Route.ImplementationIntentions> { tool("implementationIntentions") }
-            entry<Route.ResponsePrevention> { tool("responsePrevention") }
-            entry<Route.UncertaintyTraining> { tool("uncertaintyTraining") }
-            entry<Route.BehavioralExperiments> { tool("behavioralExperiments") }
+            entry<Route.StructuredPrograms> { StructuredProgramsScreen(container) }
+            entry<Route.ProgramDetail> { ProgramDetailScreen(container, it.programId, it.enrollmentId) }
+            entry<Route.ActionPlanner> { ActionPlannerScreen(container) }
+            entry<Route.ActionPlanEdit> { ActionPlanEditScreen() }
+            entry<Route.ImplementationIntentions> { ImplementationIntentionsScreen(container) }
+            entry<Route.ImplementationIntentionEdit> { ImplementationIntentionEditScreen() }
+            entry<Route.ResponsePrevention> { ResponsePreventionScreen(container) }
+            entry<Route.ResponsePreventionLog> { ResponsePreventionLogScreen() }
+            entry<Route.UncertaintyTraining> { UncertaintyTrainingScreen(container) }
+            entry<Route.UncertaintyPractice> { UncertaintyPracticeScreen(it.id) }
+            entry<Route.BehavioralExperiments> { BehavioralExperimentsScreen(container) }
+            entry<Route.BehavioralExperimentEdit> { BehavioralExperimentEditScreen(it.id) }
             entry<Route.Paywall> {
                 NotPortedScreen(l10n("recoveryProBadge"), onBack = { backStack.pop() })
             }

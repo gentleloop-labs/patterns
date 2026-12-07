@@ -12,6 +12,8 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxSize
@@ -145,6 +147,42 @@ internal fun LevelCard(
                     contentDescription = label
                     stateDescription = spoken
                 },
+            )
+        }
+    }
+}
+
+/**
+ * `_OutcomePicker`: one choice of several as chips that wrap onto more lines (Flutter's
+ * `Wrap`), or full-width chips one above the other at large text. For four or more choices,
+ * where a segmented row would break words.
+ */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+internal fun <T> ChipChoices(groupLabel: String, options: List<Pair<T, String>>, selected: T?, onSelect: (T) -> Unit) {
+    val colors = FilterChipDefaults.filterChipColors(
+        selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
+        selectedLabelColor = MaterialTheme.colorScheme.onPrimaryContainer,
+        selectedLeadingIconColor = MaterialTheme.colorScheme.onPrimaryContainer,
+    )
+    val stacked = stacksControls()
+    FlowRow(
+        Modifier.fillMaxWidth().semantics { contentDescription = groupLabel }.selectableGroup(),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        for ((value, label) in options) {
+            val isSelected = selected == value
+            FilterChip(
+                selected = isSelected,
+                onClick = { onSelect(value) },
+                label = { Text(label, modifier = Modifier.padding(vertical = 6.dp)) },
+                leadingIcon = if (isSelected) {
+                    { Icon(painterResource(R.drawable.ic_check), contentDescription = null, modifier = Modifier.size(18.dp)) }
+                } else {
+                    null
+                },
+                colors = colors,
+                modifier = if (stacked) Modifier.fillMaxWidth() else Modifier,
             )
         }
     }

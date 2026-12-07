@@ -277,6 +277,31 @@ Progress:
     background; first-run ERP and self-check to the result screen; 200% text; landscape;
     checklist ticks across rotation. The emulator's data, settings, rotation, text size and
     notification permission were restored afterwards.
+- 2026-12-07: **Phase 3 step 8: the Pro tools.** Every Flutter screen now has a native
+  version. The only stand-in left is the paywall, which Phase 4 replaces.
+  - Exposure hierarchy (2678f01): ladders with their progress (hidden with calm insights),
+    the builder (theme chips from the OCD tracks, steps that move up and down), and the
+    detail with each step's status (`completedAt` only when Completed) and its materials.
+  - Exposure materials (2678f01): scripts, links, images (photo picker, full-screen view
+    with pinch zoom) and loop tapes recorded with the microphone (AAC in MPEG-4, played on a
+    loop). Files are stored as `m_<micros>.<ext>` like Flutter; scratch recordings and
+    picked copies are deleted on save or close, not on rotation.
+  - Exposure reflection (2678f01): five fields, "what happened" required.
+  - Response prevention: the log list and the form (outcome, distress 0 to 10, optional
+    note). Its four outcomes wrap as chips, as Flutter's `Wrap` does, because a segmented
+    row broke "Ausgeführt" mid-word.
+  - Structured programs: the five OCD theme tracks (a track matching the newest self-check
+    is marked, never hidden) and the two general programs. Opening one enrolls in it; the
+    detail shows overall progress and weeks with their tasks, the first unfinished week open.
+  - Behavioral experiments: plan (prediction, certainty in steps of 5% from 70, test), then
+    record the outcome and what was learned, which completes it.
+  - Action planner (date picker, completion toggle), if-then plans, uncertainty training
+    (three exercises, willingness 0 to 10).
+  - Stored rows match Flutter's: ordinals for enums, empty optional text as null, plan
+    dates as `yyyy-MM-dd`, program progress as one row per ticked task.
+  - Checked on the emulator in German and dark mode, with Pro on: each tool end to end,
+    with rows compared against Flutter's format, plus 200% text. The emulator's data and
+    text size were restored afterwards.
 Checklist version (shared doc): https://claude.ai/artifact/69itshWJ1fKM1Y9dkYhFGv
 
 ## Goal
