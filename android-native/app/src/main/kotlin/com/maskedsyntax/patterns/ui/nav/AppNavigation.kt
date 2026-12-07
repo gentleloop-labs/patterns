@@ -23,11 +23,20 @@ import com.maskedsyntax.patterns.data.prefs.FirstRunPath
 import com.maskedsyntax.patterns.data.prefs.MobileTab
 import com.maskedsyntax.patterns.ui.components.NotPortedScreen
 import com.maskedsyntax.patterns.ui.debug.DebugFunnelScreen
+import com.maskedsyntax.patterns.ui.practice.CompulsionDelayScreen
+import com.maskedsyntax.patterns.ui.practice.ErpExercisesScreen
+import com.maskedsyntax.patterns.ui.practice.ErpPlanEditorScreen
+import com.maskedsyntax.patterns.ui.practice.ErpPracticeScreen
+import com.maskedsyntax.patterns.ui.practice.UrgeSurfFlowScreen
+import com.maskedsyntax.patterns.ui.practice.UrgeSurfScreen
+import com.maskedsyntax.patterns.ui.practice.YbocsScreen
+import com.maskedsyntax.patterns.ui.practice.firstRunErpPlan
 import com.maskedsyntax.patterns.ui.recovery.BreathingScreen
 import com.maskedsyntax.patterns.ui.recovery.CopingLibraryScreen
 import com.maskedsyntax.patterns.ui.recovery.EmergencyToolkitScreen
 import com.maskedsyntax.patterns.ui.recovery.RecoveryMetricsScreen
 import com.maskedsyntax.patterns.ui.settings.SettingsScreen
+import com.maskedsyntax.patterns.ui.LocalStrings
 import com.maskedsyntax.patterns.ui.l10n
 import com.maskedsyntax.patterns.ui.onboarding.FirstRunResultScreen
 import com.maskedsyntax.patterns.ui.journal.JournalEditorScreen
@@ -128,18 +137,19 @@ fun AppNavigation(container: AppContainer, initialTab: MobileTab, firstRunPath: 
             entry<Route.OcdEvent> { route ->
                 OcdEventScreen(container, OcdType.entries.getOrElse(route.type) { OcdType.Obsession }, route.id)
             }
-            entry<Route.CompulsionDelay> {
-                NotPortedScreen(l10n("trackerPauseUrgeAction"), onBack = { backStack.pop() })
-            }
-            entry<Route.SelfCheck> { NotPortedScreen(l10n("todaySelfCheckTitle"), onBack = { backStack.pop() }) }
-            entry<Route.ErpExercises> { NotPortedScreen(l10n("todayNextPracticeTitle"), onBack = { backStack.pop() }) }
+            entry<Route.CompulsionDelay> { CompulsionDelayScreen(container) }
+            entry<Route.SelfCheck> { YbocsScreen() }
+            entry<Route.ErpExercises> { ErpExercisesScreen(container) }
+            entry<Route.ErpPlanEditor> { ErpPlanEditorScreen(it.id) }
+            entry<Route.ErpPractice> { ErpPracticeScreen(container, it.planId) }
             entry<Route.ExposureHierarchy> { NotPortedScreen(l10n("todayNextHierarchyTitle"), onBack = { backStack.pop() }) }
             entry<Route.ExposureReflection> { NotPortedScreen(l10n("todayNextReflectTitle"), onBack = { backStack.pop() }) }
             entry<Route.EmergencyToolkit> { EmergencyToolkitScreen(container) }
             entry<Route.Breathing> { BreathingScreen() }
             entry<Route.CopingLibrary> { CopingLibraryScreen(container) }
             entry<Route.RecoveryMetrics> { RecoveryMetricsScreen(container) }
-            entry<Route.UrgeSurf> { tool("urgeSurfing") }
+            entry<Route.UrgeSurf> { UrgeSurfScreen(container) }
+            entry<Route.UrgeSurfFlow> { UrgeSurfFlowScreen(it.record) }
             entry<Route.ExposureMaterials> { tool("exposureMaterials") }
             entry<Route.StructuredPrograms> { tool("structuredPrograms") }
             entry<Route.ActionPlanner> { tool("actionPlanner") }
@@ -188,9 +198,8 @@ private fun completeFirstRun(
 }
 
 /**
- * The four first-run flows, each in first-run mode: `OcdEventFlow` is ported;
- * `CompulsionDelayFlow`, `ErpPlanPracticeFlow` and `YbocsScreen` come with their screens
- * later in Phase 3, and a stand-in takes their place until then.
+ * The four first-run flows, each in first-run mode: `OcdEventFlow`, `CompulsionDelayFlow`,
+ * `ErpPlanPracticeFlow` with a ready-made plan, and `YbocsScreen`.
  */
 @Composable
 private fun FirstRunActivityHost(
@@ -210,12 +219,22 @@ private fun FirstRunActivityHost(
         )
         return
     }
-    val title = when (path) {
-        FirstRunPath.Urge -> l10n("onboardingUrgeTitle")
-        FirstRunPath.Journal -> l10n("onboardingJournalTitle")
-        FirstRunPath.Erp -> l10n("onboardingErpTitle")
-        FirstRunPath.SelfCheck -> l10n("onboardingSelfCheckTitle")
-        FirstRunPath.Explore -> l10n("onboardingExploreTitle")
+    if (path == FirstRunPath.Urge) {
+        CompulsionDelayScreen(container, onFirstRunDone = onCompleted, onBack = onAbandoned)
+        return
     }
-    NotPortedScreen(title, onBack = onAbandoned, onFinishForTesting = { onCompleted(FirstRunActivityResult()) })
+    // "Practise responding differently": a ready plan, so nothing has to be written first.
+    if (path == FirstRunPath.Erp) {
+        val strings = LocalStrings.current
+        val plan = remember(strings) { firstRunErpPlan(strings) }
+        ErpPracticeScreen(container, planId = null, firstRunPlan = plan, onFirstRunDone = onCompleted, onBack = onAbandoned)
+        return
+    }
+    // "Understand my patterns": the self-check; closing after a save goes on to the result.
+    if (path == FirstRunPath.SelfCheck) {
+        YbocsScreen(onFirstRunDone = { onCompleted(FirstRunActivityResult()) }, onBack = onAbandoned)
+        return
+    }
+    // "Just exploring" has no activity; the welcome flow never opens this host for it.
+    LaunchedEffect(Unit) { onAbandoned() }
 }

@@ -214,15 +214,16 @@ private fun FilterBar(selected: OcdType?, onChange: (OcdType?) -> Unit) {
 
 /** One line that shrinks (down to 11sp) rather than cut off a long word such as German's. */
 @Composable
-internal fun SegmentLabel(label: String, bold: Boolean) {
+internal fun SegmentLabel(label: String, bold: Boolean, maxLines: Int = 1) {
     val style = LocalTextStyle.current.merge(
         color = LocalContentColor.current,
         fontWeight = if (bold) FontWeight.Bold else null,
+        textAlign = TextAlign.Center,
     )
     BasicText(
         label,
         style = style,
-        maxLines = 1,
+        maxLines = maxLines,
         autoSize = TextAutoSize.StepBased(minFontSize = 11.sp, maxFontSize = style.fontSize),
     )
 }

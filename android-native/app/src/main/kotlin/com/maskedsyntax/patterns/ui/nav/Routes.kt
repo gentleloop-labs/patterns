@@ -41,6 +41,12 @@ sealed interface Route : NavKey {
     // (the self-check and ERP practice in step 7, the Pro tools in step 8).
     @Serializable data object SelfCheck : Route
     @Serializable data object ErpExercises : Route
+
+    /** `ErpPlanEditorScreen`: a new plan, or the plan with [id]. */
+    @Serializable data class ErpPlanEditor(val id: Long? = null) : Route
+
+    /** `ErpPlanPracticeFlow` for the saved plan [planId]. */
+    @Serializable data class ErpPractice(val planId: Long) : Route
     @Serializable data object ExposureHierarchy : Route
     @Serializable data object ExposureReflection : Route
 
@@ -50,11 +56,11 @@ sealed interface Route : NavKey {
     @Serializable data object CopingLibrary : Route
     @Serializable data object RecoveryMetrics : Route
 
-    /**
-     * `UrgeSurfScreen`, or `UrgeSurfFlow(record: false)` from the emergency toolkit, which
-     * saves nothing. A stand-in until step 7.
-     */
-    @Serializable data class UrgeSurf(val record: Boolean = true) : Route
+    /** `UrgeSurfScreen`: past surfs and a button to start one. */
+    @Serializable data object UrgeSurf : Route
+
+    /** `UrgeSurfFlow`; the emergency toolkit's surf keeps no record. */
+    @Serializable data class UrgeSurfFlow(val record: Boolean = true) : Route
 
     // The other Practice tools. Stand-ins until their screens are ported in step 8.
     @Serializable data object ExposureMaterials : Route

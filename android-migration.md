@@ -243,6 +243,40 @@ Progress:
     toolkit row, breathing, coping (open, "Got it" saves `sectionSeen_copingLibrary`), the
     paywall stand-in, 200% text, two columns in landscape. Long German tile labels
     hyphenate. The emulator's data, text size and rotation were restored afterwards.
+- 2026-12-07: **Phase 3 step 7: the free tools.** Compulsion delay, guided ERP (plan list,
+  plan editor, practice), urge surfing and the Y-BOCS self-check, with Flutter's text,
+  defaults and stored values. First run no longer opens any stand-in.
+  - Compulsion delay: compulsion suggestions from past tracker entries, 1, 5 or 15 minutes or
+    a custom 1 to 60, the countdown with a stop sheet (Back opens it too), then the
+    reflection. Saves a `delay_sessions` row, `first_compulsion_delay_*` milestones and a
+    review-prompt practice, then the quiet completion sheet.
+  - Guided ERP: the concept's layout (the latest plan as a green card with Start, every plan
+    as a row with edit and archive in its menu, the last four sessions, "Create ERP plan").
+    The editor has the five exercises, their guide and cues, the three fields (situation and
+    response required) and 1, 5, 15 minutes or custom. Practice: plan review and anxiety
+    before, countdown, reflection with outcome, what happened and learning. Sessions,
+    `erp_session_started` and `first_exposure_completed` match Flutter.
+  - Urge surfing: past surfs and the surf flow (1, 3 or 5 minutes, the urge's peak is kept
+    while observing). From the emergency toolkit it still saves nothing.
+  - Y-BOCS: intro with the last five results (delete asks first), the symptom checklist, the
+    ten questions, results (total and band, subtotals, types, themes, next steps), and
+    "Save to history". Stored exactly as Flutter stores it (severity index, comma lists).
+  - First run: "Practise responding differently" opens the ready-made two-minute plan
+    (`_firstRunErpPlan`), "Understand my patterns" opens the self-check; closing after a save
+    shows the result screen, as in Flutter. The stand-in's debug "Finish" button is gone.
+  - Practice timer notifications (delay `2001`, ERP `2002`, channel `practice_timer`): only
+    scheduled while the app is in the background and cancelled on return, so they never
+    duplicate the in-app end. Notification permission is asked at Begin, never in first run.
+    The timers run on the clock, so a window that ended in the background opens on the
+    reflection.
+  - Different from Flutter: Back while surfing ends the surf and opens the reflection instead
+    of discarding it. Segmented choices let long translations take two lines ("Reaktion
+    nicht ausgeführt" was cut off), and the stacked large-text choices are gold like the row.
+  - Checked on the emulator in German and dark mode: each tool end to end, with stored rows
+    compared against Flutter's format; the delay notification after the app was in the
+    background; first-run ERP and self-check to the result screen; 200% text; landscape;
+    checklist ticks across rotation. The emulator's data, settings, rotation, text size and
+    notification permission were restored afterwards.
 Checklist version (shared doc): https://claude.ai/artifact/69itshWJ1fKM1Y9dkYhFGv
 
 ## Goal

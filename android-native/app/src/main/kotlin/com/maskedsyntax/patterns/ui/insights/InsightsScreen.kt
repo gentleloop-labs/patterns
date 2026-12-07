@@ -749,7 +749,7 @@ private fun MetricRow(label: String, value: String) {
 
 // endregion
 
-private val YbocsSeverity.labelKey: String get() = "ybocsSeverity$name"
+internal val YbocsSeverity.labelKey: String get() = "ybocsSeverity$name"
 
 /** `YbocsSeverityDisplay.range`. */
 internal val YbocsSeverity.rangeText: String
@@ -762,7 +762,7 @@ internal val YbocsSeverity.rangeText: String
     }
 
 /** `YbocsSeverityDisplay.color`. */
-private val YbocsSeverity.color: Color
+internal val YbocsSeverity.color: Color
     get() = when (this) {
         YbocsSeverity.Subclinical -> Color(0xFF6FBF73)
         YbocsSeverity.Mild -> Color(0xFF9CCC65)

@@ -84,7 +84,7 @@ private enum class Tool(
     // Practise: do the reps.
     GuidedErp("guidedErp", R.drawable.ic_practice, Stage.Practice, Route.ErpExercises),
     CompulsionDelay("compulsionDelay", R.drawable.ic_hourglass, Stage.Practice, Route.CompulsionDelay),
-    UrgeSurfing("urgeSurfing", R.drawable.ic_waves, Stage.Practice, Route.UrgeSurf(), ProEntryPoint.UrgeSurfing),
+    UrgeSurfing("urgeSurfing", R.drawable.ic_waves, Stage.Practice, Route.UrgeSurf, ProEntryPoint.UrgeSurfing),
     ResponsePrevention("responsePrevention", R.drawable.ic_shield, Stage.Practice, Route.ResponsePrevention, ProEntryPoint.ResponsePrevention),
     UncertaintyTraining("uncertaintyTraining", R.drawable.ic_help, Stage.Practice, Route.UncertaintyTraining, ProEntryPoint.UncertaintyTraining),
 

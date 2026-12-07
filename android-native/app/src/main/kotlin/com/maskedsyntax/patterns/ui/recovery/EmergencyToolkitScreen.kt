@@ -90,7 +90,7 @@ fun EmergencyToolkitScreen(container: AppContainer) {
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
             ActionTile(R.drawable.ic_wind, t("breathe"), t("breatheSubtitle")) { navigator.open(Route.Breathing) }
             ActionTile(R.drawable.ic_hourglass, t("delay"), t("delaySubtitle")) { navigator.open(Route.CompulsionDelay) }
-            ActionTile(R.drawable.ic_waves, t("surf"), t("surfSubtitle")) { navigator.open(Route.UrgeSurf(record = false)) }
+            ActionTile(R.drawable.ic_waves, t("surf"), t("surfSubtitle")) { navigator.open(Route.UrgeSurfFlow(record = false)) }
             ActionTile(R.drawable.ic_leaf, t("coping"), t("copingSubtitle")) { navigator.open(Route.CopingLibrary) }
         }
         Text(

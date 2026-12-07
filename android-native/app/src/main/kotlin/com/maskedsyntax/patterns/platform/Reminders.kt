@@ -53,6 +53,27 @@ class Reminders(private val context: Context) {
         state.edit { remove(KEY_RELEASE_AT) }
     }
 
+    /**
+     * `schedulePracticeTimerCompletion`: one cue when a practice timer ends while the app is
+     * away. Inexact, as in Flutter; the screen reconciles with the clock on return. The text
+     * is localized now, as Flutter does. False if the end time has already passed.
+     */
+    fun schedulePracticeTimer(id: Int, endsAtMillis: Long, title: String, body: String): Boolean {
+        if (endsAtMillis <= System.currentTimeMillis()) return false
+        cancelPracticeTimer(id)
+        val intent = Intent(context, ReminderReceiver::class.java).setAction(ACTION_FIRE)
+            .putExtra(EXTRA_ID, id).putExtra(EXTRA_TITLE, title).putExtra(EXTRA_BODY, body)
+        val pending = PendingIntent.getBroadcast(context, id, intent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
+        alarms.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, endsAtMillis, pending)
+        return true
+    }
+
+    /** `cancelPracticeTimerCompletion`: the pending cue and one already shown. */
+    fun cancelPracticeTimer(id: Int) {
+        cancel(id)
+        NotificationManagerCompat.from(context).cancel(id)
+    }
+
     /** After a reboot, update or clock change: alarms don't survive those, the settings do. */
     fun rearm(enabled: Boolean, hour: Int, minute: Int) {
         if (enabled) scheduleDaily(hour, minute) else cancelDaily()
@@ -102,6 +123,8 @@ class Reminders(private val context: Context) {
         const val DEFAULT_MINUTE = 0
         internal const val ACTION_FIRE = "com.maskedsyntax.patterns.action.NOTIFY"
         internal const val EXTRA_ID = "id"
+        internal const val EXTRA_TITLE = "title"
+        internal const val EXTRA_BODY = "body"
         private const val STATE_FILE = "native_notifications"
         private const val KEY_RELEASE_AT = "releaseAnnouncementAt"
         private const val FLUTTER_RECEIVER = "com.dexterous.flutterlocalnotifications.ScheduledNotificationReceiver"
@@ -120,6 +143,8 @@ class Reminders(private val context: Context) {
                     .apply { description = strings.string("dailyReminderChannelDescription") },
                 NotificationChannel(UPDATES_CHANNEL, strings.string("appUpdatesChannelName"), NotificationManager.IMPORTANCE_DEFAULT)
                     .apply { description = strings.string("appUpdatesChannelDescription") },
+                NotificationChannel(PRACTICE_TIMER_CHANNEL, strings.string("practiceTimerChannelName"), NotificationManager.IMPORTANCE_HIGH)
+                    .apply { description = strings.string("practiceTimerChannelDescription") },
             ))
         }
     }
@@ -138,12 +163,18 @@ class ReminderReceiver : BroadcastReceiver() {
                 val reminder = container.preferences.reminder
                 if (!reminder.enabled) return
                 container.reminders.scheduleDaily(reminder.hour, reminder.minute)
-                Quad(Reminders.DAILY_CHANNEL, "dailyReminderTitle", "dailyReminderBody", NotificationCompat.PRIORITY_HIGH)
+                Quad(Reminders.DAILY_CHANNEL, strings.string("dailyReminderTitle"), strings.string("dailyReminderBody"), NotificationCompat.PRIORITY_HIGH)
             }
             Reminders.RELEASE_ID -> {
                 container.reminders.cancelUpdateAnnouncement()
-                Quad(Reminders.UPDATES_CHANNEL, "updateAnnouncementTitle", "updateAnnouncementBody", NotificationCompat.PRIORITY_DEFAULT)
+                Quad(Reminders.UPDATES_CHANNEL, strings.string("updateAnnouncementTitle"), strings.string("updateAnnouncementBody"), NotificationCompat.PRIORITY_DEFAULT)
             }
+            Reminders.PAUSE_TIMER_ID, Reminders.ERP_TIMER_ID -> Quad(
+                Reminders.PRACTICE_TIMER_CHANNEL,
+                intent.getStringExtra(Reminders.EXTRA_TITLE) ?: return,
+                intent.getStringExtra(Reminders.EXTRA_BODY).orEmpty(),
+                NotificationCompat.PRIORITY_HIGH,
+            )
             else -> return
         }
         val open = PendingIntent.getActivity(
@@ -153,9 +184,9 @@ class ReminderReceiver : BroadcastReceiver() {
         )
         val notification = NotificationCompat.Builder(context, channel)
             .setSmallIcon(R.drawable.ic_notification)
-            .setContentTitle(strings.string(title))
-            .setContentText(strings.string(body))
-            .setStyle(NotificationCompat.BigTextStyle().bigText(strings.string(body)))
+            .setContentTitle(title)
+            .setContentText(body)
+            .setStyle(NotificationCompat.BigTextStyle().bigText(body))
             .setPriority(priority)
             .setContentIntent(open)
             .setAutoCancel(true)
