@@ -47,8 +47,19 @@ sealed interface Route : NavKey {
 
     /** `ErpPlanPracticeFlow` for the saved plan [planId]. */
     @Serializable data class ErpPractice(val planId: Long) : Route
+    /** `ExposureHierarchyScreen`: every active ladder. */
     @Serializable data object ExposureHierarchy : Route
+
+    /** `ExposureHierarchyBuilderScreen`: a new ladder and its steps. */
+    @Serializable data object ExposureHierarchyBuilder : Route
+
+    /** `ExposureHierarchyDetailScreen`: climbing the ladder [id]. */
+    @Serializable data class ExposureHierarchyDetail(val id: Long) : Route
+    /** `ExposureReflectionScreen`: past reflections. */
     @Serializable data object ExposureReflection : Route
+
+    /** `ExposureReflectionEditScreen`: a new reflection. */
+    @Serializable data object ExposureReflectionEdit : Route
 
     // The Practice tab's own screens (Phase 3 step 6).
     @Serializable data object EmergencyToolkit : Route
@@ -62,8 +73,13 @@ sealed interface Route : NavKey {
     /** `UrgeSurfFlow`; the emergency toolkit's surf keeps no record. */
     @Serializable data class UrgeSurfFlow(val record: Boolean = true) : Route
 
+    /** `ExposureMaterialsScreen`: all materials, or those of the hierarchy step [stepId]. */
+    @Serializable data class ExposureMaterials(val stepId: Long? = null, val hierarchyId: Long? = null) : Route
+
+    /** `ExposureMaterialEditScreen` for a new material of `MaterialType` index [type]. */
+    @Serializable data class ExposureMaterialEdit(val type: Int, val stepId: Long? = null, val hierarchyId: Long? = null) : Route
+
     // The other Practice tools. Stand-ins until their screens are ported in step 8.
-    @Serializable data object ExposureMaterials : Route
     @Serializable data object StructuredPrograms : Route
     @Serializable data object ActionPlanner : Route
     @Serializable data object ImplementationIntentions : Route

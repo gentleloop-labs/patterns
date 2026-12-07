@@ -93,7 +93,7 @@ private enum class YbocsStage { Intro, Checklist, Severity, Results }
 private const val UNANSWERED = -1
 
 /** Keeps a list in saved state across rotation and process death. */
-private fun <T : Any> listStateSaver() = listSaver<MutableState<List<T>>, T>(save = { it.value }, restore = { mutableStateOf(it) })
+internal fun <T : Any> listStateSaver() = listSaver<MutableState<List<T>>, T>(save = { it.value }, restore = { mutableStateOf(it) })
 
 /** Room for "Wiederholen" in a third of a phone's width. */
 private val TightButtonPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp)

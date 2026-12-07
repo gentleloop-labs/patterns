@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
@@ -379,9 +380,15 @@ internal fun StackOrRow(first: @Composable (Modifier) -> Unit, second: @Composab
 
 /** A scrolling form under a [PracticeHeader], centred and no wider than 640dp. */
 @Composable
-internal fun FormPage(title: String, onBack: (() -> Unit)?, content: @Composable () -> Unit) {
+internal fun FormPage(
+    title: String,
+    onBack: (() -> Unit)?,
+    subtitle: String? = null,
+    actions: @Composable RowScope.() -> Unit = {},
+    content: @Composable () -> Unit,
+) {
     Column(Modifier.fillMaxSize()) {
-        PracticeHeader(title, onBack)
+        PracticeHeader(title, onBack, subtitle, actions)
         Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.TopCenter) {
             Column(
                 Modifier.widthIn(max = 640.dp).fillMaxWidth().verticalScroll(rememberScrollState())

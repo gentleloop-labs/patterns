@@ -25,6 +25,13 @@ import com.maskedsyntax.patterns.ui.components.NotPortedScreen
 import com.maskedsyntax.patterns.ui.debug.DebugFunnelScreen
 import com.maskedsyntax.patterns.ui.practice.CompulsionDelayScreen
 import com.maskedsyntax.patterns.ui.practice.ErpExercisesScreen
+import com.maskedsyntax.patterns.ui.practice.ExposureHierarchyBuilderScreen
+import com.maskedsyntax.patterns.ui.practice.ExposureHierarchyDetailScreen
+import com.maskedsyntax.patterns.ui.practice.ExposureHierarchyScreen
+import com.maskedsyntax.patterns.ui.practice.ExposureMaterialEditScreen
+import com.maskedsyntax.patterns.ui.practice.ExposureMaterialsScreen
+import com.maskedsyntax.patterns.ui.practice.ExposureReflectionEditScreen
+import com.maskedsyntax.patterns.ui.practice.ExposureReflectionScreen
 import com.maskedsyntax.patterns.ui.practice.ErpPlanEditorScreen
 import com.maskedsyntax.patterns.ui.practice.ErpPracticeScreen
 import com.maskedsyntax.patterns.ui.practice.UrgeSurfFlowScreen
@@ -142,15 +149,19 @@ fun AppNavigation(container: AppContainer, initialTab: MobileTab, firstRunPath: 
             entry<Route.ErpExercises> { ErpExercisesScreen(container) }
             entry<Route.ErpPlanEditor> { ErpPlanEditorScreen(it.id) }
             entry<Route.ErpPractice> { ErpPracticeScreen(container, it.planId) }
-            entry<Route.ExposureHierarchy> { NotPortedScreen(l10n("todayNextHierarchyTitle"), onBack = { backStack.pop() }) }
-            entry<Route.ExposureReflection> { NotPortedScreen(l10n("todayNextReflectTitle"), onBack = { backStack.pop() }) }
+            entry<Route.ExposureHierarchy> { ExposureHierarchyScreen(container) }
+            entry<Route.ExposureHierarchyBuilder> { ExposureHierarchyBuilderScreen(container) }
+            entry<Route.ExposureHierarchyDetail> { ExposureHierarchyDetailScreen(container, it.id) }
+            entry<Route.ExposureReflection> { ExposureReflectionScreen(container) }
+            entry<Route.ExposureReflectionEdit> { ExposureReflectionEditScreen() }
             entry<Route.EmergencyToolkit> { EmergencyToolkitScreen(container) }
             entry<Route.Breathing> { BreathingScreen() }
             entry<Route.CopingLibrary> { CopingLibraryScreen(container) }
             entry<Route.RecoveryMetrics> { RecoveryMetricsScreen(container) }
             entry<Route.UrgeSurf> { UrgeSurfScreen(container) }
             entry<Route.UrgeSurfFlow> { UrgeSurfFlowScreen(it.record) }
-            entry<Route.ExposureMaterials> { tool("exposureMaterials") }
+            entry<Route.ExposureMaterials> { ExposureMaterialsScreen(container, it.stepId, it.hierarchyId) }
+            entry<Route.ExposureMaterialEdit> { ExposureMaterialEditScreen(container, it.type, it.stepId, it.hierarchyId) }
             entry<Route.StructuredPrograms> { tool("structuredPrograms") }
             entry<Route.ActionPlanner> { tool("actionPlanner") }
             entry<Route.ImplementationIntentions> { tool("implementationIntentions") }

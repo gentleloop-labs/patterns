@@ -7,6 +7,21 @@
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <uses-permission android:name="android.permission.VIBRATE" />
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Recording audio "loop tapes" for exposure materials. -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+
+    <!-- Recording is optional, so a microphone must not gate installation. -->
+    <uses-feature
+        android:name="android.hardware.microphone"
+        android:required="false" />
+
+    <!-- Exposure material links open in a browser. -->
+    <queries>
+        <intent>
+            <action android:name="android.intent.action.VIEW" />
+            <data android:scheme="https" />
+        </intent>
+    </queries>
 
     <application
         android:name=".PatternsApplication"

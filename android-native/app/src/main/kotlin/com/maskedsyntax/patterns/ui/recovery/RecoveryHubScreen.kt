@@ -73,7 +73,7 @@ private enum class Tool(
 
     // Plan: set up your practice.
     ExposureHierarchy("exposureHierarchy", R.drawable.ic_flag, Stage.Plan, Route.ExposureHierarchy, ProEntryPoint.ExposureHierarchy),
-    ExposureMaterials("exposureMaterials", R.drawable.ic_folder, Stage.Plan, Route.ExposureMaterials, ProEntryPoint.ExposureMaterials),
+    ExposureMaterials("exposureMaterials", R.drawable.ic_folder, Stage.Plan, Route.ExposureMaterials(), ProEntryPoint.ExposureMaterials),
     StructuredPrograms("structuredPrograms", R.drawable.ic_calendar, Stage.Plan, Route.StructuredPrograms, ProEntryPoint.StructuredPrograms),
     ActionPlanner("actionPlanner", R.drawable.ic_list, Stage.Plan, Route.ActionPlanner, ProEntryPoint.ActionPlanner),
     ImplementationIntentions(
