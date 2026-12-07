@@ -43,7 +43,6 @@ import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -70,6 +69,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.maskedsyntax.patterns.AppContainer
 import com.maskedsyntax.patterns.R
 import com.maskedsyntax.patterns.data.analytics.ActivitySnapshot
+import com.maskedsyntax.patterns.data.analytics.ProEntryPoint
+import com.maskedsyntax.patterns.ui.components.showPaywall
 import com.maskedsyntax.patterns.data.analytics.CalmInsightsSummary
 import com.maskedsyntax.patterns.data.analytics.InsightDelta
 import com.maskedsyntax.patterns.data.analytics.RecoveryDashboard
@@ -77,12 +78,10 @@ import com.maskedsyntax.patterns.data.analytics.RecoveryInsights
 import com.maskedsyntax.patterns.data.analytics.activitySnapshot
 import com.maskedsyntax.patterns.data.records.YbocsSeverity
 import com.maskedsyntax.patterns.data.records.severityBand
-import com.maskedsyntax.patterns.ui.LocalStrings
 import com.maskedsyntax.patterns.ui.Numbers
 import com.maskedsyntax.patterns.ui.l10n
 import com.maskedsyntax.patterns.ui.nav.LocalNavigator
 import com.maskedsyntax.patterns.ui.nav.LocalRepository
-import com.maskedsyntax.patterns.ui.nav.Route
 import com.maskedsyntax.patterns.ui.rememberDates
 import com.maskedsyntax.patterns.ui.rememberNumbers
 import com.maskedsyntax.patterns.ui.tracker.SegmentLabel
@@ -112,6 +111,8 @@ private class InsightsModel(
     val calm: Boolean,
     val pro: Boolean,
     val numbers: Numbers,
+    /** Opens the paywall from the practice activity teaser. */
+    val unlock: () -> Unit,
 )
 
 /**
@@ -123,6 +124,7 @@ private class InsightsModel(
 @Composable
 fun InsightsScreen(container: AppContainer, modifier: Modifier = Modifier) {
     val repository = LocalRepository.current
+    val navigator = LocalNavigator.current
     val state by remember(repository) {
         repository.activitySnapshot()
             .map<ActivitySnapshot, Snapshot> { Snapshot.Loaded(it) }
@@ -139,7 +141,9 @@ fun InsightsScreen(container: AppContainer, modifier: Modifier = Modifier) {
     val loaded = state as? Snapshot.Loaded
     val model = remember(loaded, range, calm, pro, numbers) {
         loaded?.let {
-            InsightsModel(it.data, RecoveryInsights.dashboard(it.data, range.days), calm, pro, numbers)
+            InsightsModel(it.data, RecoveryInsights.dashboard(it.data, range.days), calm, pro, numbers) {
+                showPaywall(container, navigator, ProEntryPoint.RecoveryMetrics)
+            }
         }
     }
 
@@ -668,13 +672,12 @@ private fun themeLabelKey(id: String): String = when (id) {
  */
 @Composable
 private fun RecoveryMetricsCard(m: InsightsModel) {
-    val navigator = LocalNavigator.current
     if (!m.pro) {
         InsightCard(l10n("recoveryMetricsTitle")) {
             Text(l10n("recoveryMetricsTeaserTitle"), style = MaterialTheme.typography.titleMedium)
             Muted(l10n(if (m.calm) "recoveryMetricsCalmTeaserBody" else "recoveryMetricsDetailedTeaserBody"))
             Spacer(Modifier.height(4.dp))
-            Button(onClick = { navigator.open(Route.Paywall) }) {
+            Button(onClick = m.unlock) {
                 Icon(painterResource(R.drawable.ic_lock), contentDescription = null, Modifier.size(18.dp))
                 Spacer(Modifier.width(8.dp))
                 Text(l10n("recoveryMetricsUnlockPro"))
@@ -682,25 +685,34 @@ private fun RecoveryMetricsCard(m: InsightsModel) {
         }
         return
     }
-    val metrics = remember(m.data) { RecoveryInsights.metrics(m.data) }
+    RecoveryMetricsPanel(m.data, m.calm, m.numbers, l10n("recoveryMetricsTitle"))
+}
+
+/**
+ * `RecoveryMetricsView`: effort across every ERP tool, for Pro. In the Insights card and on
+ * its own screen from the Practice tab ([title] null there, the screen has one).
+ */
+@Composable
+internal fun RecoveryMetricsPanel(data: ActivitySnapshot, calm: Boolean, numbers: Numbers, title: String?) {
+    val metrics = remember(data) { RecoveryInsights.metrics(data) }
     val dates = rememberDates()
-    InsightCard(l10n("recoveryMetricsTitle")) {
+    InsightCard(title) {
         if (!metrics.hasAnyData) {
             Text(l10n("recoveryMetricsEmptyTitle"), style = MaterialTheme.typography.titleMedium)
-            Muted(l10n(if (m.calm) "recoveryMetricsCalmEmptyBody" else "recoveryMetricsDetailedEmptyBody"))
+            Muted(l10n(if (calm) "recoveryMetricsCalmEmptyBody" else "recoveryMetricsDetailedEmptyBody"))
             return@InsightCard
         }
-        if (!m.calm) {
+        if (!calm) {
             Text(
                 l10n("recoveryMetricsDayStreak", "days" to metrics.practiceStreakDays),
                 style = MaterialTheme.typography.titleMedium,
                 color = MaterialTheme.colorScheme.primary,
             )
         }
-        MetricRow(l10n("recoveryMetricsExposuresDone"), m.numbers.integer(metrics.exposuresCompleted))
-        MetricRow(l10n("recoveryMetricsSessionsPracticed"), m.numbers.integer(metrics.sessionsPracticed))
-        MetricRow(l10n("recoveryMetricsAverageUrgeDrop"), m.numbers.oneDecimal(metrics.avgUrgeReduction))
-        if (!m.calm) {
+        MetricRow(l10n("recoveryMetricsExposuresDone"), numbers.integer(metrics.exposuresCompleted))
+        MetricRow(l10n("recoveryMetricsSessionsPracticed"), numbers.integer(metrics.sessionsPracticed))
+        MetricRow(l10n("recoveryMetricsAverageUrgeDrop"), numbers.oneDecimal(metrics.avgUrgeReduction))
+        if (!calm) {
             Muted(l10n("recoveryMetricsThisWeek"), Modifier.padding(top = 8.dp))
             val today = java.time.LocalDate.now()
             Row(Modifier.fillMaxWidth()) {

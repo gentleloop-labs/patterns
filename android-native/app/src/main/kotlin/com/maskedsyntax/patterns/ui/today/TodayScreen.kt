@@ -46,10 +46,8 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.CustomAccessibilityAction
@@ -82,6 +80,7 @@ import com.maskedsyntax.patterns.data.records.JournalEntry
 import com.maskedsyntax.patterns.data.records.OcdType
 import com.maskedsyntax.patterns.data.records.dayKey
 import com.maskedsyntax.patterns.ui.journal.today
+import com.maskedsyntax.patterns.ui.components.ContourArt
 import com.maskedsyntax.patterns.ui.l10n
 import com.maskedsyntax.patterns.ui.nav.LocalNavigator
 import com.maskedsyntax.patterns.ui.nav.LocalRepository
@@ -356,7 +355,7 @@ private fun NextStepCard(copy: NextStepCopy, eyebrow: String? = null, onClick: (
     ) {
         Box {
             if (!usesLargeText()) {
-                ContourArt(Modifier.align(Alignment.TopEnd).padding(top = 28.dp, end = 16.dp).size(width = 88.dp, height = 64.dp))
+                ContourArt(color = MaterialTheme.colorScheme.primary.copy(alpha = 0.7f), modifier = Modifier.align(Alignment.TopEnd).padding(top = 28.dp, end = 16.dp).size(width = 88.dp, height = 64.dp))
             }
             Column(Modifier.padding(24.dp)) {
                 if (eyebrow != null) {
@@ -379,36 +378,6 @@ private fun NextStepCard(copy: NextStepCopy, eyebrow: String? = null, onClick: (
                 Button(onClick = onClick, modifier = Modifier.heightIn(min = 48.dp)) {
                     Text(copy.action, fontWeight = FontWeight.Bold)
                 }
-            }
-        }
-    }
-}
-
-/** The concept's contour lines: five nested, slightly tilted loops. */
-@Composable
-private fun ContourArt(modifier: Modifier) {
-    val color = MaterialTheme.colorScheme.primary.copy(alpha = 0.7f)
-    Canvas(modifier.clearAndSetSemantics {}) {
-        val stroke = Stroke(1.2.dp.toPx())
-        rotate(-8f) {
-            for (i in 0 until 5) {
-                val f = 1f - i * 0.17f
-                val w = size.width * f
-                val h = size.height * f
-                val left = (size.width - w) / 2
-                val top = (size.height - h) / 2 + i * 1.5.dp.toPx()
-                // A soft rounded triangle in the box (left, top, w, h).
-                fun p(x: Float, y: Float) = Offset(left + w * x, top + h * y)
-                val path = Path().apply {
-                    p(0.5f, 0.02f).let { moveTo(it.x, it.y) }
-                    fun c(a: Offset, b: Offset, e: Offset) = cubicTo(a.x, a.y, b.x, b.y, e.x, e.y)
-                    c(p(0.78f, 0.02f), p(1.02f, 0.5f), p(0.98f, 0.78f))
-                    c(p(0.95f, 0.98f), p(0.6f, 1.0f), p(0.38f, 0.98f))
-                    c(p(0.12f, 0.96f), p(-0.02f, 0.86f), p(0.02f, 0.66f))
-                    c(p(0.07f, 0.4f), p(0.25f, 0.02f), p(0.5f, 0.02f))
-                    close()
-                }
-                drawPath(path, color, style = stroke)
             }
         }
     }

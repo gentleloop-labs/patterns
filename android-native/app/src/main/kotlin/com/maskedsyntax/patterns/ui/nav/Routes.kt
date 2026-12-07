@@ -44,6 +44,27 @@ sealed interface Route : NavKey {
     @Serializable data object ExposureHierarchy : Route
     @Serializable data object ExposureReflection : Route
 
+    // The Practice tab's own screens (Phase 3 step 6).
+    @Serializable data object EmergencyToolkit : Route
+    @Serializable data object Breathing : Route
+    @Serializable data object CopingLibrary : Route
+    @Serializable data object RecoveryMetrics : Route
+
+    /**
+     * `UrgeSurfScreen`, or `UrgeSurfFlow(record: false)` from the emergency toolkit, which
+     * saves nothing. A stand-in until step 7.
+     */
+    @Serializable data class UrgeSurf(val record: Boolean = true) : Route
+
+    // The other Practice tools. Stand-ins until their screens are ported in step 8.
+    @Serializable data object ExposureMaterials : Route
+    @Serializable data object StructuredPrograms : Route
+    @Serializable data object ActionPlanner : Route
+    @Serializable data object ImplementationIntentions : Route
+    @Serializable data object ResponsePrevention : Route
+    @Serializable data object UncertaintyTraining : Route
+    @Serializable data object BehavioralExperiments : Route
+
     /** The Pro purchase. A stand-in until billing lands in Phase 4. */
     @Serializable data object Paywall : Route
 

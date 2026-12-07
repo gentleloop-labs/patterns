@@ -23,6 +23,10 @@ import com.maskedsyntax.patterns.data.prefs.FirstRunPath
 import com.maskedsyntax.patterns.data.prefs.MobileTab
 import com.maskedsyntax.patterns.ui.components.NotPortedScreen
 import com.maskedsyntax.patterns.ui.debug.DebugFunnelScreen
+import com.maskedsyntax.patterns.ui.recovery.BreathingScreen
+import com.maskedsyntax.patterns.ui.recovery.CopingLibraryScreen
+import com.maskedsyntax.patterns.ui.recovery.EmergencyToolkitScreen
+import com.maskedsyntax.patterns.ui.recovery.RecoveryMetricsScreen
 import com.maskedsyntax.patterns.ui.settings.SettingsScreen
 import com.maskedsyntax.patterns.ui.l10n
 import com.maskedsyntax.patterns.ui.onboarding.FirstRunResultScreen
@@ -77,6 +81,10 @@ fun AppNavigation(container: AppContainer, initialTab: MobileTab, firstRunPath: 
     }
 
     CompositionLocalProvider(LocalNavigator provides navigator) {
+    /** A Practice tool's stand-in, titled as the Practice tab names it. */
+    @Composable
+    fun tool(id: String) = NotPortedScreen(l10n("recoveryToolTitle", "tool" to id), onBack = { backStack.pop() })
+
     NavDisplay(
         backStack = backStack,
         onBack = { backStack.pop() },
@@ -95,7 +103,6 @@ fun AppNavigation(container: AppContainer, initialTab: MobileTab, firstRunPath: 
                         tab = next
                     },
                     offerAnalyticsConsent = firstRunPath == null,
-                    onOpenDebugFunnel = { backStack.add(Route.DebugFunnel) },
                 )
             }
             entry<Route.FirstRunActivity> { route ->
@@ -128,6 +135,18 @@ fun AppNavigation(container: AppContainer, initialTab: MobileTab, firstRunPath: 
             entry<Route.ErpExercises> { NotPortedScreen(l10n("todayNextPracticeTitle"), onBack = { backStack.pop() }) }
             entry<Route.ExposureHierarchy> { NotPortedScreen(l10n("todayNextHierarchyTitle"), onBack = { backStack.pop() }) }
             entry<Route.ExposureReflection> { NotPortedScreen(l10n("todayNextReflectTitle"), onBack = { backStack.pop() }) }
+            entry<Route.EmergencyToolkit> { EmergencyToolkitScreen(container) }
+            entry<Route.Breathing> { BreathingScreen() }
+            entry<Route.CopingLibrary> { CopingLibraryScreen(container) }
+            entry<Route.RecoveryMetrics> { RecoveryMetricsScreen(container) }
+            entry<Route.UrgeSurf> { tool("urgeSurfing") }
+            entry<Route.ExposureMaterials> { tool("exposureMaterials") }
+            entry<Route.StructuredPrograms> { tool("structuredPrograms") }
+            entry<Route.ActionPlanner> { tool("actionPlanner") }
+            entry<Route.ImplementationIntentions> { tool("implementationIntentions") }
+            entry<Route.ResponsePrevention> { tool("responsePrevention") }
+            entry<Route.UncertaintyTraining> { tool("uncertaintyTraining") }
+            entry<Route.BehavioralExperiments> { tool("behavioralExperiments") }
             entry<Route.Paywall> {
                 NotPortedScreen(l10n("recoveryProBadge"), onBack = { backStack.pop() })
             }

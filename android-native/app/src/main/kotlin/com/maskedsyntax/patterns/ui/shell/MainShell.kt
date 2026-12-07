@@ -1,22 +1,17 @@
 package com.maskedsyntax.patterns.ui.shell
 
 import androidx.annotation.DrawableRes
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.NavigationDrawerItemDefaults
 import androidx.compose.material3.NavigationRailItemDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
-import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteDefaults
@@ -35,10 +30,8 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.TextUnit
-import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.maskedsyntax.patterns.AppContainer
-import com.maskedsyntax.patterns.BuildConfig
 import com.maskedsyntax.patterns.R
 import com.maskedsyntax.patterns.data.prefs.AnalyticsConsentDecision
 import com.maskedsyntax.patterns.data.prefs.MobileTab
@@ -46,6 +39,7 @@ import com.maskedsyntax.patterns.ui.LocalStrings
 import com.maskedsyntax.patterns.ui.journal.JournalScreen
 import com.maskedsyntax.patterns.ui.journal.today
 import com.maskedsyntax.patterns.ui.insights.InsightsScreen
+import com.maskedsyntax.patterns.ui.recovery.RecoveryHubScreen
 import com.maskedsyntax.patterns.ui.today.TodayScreen
 import com.maskedsyntax.patterns.ui.tracker.OcdTrackerScreen
 import com.maskedsyntax.patterns.ui.nav.LocalNavigator
@@ -75,7 +69,6 @@ fun MainShell(
     selected: MobileTab,
     onSelect: (MobileTab) -> Unit,
     offerAnalyticsConsent: Boolean = true,
-    onOpenDebugFunnel: () -> Unit = {},
 ) {
     val navigator = LocalNavigator.current
     val snackbar = navigator.messages
@@ -164,7 +157,7 @@ fun MainShell(
                 MobileTab.Journal -> JournalScreen(Modifier.padding(padding))
                 MobileTab.Track -> OcdTrackerScreen(Modifier.padding(padding))
                 MobileTab.Insights -> InsightsScreen(container, Modifier.padding(padding))
-                else -> TabPlaceholder(selected, onOpenDebugFunnel, Modifier.padding(padding))
+                MobileTab.Erp -> RecoveryHubScreen(container, Modifier.padding(padding))
             }
         }
     }
@@ -183,20 +176,6 @@ internal fun logTabOpened(container: AppContainer, tab: MobileTab) {
 }
 
 /** Development only: each tab's screen is ported in Phase 3. */
-@Composable
-private fun TabPlaceholder(tab: MobileTab, onOpenDebugFunnel: () -> Unit, modifier: Modifier) {
-    val spec = tabs.first { it.tab == tab }
-    Column(
-        modifier.fillMaxSize().padding(horizontal = 20.dp, vertical = 24.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp),
-    ) {
-        Text(l10n(spec.label), style = MaterialTheme.typography.displaySmall)
-        Text("Ported in Phase 3.", style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        // Until Settings (and its Debug section) is ported, the funnel opens from here.
-        if (BuildConfig.DEBUG) OutlinedButton(onClick = onOpenDebugFunnel) { Text("Funnel (debug)") }
-    }
-}
-
 /**
  * `_maybeAskAnalyticsConsent`: once someone has done something meaningful, Home asks once
  * whether to share anonymous usage. Eligibility is fixed when Home opens, so an action in

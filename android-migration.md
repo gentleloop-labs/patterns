@@ -222,6 +222,27 @@ Progress:
     were restored afterwards.
   - Same as Flutter, noted for later: after a wipe, any setting saved before the next launch
     makes the launch migration treat the install as established (dark, English).
+- 2026-12-07: **Phase 3 step 6: Practice tab, emergency toolkit, coping library.**
+  - Practice tab (`RecoveryHubScreen`): the support card for a hard moment (emergency
+    toolkit, coping library, compulsion delay; stacked above 130% text), then every tool
+    under Assess, Plan, Practise and Review with Flutter's titles, subtitles and order. Pro
+    tools show the lock line; without Pro a tap records `pro_feature_tapped` with the tool's
+    entry point and opens the paywall stand-in. Two columns at 840dp and wider. The tab's
+    placeholder (and its debug Funnel button) is gone; the Funnel stays in Settings.
+  - Emergency toolkit, the breathing exercise (4-second phases, announced by TalkBack,
+    instant with animations off), the coping library, and Practice Activity on its own page
+    (the Insights card, shared). `SectionIntro` is ported for these and later tool screens.
+  - Different from Flutter, the same as iOS: the coping library uses the translated
+    `copingLibraryText` from the ARB files; Flutter hard-codes it in English.
+  - Stand-ins until step 7: urge surfing (also "Surf the urge" in the toolkit, which saves
+    nothing). Until step 8: exposure materials, structured programs, action planner,
+    implementation intentions, response prevention, uncertainty training, behavioral
+    experiments. The self-check, guided ERP, compulsion delay, hierarchy and reflection
+    stand-ins from step 4 are reused.
+  - Checked on the emulator in German and dark mode: the tab with and without Pro, every
+    toolkit row, breathing, coping (open, "Got it" saves `sectionSeen_copingLibrary`), the
+    paywall stand-in, 200% text, two columns in landscape. Long German tile labels
+    hyphenate. The emulator's data, text size and rotation were restored afterwards.
 Checklist version (shared doc): https://claude.ai/artifact/69itshWJ1fKM1Y9dkYhFGv
 
 ## Goal
