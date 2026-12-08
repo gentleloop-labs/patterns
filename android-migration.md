@@ -346,6 +346,12 @@ Progress:
   and has no input at all. The flow is 9 steps, 10 with the Pro step.
   - Segmented pickers (duration, outcomes): every segment takes the tallest one's height, so a
     wrapped label ("Eigene Dauer") no longer breaks the row's outline.
+- 2026-12-08: **Conversational onboarding done on Android** (apart from the Pro step, which
+  waits for Play Billing in Phase 4). Device tests (`OnboardingFlowOnDeviceTest`, Compose UI
+  test): every question to its response and a tool launch from the toolkit, skipping the
+  questions, Back with a changed answer, resuming after the screen is rebuilt, and immediate
+  access. They write the app's onboarding settings, so back up a personal device first.
+  - Next: iOS (the same flow in SwiftUI), then Phase 4.
 Checklist version (shared doc): https://claude.ai/artifact/69itshWJ1fKM1Y9dkYhFGv
 
 ## Goal
