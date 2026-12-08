@@ -1,12 +1,11 @@
 #!/usr/bin/env python3
 """Android launcher icons and Doodle poses from the approved Doodle artwork.
 
-Usage: python3 tool/generate_doodle_android_icons.py <android res dir> [--poses <dir>]
+Usage: python3 tool/generate_doodle_android_icons.py <android res dir> [--poses]
 
-Writes only into the given `res` directory (and the optional poses directory),
-so iOS, macOS and website icons are never touched. The artwork itself is not
-redrawn: the gold background is keyed out of the logo, and poses are cropped
-from the sheet.
+Writes only into the given `res` directory, so iOS, macOS and website icons
+are never touched. The artwork itself is not redrawn: the gold background is
+keyed out of the logo, and poses are cropped from the sheets.
 
 - drawable-<dpi>/ic_launcher_foreground.png: the charcoal and cream mark on a
   transparent 108dp canvas, its enclosing circle 67dp across so that every
@@ -15,27 +14,28 @@ from the sheet.
   face is left open), for Android 13 themed icons.
 - mipmap-<dpi>/ic_launcher.png: the full square logo, opaque gold, for
   launchers without adaptive icons.
-- drawable-<dpi>/splash_logo.png: the square logo for the pre-Android 12
-  launch screen.
+- drawable-nodpi/doodle_<pose>_<light|dark>.webp (with --poses): the nine poses
+  from the light sheet (charcoal Doodle, for light surfaces) and the dark sheet
+  (cream Doodle, for dark surfaces), lossless, all 18 on one shared canvas so
+  switching theme or pose moves nothing.
 """
 
 import sys
 from pathlib import Path
 
 import numpy as np
-from PIL import Image, ImageFilter
+from PIL import Image, ImageDraw, ImageFilter
 
 ROOT = Path(__file__).resolve().parent.parent
 LOGO = ROOT / 'assets/branding/patterns-doodle-logo-v1.png'
-SHEET = ROOT / 'assets/mascot/doodle-pose-sheet-v1.png'
+SHEET_LIGHT = ROOT / 'assets/mascot/doodle-pose-sheet-v1.png'
+SHEET_DARK = ROOT / 'assets/mascot/doodle-pose-sheet-dark-v1.png'
 
 DENSITIES = {'mdpi': 1, 'hdpi': 1.5, 'xhdpi': 2, 'xxhdpi': 3, 'xxxhdpi': 4}
 SAFE_RADIUS_DP = 33.5  # of the 108dp canvas; the safe zone is a 66dp circle
 LEGACY_DP = 48
-SPLASH_DP = 112
-
-# Poses used by the app, by their position in the 3 x 3 sheet.
-POSES = {'wave': 2, 'journal': 4, 'heart': 7}
+# The sheets' poses in reading order.
+POSES = ['neutral', 'wave', 'walk', 'journal', 'wait', 'think', 'heart', 'celebrate', 'rest']
 
 
 def keyed_mark():
@@ -96,18 +96,43 @@ def place(mark, circle, size_px):
     return canvas
 
 
-def poses(out_dir):
-    sheet = Image.open(SHEET).convert('RGBA')
-    arr = np.asarray(sheet).copy()
-    arr[arr[..., 3] < 12] = 0  # the sheet's near-invisible stray pixels
-    sheet = Image.fromarray(arr)
-    cell = sheet.width // 3
-    out_dir.mkdir(parents=True, exist_ok=True)
-    for name, index in POSES.items():
-        row, col = divmod(index - 1, 3)
-        tile = sheet.crop((col * cell, row * cell, (col + 1) * cell, (row + 1) * cell))
-        box = tile.getchannel('A').point(lambda v: 255 if v > 40 else 0).getbbox()
-        tile.crop(box).save(out_dir / f'doodle_{name}.png', optimize=True)
+def pose_cells(path):
+    """The sheet's nine cells, each keeping only Doodle: the figure, its shoes and
+    motion marks. The sheets' near-invisible stray pixels and specks are dropped."""
+    sheet = np.asarray(Image.open(path).convert('RGBA')).copy()
+    size = sheet.shape[0] // 3
+    cells = []
+    for index in range(9):
+        row, col = divmod(index, 3)
+        cell = sheet[row * size:(row + 1) * size, col * size:(col + 1) * size].copy()
+        alpha = cell[..., 3].astype(int)
+        alpha[alpha < 12] = 0
+        body = Image.fromarray(((alpha >= 128) * 255).astype(np.uint8))
+        grown = body.filter(ImageFilter.MaxFilter(31)).copy()
+        ys, xs = np.nonzero(alpha >= 200)
+        seed = np.argmin((ys - size / 2) ** 2 + (xs - size / 2) ** 2)
+        ImageDraw.floodfill(grown, (int(xs[seed]), int(ys[seed])), 128)
+        figure = np.asarray(grown) == 128
+        near = np.asarray(body.filter(ImageFilter.MaxFilter(9))) > 0
+        alpha = np.where(figure & ((alpha >= 64) | near), alpha, 0)
+        cell[..., 3] = alpha.astype(np.uint8)
+        cell[alpha == 0] = 0
+        cells.append(Image.fromarray(cell))
+    return cells
+
+
+def poses(res):
+    light, dark = pose_cells(SHEET_LIGHT), pose_cells(SHEET_DARK)
+    boxes = [c.getchannel('A').point(lambda v: 255 if v > 8 else 0).getbbox() for c in light + dark]
+    canvas = (min(b[0] for b in boxes) - 6, min(b[1] for b in boxes) - 6,
+              max(b[2] for b in boxes) + 6, max(b[3] for b in boxes) + 6)
+    out = res / 'drawable-nodpi'
+    out.mkdir(parents=True, exist_ok=True)
+    for name, l, d in zip(POSES, light, dark):
+        for theme, cell in (('light', l), ('dark', d)):
+            cell.crop(canvas).save(out / f'doodle_{name}_{theme}.webp', 'WEBP',
+                                   lossless=True, quality=100, method=6)
+    print('pose canvas %d x %d' % (canvas[2] - canvas[0], canvas[3] - canvas[1]))
 
 
 def main():
@@ -122,15 +147,13 @@ def main():
         drawable.mkdir(parents=True, exist_ok=True)
         place(mark, circle, canvas).save(drawable / 'ic_launcher_foreground.png', optimize=True)
         place(mono, circle, canvas).save(drawable / 'ic_launcher_monochrome.png', optimize=True)
-        splash = round(SPLASH_DP * factor)
-        logo.resize((splash, splash), Image.LANCZOS).save(drawable / 'splash_logo.png', optimize=True)
         mipmap = res / f'mipmap-{dpi}'
         mipmap.mkdir(parents=True, exist_ok=True)
         legacy = round(LEGACY_DP * factor)
         logo.resize((legacy, legacy), Image.LANCZOS).save(mipmap / 'ic_launcher.png', optimize=True)
     print('gold #%02X%02X%02X' % tuple(int(round(v)) for v in gold))
     if '--poses' in sys.argv:
-        poses(Path(sys.argv[sys.argv.index('--poses') + 1]))
+        poses(res)
 
 
 if __name__ == '__main__':

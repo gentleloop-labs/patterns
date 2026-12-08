@@ -10,7 +10,9 @@ import androidx.compose.material3.Typography
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.text.font.FontWeight
@@ -91,6 +93,12 @@ private val PatternsTypography = Typography().let { base ->
     )
 }
 
+/**
+ * Whether the resolved app theme is dark: the user's Appearance setting, or the system's
+ * when that is System. Read this rather than resource qualifiers, which only see the system.
+ */
+val LocalDarkTheme = staticCompositionLocalOf { false }
+
 @Composable
 fun isDarkTheme(appearance: AppAppearance): Boolean = when (appearance) {
     AppAppearance.System -> isSystemInDarkTheme()
@@ -111,10 +119,12 @@ fun PatternsTheme(appearance: AppAppearance = AppAppearance.System, content: @Co
             }
         }
     }
-    MaterialTheme(
-        colorScheme = if (dark) DarkColors else LightColors,
-        typography = PatternsTypography,
-        shapes = PatternsShapes,
-        content = content,
-    )
+    CompositionLocalProvider(LocalDarkTheme provides dark) {
+        MaterialTheme(
+            colorScheme = if (dark) DarkColors else LightColors,
+            typography = PatternsTypography,
+            shapes = PatternsShapes,
+            content = content,
+        )
+    }
 }

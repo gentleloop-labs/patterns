@@ -2,42 +2,80 @@ package com.maskedsyntax.patterns.ui.components
 
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.Image
-import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.role
 import androidx.compose.ui.unit.Dp
 import com.maskedsyntax.patterns.R
-
-/** Poses of Doodle, the Patterns mascot, cropped from the approved pose sheet. */
-enum class DoodlePose(@DrawableRes val drawable: Int) {
-    Wave(R.drawable.doodle_wave),
-    Journal(R.drawable.doodle_journal),
-    Heart(R.drawable.doodle_heart),
-}
+import com.maskedsyntax.patterns.ui.theme.LocalDarkTheme
 
 /**
- * `DoodleMascot`: Doodle in one pose. Decorative, so TalkBack skips it. On a dark page
- * the charcoal scribble would disappear, so there it sits on a soft cream disc.
+ * The nine poses of Doodle, the Patterns mascot, in the order of the approved pose sheets.
+ * Each has a charcoal version for light surfaces (`doodle-pose-sheet-v1.png`) and a cream
+ * one for dark surfaces (`doodle-pose-sheet-dark-v1.png`). All 18 images share one canvas,
+ * size and baseline, so switching theme or pose moves nothing.
  */
-@Composable
-fun DoodleMascot(pose: DoodlePose, height: Dp, modifier: Modifier = Modifier) {
-    val dark = MaterialTheme.colorScheme.background.luminance() < 0.5f
-    if (!dark) {
-        Image(painterResource(pose.drawable), contentDescription = null, contentScale = ContentScale.Fit, modifier = modifier.height(height))
-        return
-    }
-    Box(modifier.size(height * 1.18f).background(Color(0xFFF1E9D8), CircleShape), contentAlignment = Alignment.Center) {
-        Image(painterResource(pose.drawable), contentDescription = null, contentScale = ContentScale.Fit, modifier = Modifier.height(height * 0.8f))
-    }
+enum class DoodlePose(@DrawableRes val light: Int, @DrawableRes val dark: Int) {
+    Neutral(R.drawable.doodle_neutral_light, R.drawable.doodle_neutral_dark),
+    Wave(R.drawable.doodle_wave_light, R.drawable.doodle_wave_dark),
+    Walk(R.drawable.doodle_walk_light, R.drawable.doodle_walk_dark),
+    Journal(R.drawable.doodle_journal_light, R.drawable.doodle_journal_dark),
+    Wait(R.drawable.doodle_wait_light, R.drawable.doodle_wait_dark),
+    Think(R.drawable.doodle_think_light, R.drawable.doodle_think_dark),
+    Heart(R.drawable.doodle_heart_light, R.drawable.doodle_heart_dark),
+    Celebrate(R.drawable.doodle_celebrate_light, R.drawable.doodle_celebrate_dark),
+    Rest(R.drawable.doodle_rest_light, R.drawable.doodle_rest_dark),
 }
 
+/** The surface Doodle is drawn on. [Auto] follows the resolved app theme. */
+enum class DoodleSurface { Auto, Light, Dark }
+
+/** Width over height of every pose image. */
+private const val DOODLE_ASPECT = 339f / 390f
+
+/**
+ * `DoodleMascot`: Doodle in [pose], [height] tall, its width fixed by the shared aspect ratio
+ * so layout space is reserved before the image loads.
+ *
+ * The charcoal Doodle goes on light surfaces and the cream one on dark. [surface] defaults to
+ * the app's resolved theme (its Appearance setting, or the system's); pass [DoodleSurface.Light]
+ * or [DoodleSurface.Dark] for a card or sheet whose background differs from the page.
+ *
+ * Decorative by default, so TalkBack skips it. Give a localized [contentDescription] when the
+ * illustration carries meaning.
+ */
+@Composable
+fun DoodleMascot(
+    pose: DoodlePose,
+    height: Dp,
+    modifier: Modifier = Modifier,
+    surface: DoodleSurface = DoodleSurface.Auto,
+    contentDescription: String? = null,
+) {
+    val dark = when (surface) {
+        DoodleSurface.Auto -> LocalDarkTheme.current
+        DoodleSurface.Light -> false
+        DoodleSurface.Dark -> true
+    }
+    Image(
+        painter = painterResource(if (dark) pose.dark else pose.light),
+        contentDescription = null,
+        contentScale = ContentScale.Fit,
+        modifier = modifier
+            .height(height)
+            .aspectRatio(DOODLE_ASPECT)
+            .clearAndSetSemantics {
+                if (contentDescription != null) {
+                    this.contentDescription = contentDescription
+                    role = Role.Image
+                }
+            },
+    )
+}
