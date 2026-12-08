@@ -87,6 +87,30 @@ describe("POST /v1/events/batch", () => {
     });
   });
 
+  it("accepts onboarding step events with only a step number", async () => {
+    const now = Date.now();
+    const response = await post(JSON.stringify(payload({
+      events: [
+        { name: "onboarding_step_viewed", version: 2, timestamp: now, context: "step_9" },
+        { name: "onboarding_step_completed", version: 2, timestamp: now, context: "step_11" },
+        { name: "onboarding_skipped", version: 1, timestamp: now },
+        { name: "first_tool_launched", version: 1, timestamp: now },
+        { name: "paywall_viewed", version: 2, timestamp: now, context: "onboarding" },
+        { name: "analytics_consent_granted", version: 2, timestamp: now, context: "onboarding" },
+      ],
+    })));
+    expect(response.status).toBe(202);
+  });
+
+  it.each([
+    ["step outside the flow", { name: "onboarding_step_viewed", version: 2, timestamp: Date.now(), context: "step_12" }],
+    ["an answer as context", { name: "onboarding_step_completed", version: 2, timestamp: Date.now(), context: "contamination" }],
+    ["a step on a paywall event", { name: "paywall_viewed", version: 2, timestamp: Date.now(), context: "step_10" }],
+  ])("rejects onboarding %s", async (_label, event) => {
+    const response = await post(JSON.stringify(payload({ events: [event] })));
+    expect(response.status).toBe(400);
+  });
+
   it.each([
     ["v1 context", { name: "paywall_viewed", version: 1, timestamp: Date.now(), context: "settings" }],
     ["unknown context", { name: "paywall_viewed", version: 2, timestamp: Date.now(), context: "journal_text" }],

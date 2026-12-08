@@ -31,6 +31,11 @@ enum class UsageEvent(val wireName: String) {
     ProductLoadResult("product_load_result"), PurchaseCanceled("purchase_canceled"), PurchaseFailed("purchase_failed"),
     RestoreStarted("restore_started"), RestoreCompleted("restore_completed"), RestoreNotFound("restore_not_found"),
     RestoreFailed("restore_failed"),
+    // Conversational onboarding. Step events carry only the logical step number; nothing
+    // anyone answered is ever sent, and no event name depends on an answer.
+    OnboardingStepViewed("onboarding_step_viewed"), OnboardingStepCompleted("onboarding_step_completed"),
+    OnboardingSkipped("onboarding_skipped"), OnboardingImmediateAccess("onboarding_immediate_access"),
+    OnboardingResumed("onboarding_resumed"), FirstToolLaunched("first_tool_launched"),
 }
 
 enum class UsageContext(val wireName: String) {
@@ -41,6 +46,15 @@ enum class UsageContext(val wireName: String) {
     ImplementationIntentions("implementation_intentions"), UrgeSurfing("urge_surfing"),
     ResponsePrevention("response_prevention"), UncertaintyTraining("uncertainty_training"),
     BehavioralExperiments("behavioral_experiments"), ReflectionJournal("reflection_journal"),
+    Onboarding("onboarding"),
+    Step1("step_1"), Step2("step_2"), Step3("step_3"), Step4("step_4"), Step5("step_5"), Step6("step_6"),
+    Step7("step_7"), Step8("step_8"), Step9("step_9"), Step10("step_10"), Step11("step_11"),
+    ;
+
+    companion object {
+        /** The context for logical onboarding step [step] (1 to 11). */
+        fun step(step: Int): UsageContext = entries.first { it.wireName == "step_$step" }
+    }
 }
 
 /** One queued event, stored in `usageAnalyticsQueueV1` exactly as Flutter stores it. */

@@ -18,6 +18,8 @@ enum class ProEntryPoint(val wireName: String, val context: UsageContext) {
     UncertaintyTraining("uncertainty_training", UsageContext.UncertaintyTraining),
     BehavioralExperiments("behavioral_experiments", UsageContext.BehavioralExperiments),
     ReflectionJournal("reflection_journal", UsageContext.ReflectionJournal),
+    /** The paywall step of the conversational onboarding. */
+    Onboarding("onboarding", UsageContext.Onboarding),
 }
 
 /**
@@ -32,6 +34,33 @@ class AppEvents(private val telemetry: Telemetry, private val usage: UsageAnalyt
         telemetry.logOnce("onboarding_completed", mapOf("path" to slug(path)))
         track(UsageEvent.OnboardingCompleted)
     }
+    // Conversational onboarding: local counters always, remote events only with consent, which
+    // comes at step 9, so earlier steps stay on the device.
+    fun logOnboardingStepViewed(step: Int) {
+        telemetry.log("onboarding.step_viewed", mapOf("step" to step))
+        track(UsageEvent.OnboardingStepViewed, UsageContext.step(step))
+    }
+    fun logOnboardingStepCompleted(step: Int) {
+        telemetry.log("onboarding.step_completed", mapOf("step" to step))
+        track(UsageEvent.OnboardingStepCompleted, UsageContext.step(step))
+    }
+    fun logOnboardingSkipped(step: Int) { telemetry.log("onboarding.skipped", mapOf("step" to step)); track(UsageEvent.OnboardingSkipped) }
+    fun logOnboardingImmediateAccess() { telemetry.log("onboarding.immediate_access"); track(UsageEvent.OnboardingImmediateAccess) }
+    fun logOnboardingResumed(step: Int) {
+        telemetry.log("onboarding.resumed", mapOf("step" to step))
+        track(UsageEvent.OnboardingResumed, UsageContext.step(step))
+    }
+    fun logFirstToolLaunched() { telemetry.logOnce("first_tool_launched"); track(UsageEvent.FirstToolLaunched) }
+
+    /**
+     * Consent given on the privacy step. Only what happens from here on is sent: the consent
+     * itself (in onboarding) and, if the questions were skipped, that one fact. No history.
+     */
+    fun logOnboardingConsentGranted(skippedPersonalisation: Boolean) {
+        track(UsageEvent.AnalyticsConsentGranted, UsageContext.Onboarding)
+        if (skippedPersonalisation) track(UsageEvent.OnboardingSkipped)
+    }
+
     fun logFirstJournalEntryCreated() {
         telemetry.logOnce("first_journal_entry_created")
         track(UsageEvent.JournalEntryCreated)
