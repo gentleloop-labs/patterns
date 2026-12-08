@@ -18,7 +18,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
@@ -54,6 +53,8 @@ import androidx.compose.ui.unit.dp
 import androidx.core.app.NotificationManagerCompat
 import com.maskedsyntax.patterns.AppContainer
 import com.maskedsyntax.patterns.R
+import com.maskedsyntax.patterns.ui.components.DoodleMascot
+import com.maskedsyntax.patterns.ui.components.DoodlePose
 import com.maskedsyntax.patterns.data.prefs.FirstRunPath
 import com.maskedsyntax.patterns.data.prefs.ReminderSettings
 import com.maskedsyntax.patterns.platform.Reminders
@@ -155,12 +156,7 @@ fun FirstRunResultScreen(container: AppContainer, path: FirstRunPath, onDone: ()
                     verticalArrangement = Arrangement.Center,
                 ) {
                     Spacer(Modifier.weight(1f))
-                    Box(
-                        Modifier.size(76.dp).background(colors.primaryContainer, CircleShape),
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        Icon(painterResource(copy.icon), contentDescription = null, tint = colors.onPrimaryContainer, modifier = Modifier.size(34.dp))
-                    }
+                    DoodleMascot(DoodlePose.Heart, height = 132.dp)
                     Spacer(Modifier.size(26.dp))
                     Text(
                         copy.headline,

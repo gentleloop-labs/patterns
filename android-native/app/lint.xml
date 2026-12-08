@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<lint>
+    <!-- The legacy launcher icons (Android 7.x only; 8.0+ uses the adaptive icon) are the
+         square Doodle logo, opaque gold by design. -->
+    <issue id="IconLauncherShape">
+        <ignore path="src/main/res/mipmap-*/ic_launcher.png" />
+    </issue>
+</lint>
