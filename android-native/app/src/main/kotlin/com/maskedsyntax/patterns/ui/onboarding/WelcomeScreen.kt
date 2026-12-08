@@ -58,8 +58,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.maskedsyntax.patterns.AppContainer
 import com.maskedsyntax.patterns.R
-import com.maskedsyntax.patterns.ui.components.DoodleMascot
-import com.maskedsyntax.patterns.ui.components.DoodlePose
 import com.maskedsyntax.patterns.data.prefs.FirstRunPath
 import com.maskedsyntax.patterns.ui.l10n
 import com.maskedsyntax.patterns.ui.theme.reduceMotion
@@ -168,7 +166,7 @@ private fun PromisePage(onGetStarted: () -> Unit, onImport: () -> Unit) {
             textAlign = TextAlign.Center,
             modifier = Modifier.fillMaxWidth().padding(top = 32.dp, bottom = 28.dp),
         )
-        // The concept's hero card: contour lines on pale gold, with Doodle waving.
+        // The concept's hero card: contour lines on pale gold.
         Box(
             Modifier
                 .fillMaxWidth()
@@ -184,7 +182,6 @@ private fun PromisePage(onGetStarted: () -> Unit, onImport: () -> Unit) {
                 colorFilter = ColorFilter.tint(colors.primary.copy(alpha = 0.85f)),
                 modifier = Modifier.fillMaxSize(),
             )
-            DoodleMascot(DoodlePose.Wave, height = 172.dp, modifier = Modifier.align(Alignment.Center))
         }
         Spacer(Modifier.size(36.dp))
         Text(
