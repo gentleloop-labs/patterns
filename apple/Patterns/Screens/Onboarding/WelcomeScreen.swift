@@ -34,7 +34,7 @@ private struct PromiseView: View {
         let strings = model.strings
         ScrollView {
             VStack(spacing: 0) {
-                SignalHero()
+                MascotView(.waving, height: 172)
                     .padding(.top, 36)
                 Text(strings.onboardingHeadline)
                     .font(.custom(AppFont.display, size: 34, relativeTo: .largeTitle).weight(.semibold))
@@ -141,48 +141,5 @@ private struct ChoicesView: View {
         .listStyle(.insetGrouped)
         .appListBackground()
         .navigationTitle(strings.onboardingQuestion)
-    }
-}
-
-/// `_Hero`: concentric rings, a small signal line and a filled accent disc
-/// with a feather.
-private struct SignalHero: View {
-    var body: some View {
-        let size: CGFloat = 172
-        ZStack {
-            Canvas { context, canvasSize in
-                let center = CGPoint(x: canvasSize.width / 2, y: canvasSize.height / 2)
-                for fraction in [0.287, 0.394, 0.497] {
-                    let r = canvasSize.width * fraction
-                    context.stroke(Path(ellipseIn: CGRect(x: center.x - r, y: center.y - r, width: r * 2, height: r * 2)),
-                                   with: .color(AppColors.accent.opacity(0.26)), lineWidth: 1.4)
-                }
-                var line = Path()
-                var dots: [CGPoint] = []
-                for i in 0..<5 {
-                    let p = CGPoint(x: canvasSize.width * (0.16 + Double(i) * 0.17), y: center.y + sin(Double(i) * 1.2) * 22)
-                    if i == 0 { line.move(to: p) } else { line.addLine(to: p) }
-                    dots.append(p)
-                }
-                context.stroke(line, with: .color(AppColors.accent.opacity(0.34)),
-                               style: StrokeStyle(lineWidth: 1.5, lineCap: .round))
-                for p in dots {
-                    context.fill(Path(ellipseIn: CGRect(x: p.x - 3, y: p.y - 3, width: 6, height: 6)),
-                                 with: .color(AppColors.accent))
-                }
-            }
-            Circle()
-                .fill(LinearGradient(colors: [AppColors.accent, AppColors.accent.opacity(0.62)],
-                                     startPoint: .topLeading, endPoint: .bottomTrailing))
-                .frame(width: size * 0.447, height: size * 0.447)
-                .shadow(color: AppColors.accent.opacity(0.28), radius: 12, y: 10)
-                .overlay {
-                    Image(systemName: "leaf")
-                        .font(.system(size: 30, weight: .medium))
-                        .foregroundStyle(Color(red: 0x17 / 255, green: 0x13 / 255, blue: 0x0A / 255))
-                }
-        }
-        .frame(width: size, height: size)
-        .accessibilityHidden(true)
     }
 }

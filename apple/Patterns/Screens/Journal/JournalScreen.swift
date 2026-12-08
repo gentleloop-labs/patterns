@@ -110,8 +110,15 @@ struct JournalScreen: View {
                     ContentUnavailableView(strings.journalNoMatchesTitle, systemImage: "magnifyingglass",
                                            description: Text(strings.journalNoMatchesBody(query: query)))
                 } else {
-                    ContentUnavailableView(strings.journalEmptyTitle, systemImage: "book",
-                                           description: Text(strings.journalEmptyBody))
+                    ContentUnavailableView {
+                        Label {
+                            Text(strings.journalEmptyTitle)
+                        } icon: {
+                            MascotView(.journaling, height: 120)
+                        }
+                    } description: {
+                        Text(strings.journalEmptyBody)
+                    }
                         .padding(.top, 160)
                 }
             }

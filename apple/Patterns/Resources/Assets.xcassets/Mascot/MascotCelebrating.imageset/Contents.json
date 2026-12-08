@@ -1,0 +1,9 @@
+{
+  "images" : [
+    { "filename" : "MascotCelebrating.png", "idiom" : "universal" },
+    { "appearances" : [ { "appearance" : "luminosity", "value" : "dark" } ],
+      "filename" : "MascotCelebrating-dark.png", "idiom" : "universal" }
+  ],
+  "info" : { "author" : "xcode", "version" : 1 },
+  "properties" : { "preserves-vector-representation" : false, "template-rendering-intent" : "original" }
+}
