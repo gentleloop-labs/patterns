@@ -59,7 +59,7 @@ Translations of them need the founder's approval. The English signature line has
 |---|---|
 | No account, data on the device | `privacyLocalContent`, no sign-in anywhere |
 | No cloud sync; backups are files you create | Settings › Data export and import |
-| Answers stored only on this device | `onb_profile_*` and `onb_interests` preferences, never sent |
+| Answers stored only on this device | `onb_profile_*` preferences, never sent |
 | Analytics off unless turned on; no journal, OCD data or answers | `privacyAnalytics`, `UsageAnalytics` sends only event names and a step number |
 | Export, change or delete at any time in Settings | Settings › Data (export, wipe) and Settings › Your preferences |
 | Pro is a one-time purchase | Single non-consumable product on both stores |

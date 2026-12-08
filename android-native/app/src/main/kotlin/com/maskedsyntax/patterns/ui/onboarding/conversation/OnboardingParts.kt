@@ -56,7 +56,6 @@ import com.maskedsyntax.patterns.R
 import com.maskedsyntax.patterns.data.analytics.ProEntryPoint
 import com.maskedsyntax.patterns.data.onboarding.OnboardingPose
 import com.maskedsyntax.patterns.data.onboarding.PatternsTool
-import com.maskedsyntax.patterns.data.onboarding.ProductInterest
 import com.maskedsyntax.patterns.ui.components.DoodlePose
 import com.maskedsyntax.patterns.ui.l10n
 import com.maskedsyntax.patterns.ui.nav.Route
@@ -156,23 +155,10 @@ internal fun toolName(tool: PatternsTool): String = when (tool) {
 /** A one-line description of the tool. */
 @Composable
 internal fun toolLine(tool: PatternsTool): String = when (tool) {
-    PatternsTool.Journal -> oo("interests_journalingDetail")
+    PatternsTool.Journal -> ot("journalLine")
     PatternsTool.OcdTracker -> ot("trackerLine")
     else -> l10n("recoveryToolSubtitle", "tool" to tool.id)
 }
-
-@get:DrawableRes
-internal val ProductInterest.icon: Int
-    get() = when (this) {
-        ProductInterest.GuidedExercises -> R.drawable.ic_practice
-        ProductInterest.ExposurePractice -> R.drawable.ic_stairs
-        ProductInterest.CompulsionManagement -> R.drawable.ic_hourglass
-        ProductInterest.UncertaintyExercises -> R.drawable.ic_help
-        ProductInterest.JournalingReflection -> R.drawable.ic_book
-        ProductInterest.TrackingProgress -> R.drawable.ic_chart
-        ProductInterest.BeliefExperiments -> R.drawable.ic_flask
-        ProductInterest.Programs -> R.drawable.ic_calendar
-    }
 
 /** "Free" or "Pro", a small label; Pro in gold. */
 @Composable

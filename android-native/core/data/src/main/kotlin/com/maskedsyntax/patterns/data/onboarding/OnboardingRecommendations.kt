@@ -14,7 +14,6 @@ object OnboardingRecommendations {
 
     /** Every tool the answers point to, most specific first, without duplicates. */
     private fun candidates(answers: OnboardingAnswers): List<PatternsTool> = buildList {
-        answers[QuestionId.Interests].orEmpty().mapNotNull(ProductInterest::fromStored).forEach { addAll(it.tools) }
         when (answers[QuestionId.BringsYou]?.firstOrNull()) {
             "compulsions" -> add(PatternsTool.CompulsionDelay)
             "understand" -> add(PatternsTool.OcdTracker)

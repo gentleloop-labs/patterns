@@ -18,6 +18,9 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.selection.selectableGroup
@@ -211,7 +214,11 @@ internal fun <T> ChoiceGroup(groupLabel: String, options: List<Pair<T, String>>,
             }
         }
     } else {
-        SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth().semantics { contentDescription = groupLabel }) {
+        // Every segment takes the tallest one's height, so a label that wraps
+        // ("Eigene Dauer") doesn't leave one taller segment breaking the outline.
+        SingleChoiceSegmentedButtonRow(
+            Modifier.fillMaxWidth().height(IntrinsicSize.Min).semantics { contentDescription = groupLabel },
+        ) {
             options.forEachIndexed { index, (value, label) ->
                 SegmentedButton(
                     selected = selected == value,
@@ -219,6 +226,7 @@ internal fun <T> ChoiceGroup(groupLabel: String, options: List<Pair<T, String>>,
                     shape = SegmentedButtonDefaults.itemShape(index, options.size),
                     icon = {},
                     colors = segmentColors(),
+                    modifier = Modifier.fillMaxHeight(),
                 ) {
                     // Long translations ("Reaktion nicht ausgeführt") take a second line.
                     SegmentLabel(label, bold = selected == value, maxLines = 2)

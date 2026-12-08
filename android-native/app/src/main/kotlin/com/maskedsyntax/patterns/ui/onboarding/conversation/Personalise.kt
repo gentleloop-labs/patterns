@@ -55,7 +55,7 @@ import com.maskedsyntax.patterns.ui.nav.Route
 import com.maskedsyntax.patterns.ui.onboarding.ContentMaxWidth
 
 private fun save(container: AppContainer, id: QuestionId, values: List<String>) {
-    if (id.health) container.healthProfile.set(id, values) else container.productInterests.answers = values
+    container.healthProfile.set(id, values)
 }
 
 /**
@@ -123,7 +123,7 @@ fun PersonaliseScreen(container: AppContainer, onDone: () -> Unit) {
 
 /**
  * Settings › Your preferences: every onboarding answer, each editable, the values reminder
- * switch, and a reset that deletes the answers and tool interests. Nothing here changes what
+ * switch, and a reset that deletes the answers. Nothing here changes what
  * anyone can use or what any purchase screen shows.
  */
 @Composable
@@ -205,7 +205,6 @@ fun YourPreferencesScreen(container: AppContainer, onBack: () -> Unit) {
             confirmButton = {
                 TextButton(onClick = {
                     container.healthProfile.clear()
-                    container.productInterests.clear()
                     confirmReset = false
                     revision++
                     navigator.showMessage(done)

@@ -53,7 +53,6 @@ import com.maskedsyntax.patterns.data.onboarding.OnboardingQuestions
 import com.maskedsyntax.patterns.data.onboarding.OnboardingRecommendations
 import com.maskedsyntax.patterns.data.onboarding.OnboardingScreen
 import com.maskedsyntax.patterns.data.onboarding.PatternsTool
-import com.maskedsyntax.patterns.data.onboarding.ProductInterest
 import com.maskedsyntax.patterns.data.onboarding.QuestionId
 import com.maskedsyntax.patterns.data.prefs.AnalyticsConsentDecision
 import com.maskedsyntax.patterns.ui.components.DoodleMascot
@@ -126,7 +125,7 @@ fun ConversationOnboarding(container: AppContainer, onExit: (OnboardingExit) -> 
     }
 
     fun saveAnswer(id: QuestionId, values: List<String>): OnboardingPath {
-        if (id.health) container.healthProfile.set(id, values) else container.productInterests.answers = values
+        container.healthProfile.set(id, values)
         answers = answers + (id to values)
         return OnboardingPath(answers, skipped, paywallAvailable)
     }
@@ -225,8 +224,6 @@ fun ConversationOnboarding(container: AppContainer, onExit: (OnboardingExit) -> 
                 OnboardingScreen.Paywall -> OnboardingPaywallPage(
                     gateway = container.purchases,
                     events = events,
-                    // Only explicit tool interests, and none when the questions were skipped.
-                    interests = if (skipped) emptySet() else container.productInterests.interests.toSet(),
                     onDone = { next() },
                 )
                 OnboardingScreen.Toolkit -> ToolkitPage(
@@ -244,8 +241,7 @@ fun ConversationOnboarding(container: AppContainer, onExit: (OnboardingExit) -> 
     }
 }
 
-internal fun storedAnswers(container: AppContainer): OnboardingAnswers =
-    container.healthProfile.answers() + (QuestionId.Interests to container.productInterests.answers)
+internal fun storedAnswers(container: AppContainer): OnboardingAnswers = container.healthProfile.answers()
 
 @Composable
 private fun WelcomePage(onStart: () -> Unit, onImmediate: () -> Unit, onImport: () -> Unit) {
@@ -302,7 +298,6 @@ internal fun QuestionPage(
 ) {
     // Survives rotation; the saved answer is the starting point when coming back.
     var selection by rememberSaveable(question.id) { mutableStateOf(initial) }
-    val interests = question.id == QuestionId.Interests
     OnboardingPage(
         actions = {
             PrimaryAction(continueLabel, enabled = selection.isNotEmpty()) { onContinue(selection) }
@@ -316,27 +311,14 @@ internal fun QuestionPage(
         Spacer(Modifier.size(20.dp))
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
             for (option in question.options) {
-                val interest = if (interests) ProductInterest.fromStored(option) else null
                 OptionCard(
                     title = oo(question.optionKey(option)),
-                    detail = interest?.let { oo("interests_${it.stored}Detail") },
-                    icon = interest?.icon,
                     selected = option in selection,
                     multi = question.multi,
                     onClick = { selection = question.toggle(selection, option) },
-                    trailing = interest?.let { i -> { InterestTags(i) } },
                 )
             }
         }
-    }
-}
-
-/** Free, Pro, or both, for an interest that spans free and Pro tools. */
-@Composable
-private fun InterestTags(interest: ProductInterest) {
-    Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        if (interest.tools.any { !it.pro }) AccessTag(pro = false)
-        if (interest.hasPro) AccessTag(pro = true)
     }
 }
 
@@ -358,12 +340,6 @@ internal fun ResponsePage(
         PageTitle(orr(response.titleKey))
         Spacer(Modifier.size(10.dp))
         PageBody(orr(response.bodyKey))
-        if (response.tools.isNotEmpty()) {
-            Spacer(Modifier.size(20.dp))
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                for (tool in response.tools) ToolRow(tool, showAccess = true)
-            }
-        }
         for (preview in response.previews) {
             Spacer(Modifier.size(16.dp))
             ToolPreviewCard(preview)

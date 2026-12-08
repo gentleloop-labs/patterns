@@ -26,7 +26,6 @@ import com.maskedsyntax.patterns.data.prefs.AppPreferences
 import com.maskedsyntax.patterns.data.prefs.FlutterPreferences
 import com.maskedsyntax.patterns.data.onboarding.HealthProfileStore
 import com.maskedsyntax.patterns.data.onboarding.OnboardingProgress
-import com.maskedsyntax.patterns.data.onboarding.ProductInterestStore
 import com.maskedsyntax.patterns.platform.PurchaseGateway
 import com.maskedsyntax.patterns.platform.Reminders
 import kotlinx.coroutines.CoroutineScope
@@ -70,10 +69,9 @@ class AppContainer(private val app: Application) {
     val reminders = Reminders(app)
     val settings = SettingsState(preferences)
 
-    // Conversational onboarding. Health answers and tool interests live in separate stores;
-    // only the interests ever reach the onboarding paywall.
+    // Conversational onboarding. The answers are for support only; the onboarding paywall
+    // is the same for everyone and never reads them.
     val healthProfile = HealthProfileStore(flutterPreferences)
-    val productInterests = ProductInterestStore(flutterPreferences)
     val onboarding = OnboardingProgress(flutterPreferences).apply { applyLaunchMigration(preferences.hasStarted) }
 
     /** Play Billing arrives in Phase 4; until then onboarding skips its Pro step. */

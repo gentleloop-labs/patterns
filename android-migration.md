@@ -339,6 +339,13 @@ Progress:
     values line, editing, the switch, reset, the hidden card after a restart, and 200%
     text. Data restored after.
   - Next: the onboarding paywall goes live with Play Billing (Phase 4), then iOS.
+- 2026-12-08: **Onboarding: the tools question removed.** "Which tools are you most interested
+  in exploring?" and its response made Patterns look mostly locked, and nothing depended on
+  them for support. Gone with them: the separate tool-interest store and the paywall's
+  personalised variants. The onboarding Pro step now shows the same standard copy to everyone
+  and has no input at all. The flow is 9 steps, 10 with the Pro step.
+  - Segmented pickers (duration, outcomes): every segment takes the tallest one's height, so a
+    wrapped label ("Eigene Dauer") no longer breaks the row's outline.
 Checklist version (shared doc): https://claude.ai/artifact/69itshWJ1fKM1Y9dkYhFGv
 
 ## Goal

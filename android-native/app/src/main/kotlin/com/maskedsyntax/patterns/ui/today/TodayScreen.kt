@@ -244,7 +244,7 @@ private fun showProCard(container: AppContainer, pro: Boolean, @Suppress("UNUSED
 private fun showInvite(container: AppContainer, @Suppress("UNUSED_PARAMETER") revision: Int): Boolean {
     val onboarding = container.onboarding
     return !onboarding.inviteDismissed && !onboarding.skippedPersonalisation &&
-        container.healthProfile.isEmpty && container.productInterests.interests.isEmpty()
+        container.healthProfile.isEmpty
 }
 
 /** The values line for Today's greeting, or null (most days). */

@@ -44,8 +44,6 @@ class OnboardingModelTest {
         assertEquals("themes_private", key(QuestionId.Themes, "private"))
         assertEquals("values_chosen", key(QuestionId.Values, "people"))
         assertEquals("values_skipped", key(QuestionId.Values, "skip"))
-        assertEquals("interests_one", key(QuestionId.Interests, "journaling"))
-        assertEquals("interests_many", key(QuestionId.Interests, "journaling", "uncertainty"))
     }
 
     @Test fun proToolsAreLabelledInPreviews() {
@@ -53,13 +51,6 @@ class OnboardingModelTest {
         assertTrue(erp.previews.all { it.tool.pro })
         val compulsions = OnboardingQuestions.responseFor(QuestionId.BringsYou, listOf("compulsions"))!!
         assertFalse(compulsions.previews.single().tool.pro)
-    }
-
-    @Test fun interestsResponseEchoesUpToThreeToolsAndPreviewsTheFirstProOne() {
-        val r = OnboardingQuestions.responseFor(QuestionId.Interests, listOf("journaling", "tracking", "programs"))!!
-        assertEquals(listOf(PatternsTool.Journal, PatternsTool.ReflectionJournal, PatternsTool.OcdTracker), r.tools)
-        assertEquals(listOf(ToolPreview.ReflectionJournal), r.previews)
-        assertEquals(OnboardingPose.Journal, r.pose)
     }
 
     @Test fun exclusiveOptionsReplaceAndAreReplaced() {
@@ -92,7 +83,6 @@ class OnboardingModelTest {
                 Question(QuestionId.Diagnosis),
                 Question(QuestionId.Themes),
                 Question(QuestionId.Values), Response(QuestionId.Values),
-                Question(QuestionId.Interests),
                 Why, Privacy, Paywall, Toolkit,
             ),
             p.screens,
@@ -104,19 +94,19 @@ class OnboardingModelTest {
         assertEquals(1, p.stepOf(Welcome))
         assertEquals(2, p.stepOf(Question(QuestionId.BringsYou)))
         assertEquals(2, p.stepOf(Response(QuestionId.BringsYou)))
-        assertEquals(7, p.stepOf(Question(QuestionId.Interests)))
-        assertEquals(8, p.stepOf(Why))
-        assertEquals(9, p.stepOf(Privacy))
-        assertEquals(10, p.stepOf(Paywall))
-        assertEquals(11, p.stepOf(Toolkit))
-        assertEquals(11, p.totalSteps)
+        assertEquals(6, p.stepOf(Question(QuestionId.Values)))
+        assertEquals(7, p.stepOf(Why))
+        assertEquals(8, p.stepOf(Privacy))
+        assertEquals(9, p.stepOf(Paywall))
+        assertEquals(10, p.stepOf(Toolkit))
+        assertEquals(10, p.totalSteps)
     }
 
     @Test fun withoutPurchasesThePaywallIsSkippedAndStepsAdjust() {
         val p = path(paywall = false)
         assertFalse(Paywall in p.screens)
-        assertEquals(10, p.totalSteps)
-        assertEquals(10, p.stepOf(Toolkit))
+        assertEquals(9, p.totalSteps)
+        assertEquals(9, p.stepOf(Toolkit))
         assertEquals(Toolkit, p.next(Privacy))
     }
 
@@ -149,7 +139,7 @@ class OnboardingModelTest {
 
     @Test fun toolkitStartsWithAFreeToolAndCapsPro() {
         val answers = mapOf(
-            QuestionId.Interests to listOf("exposure", "uncertainty", "experiments"),
+            QuestionId.BringsYou to listOf("uncertainty"),
             QuestionId.ErpFamiliarity to listOf("practise"),
         )
         val free = OnboardingRecommendations.toolkit(answers, pro = false)
@@ -157,7 +147,7 @@ class OnboardingModelTest {
         assertTrue(free.count { it.pro } <= 2)
         assertEquals(4, free.size)
         val pro = OnboardingRecommendations.toolkit(answers, pro = true)
-        assertEquals(PatternsTool.ExposureHierarchy, pro.first())
+        assertEquals(PatternsTool.UncertaintyTraining, pro.first())
     }
 
     @Test fun recommendationsFollowAnswersAndIgnoreThemesAndValues() {

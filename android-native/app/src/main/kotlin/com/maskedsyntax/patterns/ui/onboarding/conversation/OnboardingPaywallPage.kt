@@ -27,7 +27,6 @@ import androidx.compose.ui.unit.dp
 import com.maskedsyntax.patterns.R
 import com.maskedsyntax.patterns.data.analytics.AppEvents
 import com.maskedsyntax.patterns.data.analytics.ProEntryPoint
-import com.maskedsyntax.patterns.data.onboarding.ProductInterest
 import com.maskedsyntax.patterns.data.onboarding.ToolPreview
 import com.maskedsyntax.patterns.data.onboarding.paywall.OnboardingPaywallContent
 import com.maskedsyntax.patterns.platform.PurchaseGateway
@@ -41,18 +40,17 @@ import kotlinx.coroutines.launch
 private fun pw(key: String) = l10n("onboardingPaywallText", "key" to key)
 
 /**
- * Step 10, the onboarding-only Pro screen. It sees nothing but the explicit tool [interests] and
- * the store, never the health answers. The regular paywall elsewhere in the app is unchanged.
+ * The onboarding-only Pro step. It is the same for everyone and never sees the onboarding
+ * answers. The regular paywall elsewhere in the app is unchanged.
  * "Not now" is as easy to reach as the purchase, and there is no urgency of any kind.
  */
 @Composable
 internal fun OnboardingPaywallPage(
     gateway: PurchaseGateway,
     events: AppEvents,
-    interests: Set<ProductInterest>,
     onDone: () -> Unit,
 ) {
-    val content = remember(interests) { OnboardingPaywallContent.from(interests) }
+    val content = OnboardingPaywallContent
     val scope = rememberCoroutineScope()
     var price by remember { mutableStateOf<String?>(null) }
     var busy by remember { mutableStateOf(false) }
@@ -111,13 +109,13 @@ internal fun OnboardingPaywallPage(
         DoodleMascot(DoodlePose.Neutral, 80.dp)
         Spacer(Modifier.size(16.dp))
         Text(
-            pw(content.headlineKey),
+            pw(content.HEADLINE_KEY),
             style = MaterialTheme.typography.headlineMedium,
             color = colors.onSurface,
             modifier = Modifier.semantics { heading() },
         )
         Spacer(Modifier.size(10.dp))
-        PageBody(pw(content.bodyKey))
+        PageBody(pw(content.BODY_KEY))
         Spacer(Modifier.size(20.dp))
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
             for (tool in content.highlighted) ToolRow(tool, showAccess = true)

@@ -35,29 +35,6 @@ enum class PatternsTool(val id: String, val pro: Boolean) {
     }
 }
 
-/**
- * Explicit product interests from "Which tools are you most interested in exploring?". The only
- * answers the onboarding paywall may read. Stored in `onb_interests`, apart from the health
- * profile.
- */
-enum class ProductInterest(val stored: String, val tools: List<PatternsTool>) {
-    GuidedExercises("guided", listOf(PatternsTool.GuidedErp)),
-    ExposurePractice("exposure", listOf(PatternsTool.ExposureHierarchy)),
-    CompulsionManagement("compulsions", listOf(PatternsTool.CompulsionDelay, PatternsTool.ResponsePrevention)),
-    UncertaintyExercises("uncertainty", listOf(PatternsTool.UncertaintyTraining)),
-    JournalingReflection("journaling", listOf(PatternsTool.Journal, PatternsTool.ReflectionJournal)),
-    TrackingProgress("tracking", listOf(PatternsTool.OcdTracker, PatternsTool.PracticeActivity)),
-    BeliefExperiments("experiments", listOf(PatternsTool.BehavioralExperiments)),
-    Programs("programs", listOf(PatternsTool.StructuredPrograms)),
-    ;
-
-    val hasPro: Boolean get() = tools.any { it.pro }
-
-    companion object {
-        fun fromStored(value: String): ProductInterest? = entries.firstOrNull { it.stored == value }
-    }
-}
-
 /** Doodle poses onboarding uses; the UI maps them to `DoodlePose`. */
 enum class OnboardingPose { Wave, Neutral, Think, Rest, Heart, Journal, Walk }
 
@@ -78,13 +55,12 @@ enum class ToolPreview(val tool: PatternsTool) {
     }
 }
 
-enum class QuestionId(val stored: String, val health: Boolean) {
-    BringsYou("bringsYou", true),
-    ErpFamiliarity("erpFamiliarity", true),
-    Diagnosis("diagnosis", true),
-    Themes("themes", true),
-    Values("values", true),
-    Interests("interests", false),
+enum class QuestionId(val stored: String) {
+    BringsYou("bringsYou"),
+    ErpFamiliarity("erpFamiliarity"),
+    Diagnosis("diagnosis"),
+    Themes("themes"),
+    Values("values"),
 }
 
 /**
@@ -117,8 +93,6 @@ data class OnboardingResponse(
     val key: String,
     val pose: OnboardingPose,
     val previews: List<ToolPreview> = emptyList(),
-    /** Tools named on the screen as small cards (step 7 echoes the chosen ones). */
-    val tools: List<PatternsTool> = emptyList(),
 ) {
     val titleKey get() = "${key}Title"
     val bodyKey get() = "${key}Body"
@@ -154,13 +128,9 @@ object OnboardingQuestions {
         options = listOf("people", "hobbies", "present", "newExperiences", "work", "littleThings", "other", "skip"),
         exclusive = setOf("skip"),
     )
-    val interests = OnboardingQuestion(
-        QuestionId.Interests, multi = true, optional = true,
-        options = ProductInterest.entries.map { it.stored },
-    )
 
     /** In the order they are asked. */
-    val all = listOf(bringsYou, erpFamiliarity, diagnosis, themes, values, interests)
+    val all = listOf(bringsYou, erpFamiliarity, diagnosis, themes, values)
 
     fun of(id: QuestionId) = all.first { it.id == id }
 
@@ -195,18 +165,6 @@ object OnboardingQuestions {
                 "skip" in picked -> OnboardingResponse("values_skipped", OnboardingPose.Walk)
                 else -> OnboardingResponse("values_chosen", OnboardingPose.Heart)
             }
-            QuestionId.Interests -> {
-                val chosen = picked.mapNotNull(ProductInterest::fromStored)
-                val tools = chosen.flatMap { it.tools }.distinct()
-                val preview = tools.firstOrNull { it.pro }?.let(ToolPreview::of)
-                val journaling = ProductInterest.JournalingReflection in chosen
-                OnboardingResponse(
-                    key = if (chosen.size == 1) "interests_one" else "interests_many",
-                    pose = if (journaling) OnboardingPose.Journal else OnboardingPose.Think,
-                    previews = listOfNotNull(preview),
-                    tools = tools.take(3),
-                )
-            }
         }
     }
 }
@@ -225,12 +183,15 @@ sealed interface OnboardingScreen {
         override val stored get() = "r:${id.stored}"
         override val step get() = 2 + OnboardingQuestions.all.indexOfFirst { it.id == id }
     }
-    data object Why : OnboardingScreen { override val stored = "why"; override val step = 8 }
-    data object Privacy : OnboardingScreen { override val stored = "privacy"; override val step = 9 }
-    data object Paywall : OnboardingScreen { override val stored = "paywall"; override val step = 10 }
-    data object Toolkit : OnboardingScreen { override val stored = "toolkit"; override val step = 11 }
+    data object Why : OnboardingScreen { override val stored = "why"; override val step get() = AFTER_QUESTIONS }
+    data object Privacy : OnboardingScreen { override val stored = "privacy"; override val step get() = AFTER_QUESTIONS + 1 }
+    data object Paywall : OnboardingScreen { override val stored = "paywall"; override val step get() = AFTER_QUESTIONS + 2 }
+    data object Toolkit : OnboardingScreen { override val stored = "toolkit"; override val step get() = AFTER_QUESTIONS + 3 }
 
     companion object {
+        /** The step after the welcome and one step per question. */
+        val AFTER_QUESTIONS: Int get() = 2 + OnboardingQuestions.all.size
+
         fun fromStored(value: String?): OnboardingScreen? = when {
             value == null -> null
             value == Welcome.stored -> Welcome
@@ -272,8 +233,8 @@ data class OnboardingPath(
         add(OnboardingScreen.Toolkit)
     }
 
-    /** Logical steps in this path: 11, or 10 without the paywall. */
-    val totalSteps: Int get() = if (paywallAvailable) 11 else 10
+    /** Logical steps in this path: 10, or 9 without the paywall. */
+    val totalSteps: Int get() = OnboardingScreen.Toolkit.step - if (paywallAvailable) 0 else 1
 
     /** The step shown for [screen]; the toolkit is the last step either way. */
     fun stepOf(screen: OnboardingScreen): Int = if (screen == OnboardingScreen.Toolkit) totalSteps else screen.step
