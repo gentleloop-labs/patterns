@@ -1,5 +1,9 @@
 package com.maskedsyntax.patterns.ui.insights
 
+import androidx.activity.compose.LocalActivity
+import com.maskedsyntax.patterns.platform.PlayReview
+import androidx.compose.runtime.LaunchedEffect
+import kotlinx.coroutines.delay
 import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -138,7 +142,15 @@ fun InsightsScreen(container: AppContainer, modifier: Modifier = Modifier) {
     val numbers = rememberNumbers()
     // Read on each pass: both are changed elsewhere (Settings, the Pro purchase).
     val calm = container.preferences.calmInsightsEnabled
-    val pro = container.preferences.proUnlocked
+    val pro = container.proUnlocked
+
+    // Flutter's 20-second linger: a calm moment to ask Google Play for its review sheet,
+    // within ReviewSessions' rules. Leaving Insights sooner cancels it.
+    val activity = LocalActivity.current
+    LaunchedEffect(Unit) {
+        delay(20_000)
+        activity?.let { container.review.maybeRequest(it, PlayReview.ANALYTICS_LINGER) }
+    }
 
     val loaded = state as? Snapshot.Loaded
     val model = remember(loaded, range, calm, pro, numbers) {

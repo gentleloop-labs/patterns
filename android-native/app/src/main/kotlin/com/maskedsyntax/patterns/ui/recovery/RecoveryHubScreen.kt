@@ -114,7 +114,7 @@ private fun Tool.inLibrary() = this != Tool.EmergencyToolkit && this != Tool.Cop
 fun RecoveryHubScreen(container: AppContainer, modifier: Modifier = Modifier) {
     val navigator = LocalNavigator.current
     // Read on each pass: the Pro purchase changes it elsewhere.
-    val pro = container.preferences.proUnlocked
+    val pro = container.proUnlocked
 
     fun open(tool: Tool) {
         val source = tool.proSource

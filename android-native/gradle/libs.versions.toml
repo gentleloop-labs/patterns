@@ -1,4 +1,6 @@
 [versions]
+playBilling = "9.1.0"
+playReview = "2.0.2"
 agp = "9.5.3"
 kotlin = "2.3.20"
 sqldelight = "2.4.1"
@@ -15,6 +17,8 @@ biometric = "1.4.0"
 navigation3 = "1.2.2"
 
 [libraries]
+play-billing = { module = "com.android.billingclient:billing", version.ref = "playBilling" }
+play-review = { module = "com.google.android.play:review-ktx", version.ref = "playReview" }
 androidx-core-ktx = { module = "androidx.core:core-ktx", version.ref = "coreKtx" }
 androidx-activity-compose = { module = "androidx.activity:activity-compose", version.ref = "activityCompose" }
 androidx-lifecycle-runtime-compose = { module = "androidx.lifecycle:lifecycle-runtime-compose", version.ref = "lifecycle" }

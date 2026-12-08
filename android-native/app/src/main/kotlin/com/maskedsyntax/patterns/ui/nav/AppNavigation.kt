@@ -21,7 +21,6 @@ import com.maskedsyntax.patterns.AppContainer
 import com.maskedsyntax.patterns.BuildConfig
 import com.maskedsyntax.patterns.data.prefs.FirstRunPath
 import com.maskedsyntax.patterns.data.prefs.MobileTab
-import com.maskedsyntax.patterns.ui.components.NotPortedScreen
 import com.maskedsyntax.patterns.ui.debug.DebugFunnelScreen
 import com.maskedsyntax.patterns.ui.practice.CompulsionDelayScreen
 import com.maskedsyntax.patterns.ui.practice.ActionPlanEditScreen
@@ -66,6 +65,8 @@ import com.maskedsyntax.patterns.data.records.OcdType
 import androidx.activity.compose.BackHandler
 import java.time.LocalDate
 import com.maskedsyntax.patterns.ui.components.showPaywall
+import com.maskedsyntax.patterns.ui.pro.PaywallScreen
+import com.maskedsyntax.patterns.data.analytics.ProEntryPoint
 import com.maskedsyntax.patterns.data.onboarding.PatternsTool
 import com.maskedsyntax.patterns.ui.onboarding.conversation.EditPreferenceScreen
 import com.maskedsyntax.patterns.ui.onboarding.conversation.PersonaliseScreen
@@ -116,7 +117,7 @@ fun AppNavigation(
             // A toolkit card from the end of onboarding; a locked Pro tool opens its paywall.
             StartAction.Tool -> startTool?.let { tool ->
                 val source = tool.proSource
-                if (source != null && !container.preferences.proUnlocked) showPaywall(container, navigator, source) else backStack.add(tool.route())
+                if (source != null && !container.proUnlocked) showPaywall(container, navigator, source) else backStack.add(tool.route())
             }
             StartAction.FirstRunActivity -> if (firstRunPath != null && firstRunPath != FirstRunPath.Explore) {
                 container.telemetry.log("activity.started", mapOf("kind" to firstRunPath.stored))
@@ -203,8 +204,8 @@ fun AppNavigation(
             entry<Route.UncertaintyPractice> { UncertaintyPracticeScreen(it.id) }
             entry<Route.BehavioralExperiments> { BehavioralExperimentsScreen(container) }
             entry<Route.BehavioralExperimentEdit> { BehavioralExperimentEditScreen(it.id) }
-            entry<Route.Paywall> {
-                NotPortedScreen(l10n("recoveryProBadge"), onBack = { backStack.pop() })
+            entry<Route.Paywall> { route ->
+                PaywallScreen(container, ProEntryPoint.fromWire(route.source), onClose = { backStack.pop() })
             }
             entry<Route.DebugFunnel> {
                 // A restored back stack can hold it only in the build that pushed it.

@@ -352,6 +352,32 @@ Progress:
   questions, Back with a changed answer, resuming after the screen is rebuilt, and immediate
   access. They write the app's onboarding settings, so back up a personal device first.
   - Next: iOS (the same flow in SwiftUI), then Phase 4.
+- 2026-12-09: **Phase 4, part 1: Play Billing, the paywall and the review prompt.**
+  - `PlayBillingGateway` (Billing 9.1): the one-time `com.maskedsyntax.patterns.pro`. An
+    accepted purchase (this package, the Pro product, purchased, a token: Flutter's
+    `isAcceptablePurchase`) sets `proUnlocked`, then is acknowledged; a refused one is never
+    acknowledged. Pending purchases say so and unlock when they complete. The store is
+    checked on launch and on return to the app (15-minute spacing), so redeemed codes land;
+    the flag is never cleared because the store is unreachable. Connecting waits at most
+    10 seconds.
+  - Pro state is observable (`AppContainer.proUnlocked`), so open screens unlock at once.
+    A wipe re-reads it and asks the store again.
+  - Paywall (`ui/pro/PaywallScreen.kt`) replaces the stand-in: Flutter's per-entry-point
+    headline and benefits, "Already bought Pro?" with Restore above the price, the store's
+    price, the three load errors with Try again, and the "all set" / "welcome back" dialog.
+    Full screen with a close button, so it survives rotation. Settings' Restore purchases
+    now reports what the store found, as in Flutter.
+  - The onboarding Pro step turns on wherever Google Play is installed; a price that can't
+    load shows "not available" next to "Not now".
+  - Review prompt (`PlayReview`, Play In-App Review 2.0.2) after 20 seconds on Insights,
+    with Flutter's rules ported to `ReviewSessions.ineligibility` (24 hours installed, 2
+    meaningful actions, 2 days, 30-day cooldown, 3 a year, 7-day failure backoff).
+  - Checked on the emulator: its Play Store can't sell in-app products, so it shows
+    "In-app purchases are unavailable" and Restore says it couldn't restore; tool-specific
+    headlines, 200% text, landscape. Onboarding device tests pass through the Pro step.
+  - Still to do for the Phase 4 checkpoint: a real purchase, restore on a fresh install,
+    refund and offline launch with license testers. That needs a build on a Play testing
+    track, which waits for your OK.
 Checklist version (shared doc): https://claude.ai/artifact/69itshWJ1fKM1Y9dkYhFGv
 
 ## Goal

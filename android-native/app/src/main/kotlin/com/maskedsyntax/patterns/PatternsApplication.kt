@@ -26,6 +26,8 @@ import com.maskedsyntax.patterns.data.prefs.AppPreferences
 import com.maskedsyntax.patterns.data.prefs.FlutterPreferences
 import com.maskedsyntax.patterns.data.onboarding.HealthProfileStore
 import com.maskedsyntax.patterns.data.onboarding.OnboardingProgress
+import com.maskedsyntax.patterns.platform.PlayBillingGateway
+import com.maskedsyntax.patterns.platform.PlayReview
 import com.maskedsyntax.patterns.platform.PurchaseGateway
 import com.maskedsyntax.patterns.platform.Reminders
 import kotlinx.coroutines.CoroutineScope
@@ -74,8 +76,16 @@ class AppContainer(private val app: Application) {
     val healthProfile = HealthProfileStore(flutterPreferences)
     val onboarding = OnboardingProgress(flutterPreferences).apply { applyLaunchMigration(preferences.hasStarted) }
 
-    /** Play Billing arrives in Phase 4; until then onboarding skips its Pro step. */
-    val purchases: PurchaseGateway = PurchaseGateway.Unavailable
+    private val proState = mutableStateOf(preferences.proUnlocked)
+
+    /** Whether Pro is unlocked. Compose state, so open screens update when a purchase lands. */
+    val proUnlocked: Boolean get() = proState.value
+
+    /** Re-reads the flag after something rewrote preferences directly (wipe, import). */
+    fun refreshPro() { proState.value = preferences.proUnlocked }
+
+    val purchases: PurchaseGateway = PlayBillingGateway(app, preferences, scope) { proState.value = true }
+    val review = PlayReview(ReviewSessions(flutterPreferences), events)
 
     /**
      * Whether Home may ask for analytics consent this launch, fixed the first time Home opens
@@ -135,6 +145,8 @@ class AppContainer(private val app: Application) {
             scope.launch { repository.await()?.let { DemoSeed(it).seedIfEmpty() } }
         }
         ReviewSessions(flutterPreferences).recordSessionStart()
+        // Flutter's ProService.init: honour a purchase or restore from an earlier session.
+        scope.launch { purchases.reconcile(force = true) }
 
         val strings = strings()
         Reminders.ensureChannels(app, strings)

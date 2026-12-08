@@ -8,6 +8,7 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.fragment.app.FragmentActivity
 import com.maskedsyntax.patterns.ui.PatternsRoot
+import kotlinx.coroutines.launch
 import java.util.Locale
 
 /** A FragmentActivity because the app lock's BiometricPrompt needs one. */
@@ -35,6 +36,12 @@ class MainActivity : FragmentActivity() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) setRecentsScreenshotEnabled(false)
         container.startSession()
         setContent { PatternsRoot(container) }
+    }
+
+    /** A redeemed code or a pending purchase completes in the Play Store app; check on return. */
+    override fun onResume() {
+        super.onResume()
+        container.scope.launch { container.purchases.reconcile() }
     }
 
     override fun onStop() {

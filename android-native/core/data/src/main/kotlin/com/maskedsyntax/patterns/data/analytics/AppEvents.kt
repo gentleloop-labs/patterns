@@ -20,6 +20,12 @@ enum class ProEntryPoint(val wireName: String, val context: UsageContext) {
     ReflectionJournal("reflection_journal", UsageContext.ReflectionJournal),
     /** The paywall step of the conversational onboarding. */
     Onboarding("onboarding", UsageContext.Onboarding),
+    ;
+
+    companion object {
+        /** The entry point for [wire], or Settings for an unknown one (a restored older route). */
+        fun fromWire(wire: String): ProEntryPoint = entries.firstOrNull { it.wireName == wire } ?: Settings
+    }
 }
 
 /**

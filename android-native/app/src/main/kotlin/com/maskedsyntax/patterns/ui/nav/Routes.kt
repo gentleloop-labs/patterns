@@ -107,7 +107,8 @@ sealed interface Route : NavKey {
     @Serializable data class BehavioralExperimentEdit(val id: Long? = null) : Route
 
     /** The Pro purchase. A stand-in until billing lands in Phase 4. */
-    @Serializable data object Paywall : Route
+    /** [source] is a [com.maskedsyntax.patterns.data.analytics.ProEntryPoint] wire name. */
+    @Serializable data class Paywall(val source: String) : Route
 
     /** `DebugFunnelScreen`: debug builds only. */
     @Serializable data object DebugFunnel : Route

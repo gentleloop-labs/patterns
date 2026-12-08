@@ -1,5 +1,6 @@
 package com.maskedsyntax.patterns.ui.onboarding.conversation
 
+import androidx.activity.compose.LocalActivity
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -52,18 +53,21 @@ internal fun OnboardingPaywallPage(
 ) {
     val content = OnboardingPaywallContent
     val scope = rememberCoroutineScope()
+    val activity = LocalActivity.current
     var price by remember { mutableStateOf<String?>(null) }
     var busy by remember { mutableStateOf(false) }
     var message by remember { mutableStateOf<String?>(null) }
 
-    LaunchedEffect(Unit) {
-        events.logSupporterScreenViewed(ProEntryPoint.Onboarding)
-        price = gateway.price()
-    }
-
     val pending = pw("pending")
     val failed = pw("failed")
     val unavailable = pw("unavailable")
+
+    LaunchedEffect(Unit) {
+        events.logSupporterScreenViewed(ProEntryPoint.Onboarding)
+        price = gateway.price()
+        // No price means no purchase is possible now; say so rather than loading forever.
+        if (price == null) message = unavailable
+    }
 
     fun handle(outcome: PurchaseOutcome, restoring: Boolean) {
         busy = false
@@ -93,7 +97,7 @@ internal fun OnboardingPaywallPage(
                 busy = true
                 message = null
                 events.logSupporterPurchaseStarted(ProEntryPoint.Onboarding)
-                scope.launch { handle(gateway.purchase(), restoring = false) }
+                activity?.let { host -> scope.launch { handle(gateway.purchase(host), restoring = false) } } ?: run { busy = false }
             }
             SecondaryAction(pw("notNow"), onClick = onDone)
             SecondaryAction(pw("restore")) {

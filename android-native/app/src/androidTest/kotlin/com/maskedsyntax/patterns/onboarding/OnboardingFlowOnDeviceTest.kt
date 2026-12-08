@@ -76,6 +76,13 @@ class OnboardingFlowOnDeviceTest {
     private fun continueOn() = tap(ot("continue"))
     private fun shows(text: String) = rule.onNodeWithText(text).assertExists()
 
+    /** The Pro step appears only where Google Play is installed and Pro isn't owned. */
+    private fun passThePaywall() {
+        if (container.purchases.isAvailable && !container.proUnlocked) {
+            tap(strings.string("onboardingPaywallText", "key" to "notNow"))
+        }
+    }
+
     @Test fun everyQuestionGetsItsResponseAndTheToolkitOpensATool() {
         tap(strings.string("getStartedAction"))
         shows(question("bringsYouTitle"))
@@ -93,6 +100,7 @@ class OnboardingFlowOnDeviceTest {
         shows(response("values_chosenTitle")); continueOn()
         shows(ot("whyHeadline")); continueOn()
         shows(ot("privacyHeadline")); continueOn()
+        passThePaywall()
         shows(ot("toolkitHeadline"))
 
         assertEquals(listOf("erp"), container.healthProfile.answers()[QuestionId.BringsYou])
@@ -110,6 +118,7 @@ class OnboardingFlowOnDeviceTest {
         shows(ot("whyHeadline"))
         assertTrue(container.onboarding.skippedPersonalisation)
         continueOn(); continueOn()
+        passThePaywall()
         shows(ot("toolkitStandardBody"))
         tap(ot("goToSpace"))
         assertEquals(listOf<OnboardingExit>(OnboardingExit.Home), exits)

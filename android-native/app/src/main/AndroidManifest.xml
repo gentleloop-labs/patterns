@@ -17,6 +17,8 @@
 
     <!-- Exposure material links open in a browser. -->
     <queries>
+        <!-- Whether Google Play is installed, so purchases can be offered. -->
+        <package android:name="com.android.vending" />
         <intent>
             <action android:name="android.intent.action.VIEW" />
             <data android:scheme="https" />

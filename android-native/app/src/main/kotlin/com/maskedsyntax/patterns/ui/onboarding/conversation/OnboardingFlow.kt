@@ -95,7 +95,7 @@ fun ConversationOnboarding(container: AppContainer, onExit: (OnboardingExit) -> 
 
     var answers by remember { mutableStateOf(storedAnswers(container)) }
     var skipped by remember { mutableStateOf(progress.skippedPersonalisation) }
-    val paywallAvailable = remember { container.purchases.isAvailable && !container.preferences.proUnlocked }
+    val paywallAvailable = remember { container.purchases.isAvailable && !container.proUnlocked }
     val path = OnboardingPath(answers, skipped, paywallAvailable)
     var screen by remember { mutableStateOf(path.resume(progress.screen)) }
     var analytics by remember { mutableStateOf(container.preferences.analyticsConsent == AnalyticsConsentDecision.Granted) }
@@ -229,10 +229,10 @@ fun ConversationOnboarding(container: AppContainer, onExit: (OnboardingExit) -> 
                 OnboardingScreen.Toolkit -> ToolkitPage(
                     tools = OnboardingRecommendations.toolkit(
                         if (skipped) emptyMap() else answers,
-                        pro = container.preferences.proUnlocked,
+                        pro = container.proUnlocked,
                     ),
                     personalised = !skipped,
-                    pro = container.preferences.proUnlocked,
+                    pro = container.proUnlocked,
                     onTool = { finish(OnboardingExit.Tool(it)) },
                     onHome = { finish(OnboardingExit.Home) },
                 )

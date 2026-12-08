@@ -104,6 +104,9 @@ import java.time.LocalTime
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 import kotlinx.coroutines.Dispatchers
+import com.maskedsyntax.patterns.data.analytics.ProEntryPoint
+import com.maskedsyntax.patterns.platform.PurchaseOutcome
+import com.maskedsyntax.patterns.ui.components.showPaywall
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
@@ -139,7 +142,7 @@ fun SettingsScreen(container: AppContainer, onBack: () -> Unit, onOpenDebugFunne
     val calm = remember(generation) { mutableStateOf(preferences.calmInsightsEnabled) }
     var reminder by remember(generation) { mutableStateOf(preferences.reminder) }
     var analytics by remember(generation) { mutableStateOf(preferences.usageAnalyticsEnabled) }
-    val pro = remember(generation) { preferences.proUnlocked }
+    val pro = container.proUnlocked
 
     var prompt by remember { mutableStateOf<Prompt?>(null) }
     var pending by remember { mutableStateOf<PendingBackup?>(null) }
@@ -201,6 +204,29 @@ fun SettingsScreen(container: AppContainer, onBack: () -> Unit, onOpenDebugFunne
         }
     }
 
+    /** Flutter's `_restorePurchases`: says what the store actually found. */
+    fun restorePurchases() {
+        container.events.logRestoreStarted(ProEntryPoint.Settings)
+        show(strings.string("proRestoreChecking"))
+        scope.launch {
+            when (container.purchases.restore()) {
+                PurchaseOutcome.Purchased, PurchaseOutcome.Restored -> {
+                    container.events.logSupporterPurchaseCompleted(restored = true, source = ProEntryPoint.Settings)
+                    show(strings.string("proRestoreSucceeded"))
+                }
+                PurchaseOutcome.NotFound -> {
+                    container.events.logRestoreNotFound(ProEntryPoint.Settings)
+                    show(strings.string("proPaywallRestoreNotFound"))
+                }
+                PurchaseOutcome.Pending -> show(strings.string("onboardingPaywallText", "key" to "pending"))
+                PurchaseOutcome.Canceled, PurchaseOutcome.Failed -> {
+                    container.events.logRestoreFailed(ProEntryPoint.Settings)
+                    show(strings.string("proPaywallRestoreFailed"))
+                }
+            }
+        }
+    }
+
     fun wipe() {
         scope.launch {
             val ok = withContext(Dispatchers.IO) {
@@ -215,6 +241,9 @@ fun SettingsScreen(container: AppContainer, onBack: () -> Unit, onOpenDebugFunne
                 // Nothing is left to remind about or to lock.
                 runCatching { container.reminders.cancelDaily() }
                 container.locked = false
+                // The flag went with the rest; a real purchase comes back from the store.
+                container.refreshPro()
+                container.scope.launch { container.purchases.reconcile(force = true) }
                 settings.reload()
                 generation++
                 show(st("wipeSucceeded"))
@@ -443,7 +472,7 @@ fun SettingsScreen(container: AppContainer, onBack: () -> Unit, onOpenDebugFunne
                     }
                 } else {
                     NavRow(R.drawable.ic_sparkle, l10n("settingsUnlockProTitle"), l10n("settingsUnlockProSubtitle")) {
-                        navigator.open(Route.Paywall)
+                        showPaywall(container, navigator, ProEntryPoint.Settings)
                     }
                     RowDivider()
                     // Google Play's own redeem page, as in Flutter; the unlock arrives with the next purchase check.
@@ -452,9 +481,8 @@ fun SettingsScreen(container: AppContainer, onBack: () -> Unit, onOpenDebugFunne
                     }
                 }
                 RowDivider()
-                // Play Billing comes in Phase 4; until then this opens the paywall stand-in.
                 NavRow(R.drawable.ic_replay, l10n("settingsRestorePurchasesTitle"), l10n("settingsRestorePurchasesSubtitle")) {
-                    navigator.open(Route.Paywall)
+                    restorePurchases()
                 }
 
                 SectionHeading(l10n("settingsHelpSection"))

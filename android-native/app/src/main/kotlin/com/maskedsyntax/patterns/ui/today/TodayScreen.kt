@@ -135,7 +135,7 @@ private class TodayActions(private val container: AppContainer, private val navi
     fun erp() = navigator.showTab(MobileTab.Erp)
     fun insights() = navigator.showTab(MobileTab.Insights)
     fun settings() = navigator.open(Route.Settings)
-    fun paywall() = navigator.open(Route.Paywall)
+    fun paywall() = showPaywall(container, navigator, ProEntryPoint.TodayNextStep)
 
     /** `_openNextStep`. Pro steps are only suggested to Pro users; the check is defensive, as in Flutter. */
     fun nextStep(step: RecoveryStep, pro: Boolean) {
@@ -184,7 +184,7 @@ fun TodayScreen(container: AppContainer, modifier: Modifier = Modifier) {
 
     val prefs = container.preferences
     val calm = prefs.calmInsightsEnabled
-    val pro = prefs.proUnlocked
+    val pro = container.proUnlocked
     // Bumped when the Pro card is hidden, so the card re-reads the preference.
     var proCardRevision by remember { mutableIntStateOf(0) }
     var inviteRevision by remember { mutableIntStateOf(0) }
