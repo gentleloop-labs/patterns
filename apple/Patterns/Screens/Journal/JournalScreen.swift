@@ -111,10 +111,12 @@ struct JournalScreen: View {
                                            description: Text(strings.journalNoMatchesBody(query: query)))
                 } else {
                     ContentUnavailableView {
-                        Label {
-                            Text(strings.journalEmptyTitle)
-                        } icon: {
+                        // The mascot stays its own (hidden) element, so the
+                        // title is measured on the plain background.
+                        VStack(spacing: 12) {
                             MascotView(.journaling, height: 120)
+                            Text(strings.journalEmptyTitle)
+                                .font(.title2.bold())
                         }
                     } description: {
                         Text(strings.journalEmptyBody)
