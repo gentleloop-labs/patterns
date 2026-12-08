@@ -15,7 +15,7 @@ class StringTableOnDeviceTest {
     @Test fun loadsEveryLanguageFromAssets() {
         for (locale in LocaleResolver.SUPPORTED) {
             val table = StringTable.load(locale) { assets.open("${StringTable.ASSET_DIR}/$it") }
-            assertEquals(locale, 712, table.keys.size)
+            assertEquals(locale, 724, table.keys.size)
         }
         val ja = StringTable.load("ja") { assets.open("${StringTable.ASSET_DIR}/$it") }
         assertEquals(ja.source("calmJournalActivity")!!.isNotEmpty(), true)
