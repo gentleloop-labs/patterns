@@ -147,12 +147,8 @@ object OnboardingQuestions {
                 else -> OnboardingResponse("brings_$a", OnboardingPose.Think)
             }
             QuestionId.ErpFamiliarity -> when (val a = picked.first()) {
-                "practise" -> OnboardingResponse(
-                    "erp_practise", OnboardingPose.Neutral,
-                    listOf(ToolPreview.ExposureHierarchy, ToolPreview.ResponsePrevention),
-                )
-                "heard" -> OnboardingResponse("erp_heard", OnboardingPose.Neutral, listOf(ToolPreview.GuidedErp))
-                "new" -> OnboardingResponse("erp_new", OnboardingPose.Neutral, listOf(ToolPreview.GuidedErp))
+                // The free practice is the example; the text names what Pro adds.
+                "practise", "heard", "new" -> OnboardingResponse("erp_$a", OnboardingPose.Neutral, listOf(ToolPreview.GuidedErp))
                 else -> OnboardingResponse("erp_$a", OnboardingPose.Neutral)
             }
             QuestionId.Diagnosis -> OnboardingResponse("diagnosis_${picked.first()}", OnboardingPose.Rest)

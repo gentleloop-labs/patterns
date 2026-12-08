@@ -46,9 +46,11 @@ class OnboardingModelTest {
         assertEquals("values_skipped", key(QuestionId.Values, "skip"))
     }
 
-    @Test fun proToolsAreLabelledInPreviews() {
-        val erp = OnboardingQuestions.responseFor(QuestionId.ErpFamiliarity, listOf("practise"))!!
-        assertTrue(erp.previews.all { it.tool.pro })
+    @Test fun erpResponsesShowTheFreeGuidedErp() {
+        for (answer in listOf("practise", "heard", "new")) {
+            val erp = OnboardingQuestions.responseFor(QuestionId.ErpFamiliarity, listOf(answer))!!
+            assertEquals(listOf(ToolPreview.GuidedErp), erp.previews)
+        }
         val compulsions = OnboardingQuestions.responseFor(QuestionId.BringsYou, listOf("compulsions"))!!
         assertFalse(compulsions.previews.single().tool.pro)
     }
