@@ -75,6 +75,8 @@ import com.maskedsyntax.patterns.ui.nav.LocalNavigator
 import com.maskedsyntax.patterns.ui.nav.LocalRepository
 import com.maskedsyntax.patterns.ui.nav.Route
 import com.maskedsyntax.patterns.ui.rememberDates
+import com.maskedsyntax.patterns.ui.components.DoodleMascot
+import com.maskedsyntax.patterns.ui.components.DoodlePose
 import java.time.ZoneId
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.catch
@@ -374,12 +376,7 @@ private fun EmptyTrackState(onAdd: () -> Unit) {
         Modifier.fillMaxWidth().padding(horizontal = 32.dp, vertical = 42.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Icon(
-            painterResource(R.drawable.ic_track),
-            contentDescription = null,
-            tint = MaterialTheme.colorScheme.primary,
-            modifier = Modifier.size(38.dp),
-        )
+        DoodleMascot(DoodlePose.Think, height = 96.dp)
         Text(
             l10n("trackerEmptyTitle"),
             style = MaterialTheme.typography.titleMedium,

@@ -66,6 +66,7 @@ import com.maskedsyntax.patterns.ui.nav.LocalNavigator
 import com.maskedsyntax.patterns.ui.nav.LocalRepository
 import com.maskedsyntax.patterns.ui.nav.Route
 import com.maskedsyntax.patterns.ui.rememberDates
+import com.maskedsyntax.patterns.ui.components.DoodlePose
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.catch
@@ -219,17 +220,13 @@ private fun Spinner() {
 @Composable
 private fun EmptyPlans(onCreate: () -> Unit) {
     val strings = LocalStrings.current
-    Surface(color = MaterialTheme.colorScheme.surfaceContainerLow, shape = MaterialTheme.shapes.extraLarge, modifier = Modifier.fillMaxWidth()) {
-        Column(Modifier.padding(24.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Icon(painterResource(R.drawable.ic_practice), contentDescription = null, tint = MaterialTheme.colorScheme.primary)
-            Text(strings.string("erpPlanText", "key" to "emptyTitle"), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
-            Text(strings.string("erpPlanText", "key" to "emptyBody"), style = MaterialTheme.typography.bodyLarge)
-            Spacer(Modifier.height(4.dp))
-            Button(onClick = onCreate, modifier = Modifier.heightIn(min = 48.dp)) {
-                Text(strings.string("erpPlanText", "key" to "createAction"), fontWeight = FontWeight.Bold)
-            }
-        }
-    }
+    ToolEmpty(
+        pose = DoodlePose.Walk,
+        title = strings.string("erpPlanText", "key" to "emptyTitle"),
+        body = strings.string("erpPlanText", "key" to "emptyBody"),
+        action = strings.string("erpPlanText", "key" to "createAction"),
+        onAction = onCreate,
+    )
 }
 
 /** The concept's practice-plan card: the latest plan, what it practises, and Start. */

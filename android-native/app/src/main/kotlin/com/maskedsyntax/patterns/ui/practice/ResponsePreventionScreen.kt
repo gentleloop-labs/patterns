@@ -50,6 +50,7 @@ import com.maskedsyntax.patterns.ui.nav.LocalNavigator
 import com.maskedsyntax.patterns.ui.nav.LocalRepository
 import com.maskedsyntax.patterns.ui.nav.Route
 import com.maskedsyntax.patterns.ui.rememberDates
+import com.maskedsyntax.patterns.ui.components.DoodlePose
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -106,7 +107,7 @@ fun ResponsePreventionScreen(container: AppContainer) {
                 Loadable.Loading -> ToolSpinner()
                 Loadable.Failed -> ToolMuted(strings.prevention("loadError"))
                 is Loadable.Ready -> if (current.items.isEmpty()) {
-                    ToolEmpty(R.drawable.ic_shield, strings.prevention("emptyTitle"), strings.prevention("emptyBody"), strings.prevention("emptyAction"), ::log)
+                    ToolEmpty(DoodlePose.Heart, strings.prevention("emptyTitle"), strings.prevention("emptyBody"), strings.prevention("emptyAction"), ::log)
                 } else {
                     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                         for (entry in current.items) LogCard(entry, onDelete = { deleting = entry.id })

@@ -47,6 +47,7 @@ import com.maskedsyntax.patterns.ui.nav.LocalNavigator
 import com.maskedsyntax.patterns.ui.nav.LocalRepository
 import com.maskedsyntax.patterns.ui.nav.Route
 import com.maskedsyntax.patterns.ui.rememberDates
+import com.maskedsyntax.patterns.ui.components.DoodlePose
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -85,7 +86,7 @@ fun ExposureReflectionScreen(container: AppContainer) {
                 Loadable.Loading -> ToolSpinner()
                 Loadable.Failed -> ToolMuted(strings.reflection("loadError"))
                 is Loadable.Ready -> if (current.items.isEmpty()) {
-                    ToolEmpty(R.drawable.ic_book, strings.reflection("emptyTitle"), strings.reflection("emptyBody"), strings.reflection("emptyAction"), ::create)
+                    ToolEmpty(DoodlePose.Journal, strings.reflection("emptyTitle"), strings.reflection("emptyBody"), strings.reflection("emptyAction"), ::create)
                 } else {
                     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                         for (r in current.items) ReflectionCard(r, onDelete = { deleting = r.id })

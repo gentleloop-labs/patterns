@@ -86,6 +86,8 @@ import com.maskedsyntax.patterns.ui.rememberDates
 import com.maskedsyntax.patterns.ui.rememberNumbers
 import com.maskedsyntax.patterns.ui.tracker.SegmentLabel
 import com.maskedsyntax.patterns.ui.tracker.segmentColors
+import com.maskedsyntax.patterns.ui.components.DoodleMascot
+import com.maskedsyntax.patterns.ui.components.DoodlePose
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.map
 import kotlin.math.abs
@@ -698,6 +700,8 @@ internal fun RecoveryMetricsPanel(data: ActivitySnapshot, calm: Boolean, numbers
     val dates = rememberDates()
     InsightCard(title) {
         if (!metrics.hasAnyData) {
+            // On its own screen (no card title) Doodle rests above the empty message.
+            if (title == null) DoodleMascot(DoodlePose.Rest, height = 88.dp, modifier = Modifier.padding(bottom = 6.dp))
             Text(l10n("recoveryMetricsEmptyTitle"), style = MaterialTheme.typography.titleMedium)
             Muted(l10n(if (calm) "recoveryMetricsCalmEmptyBody" else "recoveryMetricsDetailedEmptyBody"))
             return@InsightCard

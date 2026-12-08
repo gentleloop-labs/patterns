@@ -51,6 +51,7 @@ import com.maskedsyntax.patterns.ui.components.SectionIntro
 import com.maskedsyntax.patterns.ui.nav.LocalNavigator
 import com.maskedsyntax.patterns.ui.nav.LocalRepository
 import com.maskedsyntax.patterns.ui.nav.Route
+import com.maskedsyntax.patterns.ui.components.DoodlePose
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.launch
@@ -242,7 +243,7 @@ fun ImplementationIntentionsScreen(container: AppContainer) {
                 Loadable.Loading -> ToolSpinner()
                 Loadable.Failed -> ToolMuted(strings.intention("loadError"))
                 is Loadable.Ready -> if (current.items.isEmpty()) {
-                    ToolEmpty(R.drawable.ic_bulb, strings.intention("emptyTitle"), strings.intention("emptyBody"), strings.intention("emptyAction"), ::create)
+                    ToolEmpty(DoodlePose.Think, strings.intention("emptyTitle"), strings.intention("emptyBody"), strings.intention("emptyAction"), ::create)
                 } else {
                     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                         for (i in current.items) IntentionCard(i, onDelete = { deleting = i.id })

@@ -76,6 +76,9 @@ import com.maskedsyntax.patterns.ui.nav.LocalNavigator
 import com.maskedsyntax.patterns.ui.nav.LocalRepository
 import com.maskedsyntax.patterns.ui.nav.Route
 import com.maskedsyntax.patterns.ui.rememberNumbers
+import com.maskedsyntax.patterns.ui.components.DoodleMascot
+import com.maskedsyntax.patterns.ui.components.DoodlePose
+import androidx.compose.ui.platform.LocalDensity
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.combine
@@ -139,7 +142,7 @@ fun ExposureHierarchyScreen(container: AppContainer) {
                     val (hierarchies, steps) = current.items.single()
                     if (hierarchies.isEmpty()) {
                         ToolEmpty(
-                            icon = R.drawable.ic_stairs,
+                            pose = DoodlePose.Walk,
                             title = strings.hierarchy("emptyTitle"),
                             body = strings.hierarchy("emptyBody"),
                             action = strings.hierarchy("buildAction"),
@@ -608,14 +611,29 @@ internal fun ToolMuted(text: String) {
     Text(text, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(vertical = 8.dp))
 }
 
-/** A tool's empty state: icon, title, body and the button that starts it. */
+/**
+ * A tool's empty state: Doodle in [pose] beside the title and body, then the button that starts
+ * the tool. With large text Doodle sits above the words so they keep the card's full width.
+ */
 @Composable
-internal fun ToolEmpty(icon: Int, title: String, body: String, action: String?, onAction: () -> Unit) {
+internal fun ToolEmpty(pose: DoodlePose, title: String, body: String, action: String?, onAction: () -> Unit) {
     Surface(color = MaterialTheme.colorScheme.surfaceContainerLow, shape = MaterialTheme.shapes.extraLarge, modifier = Modifier.fillMaxWidth()) {
         Column(Modifier.padding(24.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Icon(painterResource(icon), contentDescription = null, tint = MaterialTheme.colorScheme.primary)
-            Text(title, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, modifier = Modifier.semantics { heading() })
-            Text(body, style = MaterialTheme.typography.bodyLarge)
+            val words: @Composable () -> Unit = {
+                Text(title, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, modifier = Modifier.semantics { heading() })
+                Spacer(Modifier.height(10.dp))
+                Text(body, style = MaterialTheme.typography.bodyLarge)
+            }
+            if (LocalDensity.current.fontScale > 1.3f) {
+                DoodleMascot(pose, height = 80.dp)
+                Column { words() }
+            } else {
+                Row(verticalAlignment = Alignment.Top) {
+                    Column(Modifier.weight(1f)) { words() }
+                    Spacer(Modifier.width(16.dp))
+                    DoodleMascot(pose, height = 88.dp)
+                }
+            }
             if (action != null) {
                 Spacer(Modifier.height(4.dp))
                 Button(onClick = onAction, modifier = Modifier.heightIn(min = 48.dp)) { Text(action, fontWeight = FontWeight.Bold) }

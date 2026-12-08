@@ -86,6 +86,8 @@ import com.maskedsyntax.patterns.ui.nav.LocalNavigator
 import com.maskedsyntax.patterns.ui.nav.LocalRepository
 import com.maskedsyntax.patterns.ui.nav.Navigator
 import com.maskedsyntax.patterns.ui.nav.Route
+import com.maskedsyntax.patterns.ui.components.DoodleMascot
+import com.maskedsyntax.patterns.ui.components.DoodlePose
 import kotlinx.coroutines.flow.catch
 import java.time.LocalTime
 import kotlin.math.abs
@@ -197,15 +199,19 @@ private fun showProCard(container: AppContainer, pro: Boolean, @Suppress("UNUSED
 // region Header
 
 @Composable
-private fun greeting(): String {
-    val hour = LocalTime.now().hour
-    return l10n(
-        when {
-            hour < 12 -> "todayGreetingMorning"
-            hour < 17 -> "todayGreetingAfternoon"
-            else -> "todayGreetingEvening"
-        },
-    )
+private fun greeting(hour: Int): String = l10n(
+    when {
+        hour < 12 -> "todayGreetingMorning"
+        hour < 17 -> "todayGreetingAfternoon"
+        else -> "todayGreetingEvening"
+    },
+)
+
+/** Doodle's pose for the greeting: waving in the morning, standing by in the afternoon, resting in the evening. */
+private fun greetingPose(hour: Int): DoodlePose = when {
+    hour < 12 -> DoodlePose.Wave
+    hour < 17 -> DoodlePose.Neutral
+    else -> DoodlePose.Rest
 }
 
 /** The concept's header: settings at the top, the greeting large, Flutter's encouragement under it. */
@@ -233,13 +239,23 @@ private fun Header(streak: Int?, onSettings: () -> Unit) {
                 Icon(painterResource(R.drawable.ic_settings), contentDescription = l10n("settingsTitle"))
             }
         }
-        Text(
-            greeting(),
-            style = MaterialTheme.typography.displaySmall,
-            modifier = Modifier.padding(top = 8.dp).semantics { heading() },
-        )
-        Spacer(Modifier.height(6.dp))
-        Text(l10n("todayEncouragement"), style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        val hour = remember { LocalTime.now().hour }
+        Row(Modifier.padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f)) {
+                Text(
+                    greeting(hour),
+                    style = MaterialTheme.typography.displaySmall,
+                    modifier = Modifier.semantics { heading() },
+                )
+                Spacer(Modifier.height(6.dp))
+                Text(l10n("todayEncouragement"), style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+            // With large text the greeting needs the whole width.
+            if (LocalDensity.current.fontScale <= 1.3f) {
+                Spacer(Modifier.width(12.dp))
+                DoodleMascot(greetingPose(hour), height = 84.dp)
+            }
+        }
     }
 }
 

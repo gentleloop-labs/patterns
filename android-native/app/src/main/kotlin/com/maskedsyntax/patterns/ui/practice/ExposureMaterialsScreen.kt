@@ -97,6 +97,7 @@ import com.maskedsyntax.patterns.ui.l10n
 import com.maskedsyntax.patterns.ui.nav.LocalNavigator
 import com.maskedsyntax.patterns.ui.nav.LocalRepository
 import com.maskedsyntax.patterns.ui.nav.Route
+import com.maskedsyntax.patterns.ui.components.DoodlePose
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -157,7 +158,7 @@ fun ExposureMaterialsScreen(container: AppContainer, stepId: Long?, hierarchyId:
                 is Loadable.Ready -> {
                     val list = if (stepId == null) current.items else current.items.filter { it.linkedStepId == stepId }
                     if (list.isEmpty()) {
-                        ToolEmpty(R.drawable.ic_folder, strings.materials("emptyTitle"), strings.materials("emptyBody"), strings.materials("addAction")) { choosing = true }
+                        ToolEmpty(DoodlePose.Neutral, strings.materials("emptyTitle"), strings.materials("emptyBody"), strings.materials("addAction")) { choosing = true }
                     } else {
                         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                             for (m in list) MaterialCard(container, m, onDelete = { deleting = m })

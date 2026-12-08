@@ -83,6 +83,8 @@ import com.maskedsyntax.patterns.ui.nav.LocalNavigator
 import com.maskedsyntax.patterns.ui.nav.LocalRepository
 import com.maskedsyntax.patterns.ui.nav.Route
 import com.maskedsyntax.patterns.ui.rememberDates
+import com.maskedsyntax.patterns.ui.components.DoodleMascot
+import com.maskedsyntax.patterns.ui.components.DoodlePose
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.map
@@ -178,6 +180,7 @@ fun JournalScreen(modifier: Modifier = Modifier) {
                             icon = if (noMatches) R.drawable.ic_search else R.drawable.ic_edit,
                             title = if (noMatches) l10n("journalNoMatchesTitle") else l10n("journalEmptyTitle"),
                             body = if (noMatches) l10n("journalNoMatchesBody", "query" to query) else l10n("journalEmptyBody"),
+                            pose = if (noMatches) null else DoodlePose.Journal,
                         )
                     }
                 } else {
@@ -385,17 +388,21 @@ private fun preview(content: JournalContent): AnnotatedString = buildAnnotatedSt
 }
 
 @Composable
-private fun EmptyState(icon: Int, title: String, body: String) {
+private fun EmptyState(icon: Int, title: String, body: String, pose: DoodlePose? = null) {
     Column(
         Modifier.fillMaxWidth().padding(horizontal = 32.dp, vertical = 42.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Icon(
-            painterResource(icon),
-            contentDescription = null,
-            tint = MaterialTheme.colorScheme.primary,
-            modifier = Modifier.size(38.dp),
-        )
+        if (pose != null) {
+            DoodleMascot(pose, height = 96.dp)
+        } else {
+            Icon(
+                painterResource(icon),
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.size(38.dp),
+            )
+        }
         Text(
             title,
             style = MaterialTheme.typography.titleMedium,

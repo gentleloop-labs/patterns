@@ -59,6 +59,7 @@ import com.maskedsyntax.patterns.ui.nav.LocalRepository
 import com.maskedsyntax.patterns.ui.nav.Route
 import com.maskedsyntax.patterns.ui.rememberDates
 import com.maskedsyntax.patterns.ui.rememberNumbers
+import com.maskedsyntax.patterns.ui.components.DoodlePose
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.map
@@ -105,7 +106,7 @@ fun BehavioralExperimentsScreen(container: AppContainer) {
                 Loadable.Loading -> ToolSpinner()
                 Loadable.Failed -> ToolMuted(strings.experiment("loadError"))
                 is Loadable.Ready -> if (current.items.isEmpty()) {
-                    ToolEmpty(R.drawable.ic_flask, strings.experiment("emptyTitle"), strings.experiment("emptyBody"), strings.experiment("emptyAction"), ::create)
+                    ToolEmpty(DoodlePose.Think, strings.experiment("emptyTitle"), strings.experiment("emptyBody"), strings.experiment("emptyAction"), ::create)
                 } else {
                     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                         for (e in current.items) {
