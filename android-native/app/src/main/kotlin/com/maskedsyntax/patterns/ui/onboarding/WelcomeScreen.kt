@@ -63,52 +63,15 @@ import com.maskedsyntax.patterns.ui.l10n
 import com.maskedsyntax.patterns.ui.theme.reduceMotion
 
 /**
- * `WelcomeScreen`: two calm screens. The first states the promise and privacy; the second
- * asks "What would help right now?" and hands the choice to [onChoosePath]. No carousel,
- * tour or paywall here.
+ * "Need immediate access to tools?": the activity-first start, "What would help right now?",
+ * unchanged from the first first-run design. Each choice opens one small activity; there is no
+ * paywall on this path. Back returns to the welcome.
  */
 @Composable
-fun WelcomeScreen(container: AppContainer, onChoosePath: (FirstRunPath) -> Unit, onImport: () -> Unit) {
-    var page by rememberSaveable { mutableIntStateOf(0) }
-    val telemetry = container.telemetry
-
-    LaunchedEffect(Unit) {
-        telemetry.log("onboarding.s1_shown")
-        container.events.logOnboardingStarted()
-    }
-    BackHandler(enabled = page == 1) { page = 0 }
-
-    val motion = !reduceMotion()
-    Column(
-        Modifier.fillMaxSize().safeDrawingPadding(),
-        horizontalAlignment = Alignment.CenterHorizontally,
-    ) {
-        AnimatedContent(
-            targetState = page,
-            transitionSpec = {
-                if (!motion) {
-                    fadeIn(tween(0)) togetherWith fadeOut(tween(0))
-                } else {
-                    val direction = if (targetState > initialState) 1 else -1
-                    (slideInHorizontally(tween(320)) { direction * it / 4 } + fadeIn(tween(320))) togetherWith
-                        (slideOutHorizontally(tween(320)) { -direction * it / 4 } + fadeOut(tween(200)))
-                }
-            },
-            modifier = Modifier.weight(1f).fillMaxWidth(),
-            label = "welcome",
-        ) { current ->
-            when (current) {
-                0 -> PromisePage(
-                    onGetStarted = {
-                        telemetry.log("onboarding.get_started")
-                        telemetry.log("onboarding.s2_shown")
-                        page = 1
-                    },
-                    onImport = onImport,
-                )
-                else -> ChoicesPage(onBack = { page = 0 }, onChoose = onChoosePath)
-            }
-        }
+fun ImmediateAccessScreen(onBack: () -> Unit, onChoose: (FirstRunPath) -> Unit) {
+    BackHandler(onBack = onBack)
+    Column(Modifier.fillMaxSize().safeDrawingPadding()) {
+        ChoicesPage(onBack = onBack, onChoose = onChoose)
     }
 }
 
@@ -154,68 +117,6 @@ internal fun FillOrScrollColumn(
 
 /** Onboarding and similar single-column screens stay readable on tablets. */
 internal val ContentMaxWidth = 560.dp
-
-@Composable
-private fun PromisePage(onGetStarted: () -> Unit, onImport: () -> Unit) {
-    val colors = MaterialTheme.colorScheme
-    FillOrScrollColumn(horizontalPadding = 24.dp) {
-        Text(
-            l10n("appTitle"),
-            style = MaterialTheme.typography.titleLarge,
-            color = colors.primary,
-            textAlign = TextAlign.Center,
-            modifier = Modifier.fillMaxWidth().padding(top = 32.dp, bottom = 28.dp),
-        )
-        // The concept's hero card: contour lines on pale gold.
-        Box(
-            Modifier
-                .fillMaxWidth()
-                .heightIn(max = 300.dp)
-                .aspectRatio(342f / 287f, matchHeightConstraintsFirst = true)
-                .align(Alignment.CenterHorizontally)
-                .clip(RoundedCornerShape(54.dp))
-                .background(colors.primaryContainer),
-        ) {
-            Image(
-                painterResource(R.drawable.art_welcome_contours),
-                contentDescription = null,
-                colorFilter = ColorFilter.tint(colors.primary.copy(alpha = 0.85f)),
-                modifier = Modifier.fillMaxSize(),
-            )
-        }
-        Spacer(Modifier.size(36.dp))
-        Text(
-            l10n("onboardingHeadline"),
-            style = MaterialTheme.typography.displaySmall.copy(fontSize = 34.sp, lineHeight = 42.sp),
-            color = colors.onSurface,
-            modifier = Modifier.semantics { heading() },
-        )
-        Spacer(Modifier.size(12.dp))
-        Text(
-            l10n("onboardingIntroduction"),
-            style = MaterialTheme.typography.bodyLarge.copy(fontSize = 17.sp, lineHeight = 26.sp),
-            color = colors.onSurfaceVariant,
-        )
-        Spacer(Modifier.size(20.dp))
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            Icon(
-                painterResource(R.drawable.ic_lock),
-                contentDescription = null,
-                tint = colors.secondary,
-                modifier = Modifier.size(19.dp),
-            )
-            Text(l10n("onboardingPrivacy"), style = MaterialTheme.typography.bodyMedium, color = colors.secondary)
-        }
-        Spacer(Modifier.weight(1f).heightIn(min = 28.dp))
-        Button(onClick = onGetStarted, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
-            Text(l10n("getStartedAction"), fontWeight = FontWeight.SemiBold)
-        }
-        TextButton(onClick = onImport, modifier = Modifier.fillMaxWidth().padding(top = 4.dp)) {
-            Text(l10n("importExistingDataAction"), fontWeight = FontWeight.SemiBold)
-        }
-        Footnote()
-    }
-}
 
 private data class Choice(val path: FirstRunPath, @DrawableRes val icon: Int, val title: String, val subtitle: String)
 

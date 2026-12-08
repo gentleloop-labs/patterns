@@ -302,6 +302,27 @@ Progress:
   - Checked on the emulator in German and dark mode, with Pro on: each tool end to end,
     with rows compared against Flutter's format, plus 200% text. The emulator's data and
     text size were restored afterwards.
+- 2026-12-08: **Conversational onboarding, part 1: model, analytics and the flow.**
+  - Data (8d440be): questions, answers and their deterministic responses
+    (`data/onboarding/`), the screen path with logical steps, resume, the toolkit and Today
+    suggestions, and the onboarding paywall content. Health answers (`onb_profile_*`) and
+    tool interests (`onb_interests`) are separate stores; the paywall package can read only
+    the interests (a unit test checks it). Existing installs are marked complete on launch.
+  - Analytics: new events carry only a step number; the worker allowlist and its tests were
+    updated in `backend/analytics` (not deployed yet).
+  - UI (`ui/onboarding/conversation/`): welcome with Doodle, six questions each followed by
+    a response with Doodle and, on some, an "Example" preview of a real tool (Pro labelled),
+    the founder's text, privacy with the analytics opt-in (off by default) and the support
+    link, the Pro step (skipped until Play Billing, Phase 4), and a toolkit that opens a
+    real tool. The four first-run tools keep their result screen and reminder.
+  - "Need immediate access to tools?" keeps the activity-first choices unchanged.
+  - Draft translations for all languages; `docs/onboarding-copy-review.md` lists what needs
+    a clinical review before release.
+  - Checked on the emulator: every step, Back with a changed answer, resuming after the app
+    was killed, skip-all, immediate access, the tool launch, German with dark mode at 200%
+    text, landscape, and an existing install going straight to Today. Data restored after.
+  - Next: Today personalisation, the values line, Settings › Your preferences and the
+    "Make Patterns yours" card.
 Checklist version (shared doc): https://claude.ai/artifact/69itshWJ1fKM1Y9dkYhFGv
 
 ## Goal

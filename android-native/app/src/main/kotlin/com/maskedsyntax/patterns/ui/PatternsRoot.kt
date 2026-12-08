@@ -31,7 +31,10 @@ import com.maskedsyntax.patterns.data.prefs.MobileTab
 import com.maskedsyntax.patterns.ui.nav.AppNavigation
 import com.maskedsyntax.patterns.ui.nav.LocalRepository
 import com.maskedsyntax.patterns.ui.nav.StartAction
-import com.maskedsyntax.patterns.ui.onboarding.WelcomeScreen
+import com.maskedsyntax.patterns.ui.onboarding.ImmediateAccessScreen
+import com.maskedsyntax.patterns.ui.onboarding.conversation.ConversationOnboarding
+import com.maskedsyntax.patterns.ui.onboarding.conversation.OnboardingExit
+import com.maskedsyntax.patterns.data.onboarding.PatternsTool
 import com.maskedsyntax.patterns.ui.onboarding.WhatsNewScreen
 import com.maskedsyntax.patterns.ui.shell.AppLockGate
 import com.maskedsyntax.patterns.ui.theme.PatternsTheme
@@ -70,6 +73,8 @@ private fun AppFlow(container: AppContainer) {
     // The path a new user just picked, consumed once by the shell (`_pendingFirstRun`).
     var pendingPath by rememberSaveable { mutableStateOf<FirstRunPath?>(null) }
     var start by rememberSaveable { mutableStateOf(StartAction.None) }
+    var startTool by rememberSaveable { mutableStateOf<String?>(null) }
+    var immediateAccess by rememberSaveable { mutableStateOf(false) }
 
     fun begin(path: FirstRunPath, action: StartAction) {
         preferences.hasStarted = true
@@ -89,17 +94,38 @@ private fun AppFlow(container: AppContainer) {
     }
 
     when {
-        !hasStarted -> WelcomeScreen(
-            container,
-            onChoosePath = { path ->
+        !hasStarted && immediateAccess -> ImmediateAccessScreen(
+            onBack = { immediateAccess = false },
+            onChoose = { path ->
                 container.telemetry.log("onboarding.path_chosen", mapOf("path" to path.stored))
-                // Choosing a path is the last step of onboarding.
+                container.onboarding.completed = true
+                // Choosing a path is the last step of this route.
                 container.events.logOnboardingCompleted(path.stored)
                 begin(path, StartAction.FirstRunActivity)
             },
-            // Returning users with a backup skip the activity and land on Settings to import.
-            onImport = { begin(FirstRunPath.Explore, StartAction.Import) },
         )
+        !hasStarted -> ConversationOnboarding(container) { exit ->
+            when (exit) {
+                OnboardingExit.Home -> begin(FirstRunPath.Explore, StartAction.None)
+                OnboardingExit.ImmediateAccess -> immediateAccess = true
+                // Returning users with a backup skip the activity and land on Settings to import.
+                OnboardingExit.Import -> begin(FirstRunPath.Explore, StartAction.Import)
+                OnboardingExit.Support -> {
+                    startTool = PatternsTool.EmergencyToolkit.name
+                    begin(FirstRunPath.Explore, StartAction.Tool)
+                }
+                is OnboardingExit.Tool -> {
+                    // The four first-run tools keep their result screen and gentle reminder.
+                    val path = exit.tool.firstRunPath
+                    if (path != null) {
+                        begin(path, StartAction.FirstRunActivity)
+                    } else {
+                        startTool = exit.tool.name
+                        begin(FirstRunPath.Explore, StartAction.Tool)
+                    }
+                }
+            }
+        }
         !releaseSeen -> WhatsNewScreen(
             onShowHome = { markReleaseSeen(showHome = true) },
             onContinue = { markReleaseSeen(showHome = false) },
@@ -109,9 +135,20 @@ private fun AppFlow(container: AppContainer) {
             initialTab = preferences.selectedTab ?: MobileTab.Home,
             firstRunPath = pendingPath,
             start = start,
+            startTool = startTool?.let { name -> PatternsTool.entries.firstOrNull { it.name == name } },
         )
     }
 }
+
+/** The first-run activity a toolkit tool matches, so it keeps the result screen. */
+private val PatternsTool.firstRunPath: FirstRunPath?
+    get() = when (this) {
+        PatternsTool.CompulsionDelay -> FirstRunPath.Urge
+        PatternsTool.OcdTracker -> FirstRunPath.Journal
+        PatternsTool.GuidedErp -> FirstRunPath.Erp
+        PatternsTool.YbocsSelfCheck -> FirstRunPath.SelfCheck
+        else -> null
+    }
 
 @Composable
 private fun Message(title: Int, body: Int) {

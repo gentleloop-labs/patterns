@@ -59,7 +59,7 @@ class StringTableTest {
 
     @Test fun everyLanguageHasEveryEnglishKey() {
         val english = table("en").keys
-        assertEquals(712, english.size)
+        assertEquals(724, english.size)
         for (locale in LocaleResolver.SUPPORTED) assertEquals(locale, english, table(locale).keys)
     }
 

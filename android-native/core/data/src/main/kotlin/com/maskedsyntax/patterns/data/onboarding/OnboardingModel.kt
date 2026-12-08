@@ -148,8 +148,9 @@ object OnboardingQuestions {
         ),
         exclusive = setOf("unsure", "private"),
     )
+    // Optional through its own "I'd rather skip this" answer, so it shows no Skip button.
     val values = OnboardingQuestion(
-        QuestionId.Values, multi = true, optional = true,
+        QuestionId.Values, multi = true, optional = false,
         options = listOf("people", "hobbies", "present", "newExperiences", "work", "littleThings", "other", "skip"),
         exclusive = setOf("skip"),
     )

@@ -65,9 +65,13 @@ import com.maskedsyntax.patterns.ui.tracker.OcdEventScreen
 import com.maskedsyntax.patterns.data.records.OcdType
 import androidx.activity.compose.BackHandler
 import java.time.LocalDate
+import com.maskedsyntax.patterns.ui.components.showPaywall
+import com.maskedsyntax.patterns.data.onboarding.PatternsTool
+import com.maskedsyntax.patterns.ui.onboarding.conversation.proSource
+import com.maskedsyntax.patterns.ui.onboarding.conversation.route
 
 /** What the shell should open once, right after the first-run screens. */
-enum class StartAction { None, FirstRunActivity, Import }
+enum class StartAction { None, FirstRunActivity, Import, Tool }
 
 /**
  * The tabs and every screen pushed above them. A new user who picked a path on the
@@ -75,7 +79,13 @@ enum class StartAction { None, FirstRunActivity, Import }
  * completion to the result screen. Predictive back comes from [NavDisplay].
  */
 @Composable
-fun AppNavigation(container: AppContainer, initialTab: MobileTab, firstRunPath: FirstRunPath?, start: StartAction) {
+fun AppNavigation(
+    container: AppContainer,
+    initialTab: MobileTab,
+    firstRunPath: FirstRunPath?,
+    start: StartAction,
+    startTool: PatternsTool? = null,
+) {
     val backStack = rememberNavBackStack(Route.Home)
     // The selected tab lives here, so an activity screen can return to Today.
     var tab by rememberSaveable { mutableStateOf(initialTab) }
@@ -100,6 +110,11 @@ fun AppNavigation(container: AppContainer, initialTab: MobileTab, firstRunPath: 
             StartAction.None -> Unit
             // Flutter's onImport: land on a normal home, then open Settings for the import.
             StartAction.Import -> backStack.add(Route.Settings)
+            // A toolkit card from the end of onboarding; a locked Pro tool opens its paywall.
+            StartAction.Tool -> startTool?.let { tool ->
+                val source = tool.proSource
+                if (source != null && !container.preferences.proUnlocked) showPaywall(container, navigator, source) else backStack.add(tool.route())
+            }
             StartAction.FirstRunActivity -> if (firstRunPath != null && firstRunPath != FirstRunPath.Explore) {
                 container.telemetry.log("activity.started", mapOf("kind" to firstRunPath.stored))
                 if (firstRunPath == FirstRunPath.SelfCheck) container.telemetry.log("selfcheck.started")
