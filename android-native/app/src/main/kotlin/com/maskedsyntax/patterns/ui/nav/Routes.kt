@@ -25,6 +25,13 @@ sealed interface Route : NavKey {
 
     @Serializable data object Settings : Route
 
+    /** "Make Patterns yours": the onboarding questions alone, from Today's card. */
+    @Serializable data object Personalise : Route
+
+    /** Settings › Your preferences, and one answer edited from it ([question] is its stored id). */
+    @Serializable data object YourPreferences : Route
+    @Serializable data class EditPreference(val question: String) : Route
+
     /** `JournalEntryEditor` for one day, as Flutter's `yyyy-MM-dd` key. */
     @Serializable data class JournalEditor(val date: String) : Route
 

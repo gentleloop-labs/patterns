@@ -65,6 +65,7 @@ import com.maskedsyntax.patterns.ui.components.QuietCompletionSheet
 import com.maskedsyntax.patterns.ui.l10n
 import com.maskedsyntax.patterns.ui.nav.FirstRunActivityResult
 import com.maskedsyntax.patterns.ui.nav.LocalNavigator
+import com.maskedsyntax.patterns.ui.onboarding.conversation.ValuesBeforeExercise
 import com.maskedsyntax.patterns.ui.nav.LocalRepository
 import com.maskedsyntax.patterns.ui.theme.reduceMotion
 import kotlinx.coroutines.Dispatchers
@@ -208,6 +209,7 @@ fun ErpPracticeScreen(
                         PlanReview(current)
                         IntensityCard(t("anxietyBefore"), before) { before = it }
                         LabeledBox(t("duration"), formatRemaining(planned * 1000L))
+                        if (firstRunPlan == null) ValuesBeforeExercise(container)
                         Button(onClick = ::begin, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)) {
                             Text(t("start"), fontWeight = FontWeight.Bold)
                         }

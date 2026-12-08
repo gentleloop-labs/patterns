@@ -67,6 +67,9 @@ import androidx.activity.compose.BackHandler
 import java.time.LocalDate
 import com.maskedsyntax.patterns.ui.components.showPaywall
 import com.maskedsyntax.patterns.data.onboarding.PatternsTool
+import com.maskedsyntax.patterns.ui.onboarding.conversation.EditPreferenceScreen
+import com.maskedsyntax.patterns.ui.onboarding.conversation.PersonaliseScreen
+import com.maskedsyntax.patterns.ui.onboarding.conversation.YourPreferencesScreen
 import com.maskedsyntax.patterns.ui.onboarding.conversation.proSource
 import com.maskedsyntax.patterns.ui.onboarding.conversation.route
 
@@ -161,6 +164,9 @@ fun AppNavigation(
             entry<Route.Settings> {
                 SettingsScreen(container, onBack = { backStack.pop() }, onOpenDebugFunnel = { backStack.add(Route.DebugFunnel) })
             }
+            entry<Route.Personalise> { PersonaliseScreen(container, onDone = { backStack.pop() }) }
+            entry<Route.YourPreferences> { YourPreferencesScreen(container, onBack = { backStack.pop() }) }
+            entry<Route.EditPreference> { EditPreferenceScreen(container, it.question, onDone = { backStack.pop() }) }
             entry<Route.JournalEditor> { route ->
                 JournalEditorScreen(container, LocalDate.parse(route.date))
             }

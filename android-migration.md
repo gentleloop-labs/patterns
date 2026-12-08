@@ -321,8 +321,24 @@ Progress:
   - Checked on the emulator: every step, Back with a changed answer, resuming after the app
     was killed, skip-all, immediate access, the tool launch, German with dark mode at 200%
     text, landscape, and an existing install going straight to Today. Data restored after.
-  - Next: Today personalisation, the values line, Settings › Your preferences and the
-    "Make Patterns yours" card.
+- 2026-12-08: **Conversational onboarding, part 2: personalisation.**
+  - Today: a first suggestion from the answers (people who came through the questions), a
+    "Suggested for you" pair once there is activity (Pro tools tagged, opening the paywall
+    when locked), and "Make Patterns yours" for people with no answers (immediate access and
+    existing installs). Closing the card hides it for good; skipping the questions never
+    shows it.
+  - Values (`ValuesReminder`): one value on Today's greeting line about one day in three,
+    and a line before Compulsion Delay and Guided ERP start (never during the timer, never
+    in first run). Hidden on a day with an OCD entry at distress 7 or more, and when the
+    reminder is off.
+  - Settings › Your preferences: each answer with its summary, edited with the onboarding
+    question screen, the values reminder switch, and a reset that deletes the answers and
+    interests (nothing else). "Show the welcome screens" now restarts the conversation.
+  - Checked on the emulator in German and dark mode with the existing-user data, and in
+    English on a fresh install: the invite flow, suggestions, the locked Pro tool, the
+    values line, editing, the switch, reset, the hidden card after a restart, and 200%
+    text. Data restored after.
+  - Next: the onboarding paywall goes live with Play Billing (Phase 4), then iOS.
 Checklist version (shared doc): https://claude.ai/artifact/69itshWJ1fKM1Y9dkYhFGv
 
 ## Goal

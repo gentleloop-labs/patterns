@@ -73,6 +73,7 @@ import com.maskedsyntax.patterns.ui.components.SectionIntro
 import com.maskedsyntax.patterns.ui.l10n
 import com.maskedsyntax.patterns.ui.nav.FirstRunActivityResult
 import com.maskedsyntax.patterns.ui.nav.LocalNavigator
+import com.maskedsyntax.patterns.ui.onboarding.conversation.ValuesBeforeExercise
 import com.maskedsyntax.patterns.ui.nav.LocalRepository
 import com.maskedsyntax.patterns.ui.theme.reduceMotion
 import com.maskedsyntax.patterns.ui.tracker.distressColor
@@ -277,6 +278,7 @@ fun CompulsionDelayScreen(
                             )
                         }
                     }
+                    if (!firstRun) ValuesBeforeExercise(container)
                     Button(onClick = ::begin, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)) {
                         Text(l10n("delayBeginAction"), fontWeight = FontWeight.Bold)
                     }

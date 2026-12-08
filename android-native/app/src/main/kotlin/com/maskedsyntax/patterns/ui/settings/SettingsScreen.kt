@@ -395,6 +395,12 @@ fun SettingsScreen(container: AppContainer, onBack: () -> Unit, onOpenDebugFunne
                     prompt = Prompt.Language
                 }
                 RowDivider()
+                NavRow(
+                    R.drawable.ic_sparkle,
+                    l10n("onboardingText", "key" to "preferencesTitle"),
+                    l10n("onboardingText", "key" to "preferencesSubtitle"),
+                ) { navigator.open(Route.YourPreferences) }
+                RowDivider()
                 SwitchRow(R.drawable.ic_leaf, l10n("calmInsightsTitle"), l10n("calmInsightsSubtitle"), calm.value) {
                     preferences.calmInsightsEnabled = it
                     calm.value = it
@@ -459,6 +465,8 @@ fun SettingsScreen(container: AppContainer, onBack: () -> Unit, onOpenDebugFunne
                 RowDivider()
                 NavRow(R.drawable.ic_eye, l10n("settingsShowWelcomeTitle"), l10n("settingsShowWelcomeSubtitle")) {
                     preferences.hasStarted = false
+                    // The conversation starts again from its welcome; answers are kept.
+                    container.onboarding.restart()
                     show(st("welcomeScheduled"))
                 }
 

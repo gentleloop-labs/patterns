@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -73,25 +74,37 @@ import com.maskedsyntax.patterns.data.analytics.RecoveryDashboard
 import com.maskedsyntax.patterns.data.analytics.RecoveryInsights
 import com.maskedsyntax.patterns.data.analytics.RecoveryStep
 import com.maskedsyntax.patterns.data.analytics.activitySnapshot
+import com.maskedsyntax.patterns.data.onboarding.OnboardingAnswers
+import com.maskedsyntax.patterns.data.onboarding.OnboardingRecommendations
+import com.maskedsyntax.patterns.data.onboarding.PatternsTool
+import com.maskedsyntax.patterns.data.onboarding.ValuesReminder
 import com.maskedsyntax.patterns.data.prefs.FirstRunPath
 import com.maskedsyntax.patterns.data.prefs.MobileTab
 import com.maskedsyntax.patterns.data.records.DelaySession
 import com.maskedsyntax.patterns.data.records.JournalEntry
 import com.maskedsyntax.patterns.data.records.OcdType
 import com.maskedsyntax.patterns.data.records.dayKey
-import com.maskedsyntax.patterns.ui.journal.today
 import com.maskedsyntax.patterns.ui.components.ContourArt
+import com.maskedsyntax.patterns.ui.components.DoodleMascot
+import com.maskedsyntax.patterns.ui.components.DoodlePose
+import com.maskedsyntax.patterns.ui.components.showPaywall
+import com.maskedsyntax.patterns.ui.journal.today
 import com.maskedsyntax.patterns.ui.l10n
 import com.maskedsyntax.patterns.ui.nav.LocalNavigator
 import com.maskedsyntax.patterns.ui.nav.LocalRepository
 import com.maskedsyntax.patterns.ui.nav.Navigator
 import com.maskedsyntax.patterns.ui.nav.Route
-import com.maskedsyntax.patterns.ui.components.DoodleMascot
-import com.maskedsyntax.patterns.ui.components.DoodlePose
-import kotlinx.coroutines.flow.catch
+import com.maskedsyntax.patterns.ui.onboarding.conversation.AccessTag
+import com.maskedsyntax.patterns.ui.onboarding.conversation.icon
+import com.maskedsyntax.patterns.ui.onboarding.conversation.proSource
+import com.maskedsyntax.patterns.ui.onboarding.conversation.route
+import com.maskedsyntax.patterns.ui.onboarding.conversation.storedAnswers
+import com.maskedsyntax.patterns.ui.onboarding.conversation.toolLine
+import com.maskedsyntax.patterns.ui.onboarding.conversation.toolName
 import java.time.LocalTime
 import kotlin.math.abs
 import kotlin.math.roundToInt
+import kotlinx.coroutines.flow.catch
 
 /** Flutter's `_usesLargeText`: text at 150% or more stacks what sits side by side. */
 @Composable
@@ -138,6 +151,15 @@ private class TodayActions(private val container: AppContainer, private val navi
         }
     }
 
+    /** A tool suggested from onboarding answers; a locked Pro tool opens the paywall. */
+    fun tool(tool: PatternsTool, pro: Boolean) {
+        if (tool.pro && !pro) {
+            showPaywall(container, navigator, tool.proSource ?: ProEntryPoint.TodayNextStep)
+        } else {
+            navigator.open(tool.route())
+        }
+    }
+
     private fun proRequired() {
         container.events.logProFeatureTapped(ProEntryPoint.TodayNextStep)
         paywall()
@@ -165,6 +187,9 @@ fun TodayScreen(container: AppContainer, modifier: Modifier = Modifier) {
     val pro = prefs.proUnlocked
     // Bumped when the Pro card is hidden, so the card re-reads the preference.
     var proCardRevision by remember { mutableIntStateOf(0) }
+    var inviteRevision by remember { mutableIntStateOf(0) }
+    // Onboarding answers: read each time Today is shown, so edits in Your preferences apply.
+    val answers = remember { storedAnswers(container) }
 
     Column(
         modifier.fillMaxSize().verticalScroll(rememberScrollState()),
@@ -177,14 +202,30 @@ fun TodayScreen(container: AppContainer, modifier: Modifier = Modifier) {
             val snapshot = data ?: return@Column
             val metrics = remember(snapshot) { RecoveryInsights.metrics(snapshot) }
             val streak = metrics.practiceStreakDays
-            Header(streak = if (snapshot.hasActivity && !calm && streak > 0) streak else null, onSettings = actions::settings)
+            val valuesLine = valuesLineFor(container, snapshot, inviteRevision)
+            Header(
+                streak = if (snapshot.hasActivity && !calm && streak > 0) streak else null,
+                valuesLine = valuesLine,
+                onSettings = actions::settings,
+            )
+            val invite: @Composable () -> Unit = {
+                if (showInvite(container, inviteRevision)) {
+                    InviteCard(
+                        onOpen = { navigator.open(Route.Personalise) },
+                        onHide = {
+                            container.onboarding.inviteDismissed = true
+                            inviteRevision++
+                        },
+                    )
+                }
+            }
             if (snapshot.hasActivity) {
-                Established(snapshot, calm, pro, actions, showProCard(container, pro, proCardRevision)) {
+                Established(snapshot, calm, pro, actions, showProCard(container, pro, proCardRevision), answers, invite) {
                     prefs.proCardDismissedUntil = System.currentTimeMillis() + 7L * 24 * 60 * 60 * 1000
                     proCardRevision++
                 }
             } else {
-                FirstRun(snapshot, prefs.firstRunPath, pro, actions)
+                FirstRun(snapshot, prefs.firstRunPath, pro, actions, answers, invite)
             }
         }
     }
@@ -194,6 +235,25 @@ fun TodayScreen(container: AppContainer, modifier: Modifier = Modifier) {
 private fun showProCard(container: AppContainer, pro: Boolean, @Suppress("UNUSED_PARAMETER") revision: Int): Boolean {
     val prefs = container.preferences
     return !pro && prefs.meaningfulActionCount >= 2 && System.currentTimeMillis() >= prefs.proCardDismissedUntil
+}
+
+/**
+ * "Make Patterns yours": for people with no onboarding answers (immediate access, or installs
+ * from before the conversation), until hidden. Not for people who chose to skip the questions.
+ */
+private fun showInvite(container: AppContainer, @Suppress("UNUSED_PARAMETER") revision: Int): Boolean {
+    val onboarding = container.onboarding
+    return !onboarding.inviteDismissed && !onboarding.skippedPersonalisation &&
+        container.healthProfile.isEmpty && container.productInterests.interests.isEmpty()
+}
+
+/** The values line for Today's greeting, or null (most days). */
+@Composable
+private fun valuesLineFor(container: AppContainer, data: ActivitySnapshot, @Suppress("UNUSED_PARAMETER") revision: Int): String? {
+    val profile = container.healthProfile
+    val value = ValuesReminder.forToday(profile.shownValues(), profile.valuesRemindersEnabled, today(), ValuesReminder.highDistressOn(data, today()))
+        ?: return null
+    return l10n("onboardingValuesLine", "value" to l10n("onboardingValueShort", "value" to value))
 }
 
 // region Header
@@ -216,7 +276,7 @@ private fun greetingPose(hour: Int): DoodlePose = when {
 
 /** The concept's header: settings at the top, the greeting large, Flutter's encouragement under it. */
 @Composable
-private fun Header(streak: Int?, onSettings: () -> Unit) {
+private fun Header(streak: Int?, valuesLine: String?, onSettings: () -> Unit) {
     Column(Modifier.padding(horizontal = 4.dp)) {
         Row(Modifier.fillMaxWidth().padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
             Spacer(Modifier.weight(1f))
@@ -248,7 +308,7 @@ private fun Header(streak: Int?, onSettings: () -> Unit) {
                     modifier = Modifier.semantics { heading() },
                 )
                 Spacer(Modifier.height(6.dp))
-                Text(l10n("todayEncouragement"), style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(valuesLine ?: l10n("todayEncouragement"), style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
             // With large text the greeting needs the whole width.
             if (LocalDensity.current.fontScale <= 1.3f) {
@@ -283,6 +343,8 @@ private fun Established(
     pro: Boolean,
     actions: TodayActions,
     showProCard: Boolean,
+    answers: OnboardingAnswers,
+    invite: @Composable () -> Unit,
     onHideProCard: () -> Unit,
 ) {
     if (calm) {
@@ -301,6 +363,16 @@ private fun Established(
         practicedToday = RecoveryInsights.practicedToday(data),
     )
     NextStepCard(step.copy(), eyebrow = l10n("todayNextStep")) { actions.nextStep(step, pro) }
+    invite()
+    val suggested = remember(answers, pro) { OnboardingRecommendations.suggestions(answers, pro) }
+    if (suggested.isNotEmpty()) {
+        SectionHeader(l10n("onboardingText", "key" to "suggestedTitle"))
+        Column {
+            suggested.forEachIndexed { i, tool ->
+                ToolSuggestionRow(tool, pro, actions, divider = i < suggested.lastIndex)
+            }
+        }
+    }
     if (showProCard) ProCard(onClick = actions::paywall, onHide = onHideProCard)
 
     SectionHeader(l10n("todayContinuePractice"), l10n("todaySeeAllAction"), actions::erp)
@@ -315,9 +387,20 @@ private fun Established(
 }
 
 @Composable
-private fun FirstRun(data: ActivitySnapshot, path: FirstRunPath?, pro: Boolean, actions: TodayActions) {
-    // The suggestion echoes what the person picked on the welcome screen.
-    when (path) {
+private fun FirstRun(
+    data: ActivitySnapshot,
+    path: FirstRunPath?,
+    pro: Boolean,
+    actions: TodayActions,
+    answers: OnboardingAnswers,
+    invite: @Composable () -> Unit,
+) {
+    val personalised = (path == null || path == FirstRunPath.Explore) && answers.values.any { it.isNotEmpty() }
+    // The suggestion echoes what the person picked on the welcome screen, or their onboarding answers.
+    if (personalised) {
+        val tool = remember(answers) { OnboardingRecommendations.hero(answers) }
+        NextStepCard(NextStepCopy(toolName(tool), toolLine(tool), l10n("todayOpenAction"))) { actions.tool(tool, pro) }
+    } else when (path) {
         FirstRunPath.Journal -> NextStepCard(
             NextStepCopy(l10n("todayFirstJournalTitle"), l10n("todayFirstJournalBody"), l10n("journalNewEntryAction")),
             onClick = actions::track,
@@ -332,6 +415,7 @@ private fun FirstRun(data: ActivitySnapshot, path: FirstRunPath?, pro: Boolean, 
         )
     }
 
+    invite()
     SectionHeader(l10n("todayChooseActivity"))
     Column {
         ActionRow(R.drawable.ic_edit, l10n("todayWriteSomethingTitle"), l10n("todayWriteSomethingBody"), actions::track)
@@ -770,6 +854,57 @@ private fun ActionRow(@DrawableRes icon: Int, title: String, body: String, onCli
             Icon(painterResource(R.drawable.ic_chevron_right), contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         if (divider) HorizontalDivider(Modifier.padding(start = 64.dp), color = MaterialTheme.colorScheme.outlineVariant)
+    }
+}
+
+/** A "Suggested for you" row: the tool, what it does, and a Pro tag when it is locked. */
+@Composable
+private fun ToolSuggestionRow(tool: PatternsTool, pro: Boolean, actions: TodayActions, divider: Boolean) {
+    Column {
+        Row(
+            Modifier.fillMaxWidth().clickable { actions.tool(tool, pro) }.padding(horizontal = 4.dp, vertical = 12.dp)
+                .semantics(mergeDescendants = true) {},
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            IconChip(tool.icon, MaterialTheme.colorScheme.secondaryContainer, MaterialTheme.colorScheme.secondary, size = 44.dp)
+            Spacer(Modifier.width(16.dp))
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Text(toolName(tool), style = MaterialTheme.typography.titleMedium)
+                Text(toolLine(tool), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                if (tool.pro && !pro) AccessTag(pro = true, modifier = Modifier.padding(top = 4.dp))
+            }
+            Icon(painterResource(R.drawable.ic_chevron_right), contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+        if (divider) HorizontalDivider(Modifier.padding(start = 64.dp), color = MaterialTheme.colorScheme.outlineVariant)
+    }
+}
+
+/** "Make Patterns yours": opens the onboarding questions; hidden for good once closed. */
+@Composable
+private fun InviteCard(onOpen: () -> Unit, onHide: () -> Unit) {
+    Surface(color = MaterialTheme.colorScheme.surfaceContainerLow, shape = MaterialTheme.shapes.large) {
+        Column(Modifier.fillMaxWidth().padding(start = 20.dp, end = 8.dp, top = 8.dp, bottom = 16.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    l10n("onboardingText", "key" to "inviteTitle"),
+                    style = MaterialTheme.typography.titleMedium,
+                    modifier = Modifier.weight(1f).padding(top = 8.dp).semantics { heading() },
+                )
+                IconButton(onClick = onHide) {
+                    Icon(painterResource(R.drawable.ic_close), contentDescription = l10n("closeAction"))
+                }
+            }
+            Text(
+                l10n("onboardingText", "key" to "inviteBody"),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(end = 12.dp),
+            )
+            Spacer(Modifier.height(12.dp))
+            TextButton(onClick = onOpen, modifier = Modifier.offset(x = (-12).dp)) {
+                Text(l10n("onboardingText", "key" to "inviteAction"))
+            }
+        }
     }
 }
 
