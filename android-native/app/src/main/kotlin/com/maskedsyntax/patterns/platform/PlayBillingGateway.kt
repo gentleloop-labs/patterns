@@ -190,7 +190,10 @@ class PlayBillingGateway(
             when (purchase.purchaseState) {
                 Purchase.PurchaseState.PENDING -> if (outcome == null) outcome = PurchaseOutcome.Pending
                 Purchase.PurchaseState.PURCHASED -> {
-                    val acceptable = ProPurchase.isAcceptable(purchase.packageName, purchase.products, purchased = true, token = purchase.purchaseToken)
+                    // Google's signature as well: a faked Play answer can't make one. An unsigned
+                    // purchase is never unlocked or acknowledged, and counts as not owned.
+                    val acceptable = ProPurchase.isAcceptable(purchase.packageName, purchase.products, purchased = true, token = purchase.purchaseToken) &&
+                        ProPurchase.isSignedByPlay(purchase.originalJson, purchase.signature)
                     if (!acceptable) {
                         if (outcome == null) outcome = PurchaseOutcome.Failed
                         continue
