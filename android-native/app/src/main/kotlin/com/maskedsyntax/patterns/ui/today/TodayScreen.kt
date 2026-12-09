@@ -298,8 +298,8 @@ private fun Header(streak: Int?, valuesLine: String?, onSettings: () -> Unit) {
                 }
                 Spacer(Modifier.width(Keylines.IconButtonInset))
             }
-            // The glyph, not the touch target, sits on the margin, like a top app bar action.
-            IconButton(onClick = onSettings, modifier = Modifier.offset(x = Keylines.IconButtonInset)) {
+            // On the cards' inner keyline, in line with their chevrons and close buttons.
+            IconButton(onClick = onSettings, modifier = Modifier.padding(end = Keylines.Card - Keylines.IconButtonInset)) {
                 Icon(painterResource(R.drawable.ic_settings), contentDescription = l10n("settingsTitle"))
             }
         }
@@ -318,8 +318,8 @@ private fun Header(streak: Int?, valuesLine: String?, onSettings: () -> Unit) {
             if (LocalDensity.current.fontScale <= 1.3f) {
                 Spacer(Modifier.width(12.dp))
                 val pose = greetingPose(hour)
-                // The figure, not its transparent canvas, ends on the margin.
-                DoodleMascot(pose, height = 84.dp, modifier = Modifier.offset(x = pose.trailingInset(84.dp)))
+                // The figure, not its transparent canvas, ends on the same inner keyline as settings.
+                DoodleMascot(pose, height = 84.dp, modifier = Modifier.padding(end = Keylines.Card).offset(x = pose.trailingInset(84.dp)))
             }
         }
     }
