@@ -179,7 +179,8 @@ private fun SupportCard(onOpen: (Tool) -> Unit) {
                 Text(
                     l10n("recoveryImmediateHelpTitle"),
                     style = MaterialTheme.typography.headlineSmall,
-                    modifier = Modifier.padding(end = if (stack) 0.dp else 96.dp, bottom = 8.dp).semantics { heading() },
+                    // As tall as the contour art, so the tiles start below it.
+                    modifier = Modifier.heightIn(min = if (stack) 0.dp else 56.dp).padding(end = if (stack) 0.dp else 96.dp, bottom = 8.dp).semantics { heading() },
                 )
                 SupportTile(supportTools.first(), Modifier.fillMaxWidth()) { onOpen(supportTools.first()) }
                 val rest = supportTools.drop(1)

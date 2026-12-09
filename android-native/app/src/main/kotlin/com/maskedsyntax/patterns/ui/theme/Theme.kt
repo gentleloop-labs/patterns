@@ -15,6 +15,7 @@ import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -86,15 +87,22 @@ private val PatternsShapes = Shapes(
 )
 
 /**
- * Roboto (the system font), M3's type scale, with the concept's weights: screen titles at
- * 36 medium, section headings at 20 semibold.
+ * Roboto (the system font) with the Flutter app's heading sizes, so the native app keeps the
+ * proportions people know: M3's default headings run 7 to 33% larger. Body and label sizes
+ * already match M3. Weights follow the concept: screen titles medium, section headings semibold.
  */
 private val PatternsTypography = Typography().let { base ->
+    fun TextStyle.sized(size: Float, height: Float) = copy(fontSize = size.sp, lineHeight = (size * height).sp)
     base.copy(
-        displaySmall = base.displaySmall.copy(fontWeight = FontWeight.Medium),
-        headlineMedium = base.headlineMedium.copy(fontWeight = FontWeight.Medium),
-        headlineSmall = base.headlineSmall.copy(fontWeight = FontWeight.Medium),
-        titleLarge = base.titleLarge.copy(fontSize = 20.sp, lineHeight = 26.sp, fontWeight = FontWeight.SemiBold),
+        displayLarge = base.displayLarge.sized(56f, 1.05f),
+        displayMedium = base.displayMedium.sized(44f, 1.08f),
+        displaySmall = base.displaySmall.sized(34f, 1.12f).copy(fontWeight = FontWeight.Medium),
+        headlineLarge = base.headlineLarge.sized(28f, 1.18f),
+        headlineMedium = base.headlineMedium.sized(22f, 1.22f).copy(fontWeight = FontWeight.Medium),
+        headlineSmall = base.headlineSmall.sized(18f, 1.25f).copy(fontWeight = FontWeight.Medium),
+        titleLarge = base.titleLarge.sized(17f, 1.3f).copy(fontWeight = FontWeight.SemiBold),
+        titleMedium = base.titleMedium.sized(15f, 1.35f),
+        titleSmall = base.titleSmall.sized(13f, 1.4f),
     )
 }
 
