@@ -24,8 +24,12 @@ import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.RoundRect
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.clipPath
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.material3.LocalMinimumInteractiveComponentSize
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.unit.Dp
 
 /**
  * Material's single-choice segmented row with one highlight behind it that slides to the
@@ -59,27 +63,25 @@ fun SlidingSegments(
         last.intValue = selected
     }
     val fill = MaterialTheme.colorScheme.primaryContainer
-    // Segments are drawn at least 40dp tall but take 48dp, Android's minimum touch target,
-    // centred in it. The highlight covers only the drawn part: the row's height when that is
-    // over 48dp, otherwise the label's line plus Material's padding (at least 40dp).
-    val label = with(LocalDensity.current) { MaterialTheme.typography.labelLarge.lineHeight.toDp() } + 16.dp
-    Box(modifier) {
-        if (selected >= 0) {
-            Box(
-                Modifier.matchParentSize().drawBehind {
-                    val touch = 48.dp.toPx()
-                    val drawn = if (size.height > touch + 0.5f) size.height else maxOf(40.dp.toPx(), label.toPx()).coerceAtMost(size.height)
-                    val top = (size.height - drawn) / 2
+    // Material pads each segment out to a 48dp touch target around its drawn pill, so the
+    // drawn height can't be read from the row. Here the row is laid out at its drawn height
+    // (taps near it still count: Compose widens small touch targets to 48dp) and centred in
+    // at least 48dp, as before. The highlight then fills the row exactly, whatever its height.
+    Box(modifier.heightIn(min = 48.dp), contentAlignment = Alignment.Center) {
+        CompositionLocalProvider(LocalMinimumInteractiveComponentSize provides Dp.Unspecified) {
+            SingleChoiceSegmentedButtonRow(
+                rowModifier.fillMaxWidth().drawBehind {
+                    if (selected < 0) return@drawBehind
                     val pill = Path().apply {
-                        addRoundRect(RoundRect(0f, top, size.width, top + drawn, CornerRadius(drawn / 2)))
+                        addRoundRect(RoundRect(0f, 0f, size.width, size.height, CornerRadius(size.height / 2)))
                     }
                     val width = size.width / count
                     clipPath(pill) {
-                        drawRect(fill, topLeft = Offset(position * width, top), size = Size(width, drawn))
+                        drawRect(fill, topLeft = Offset(position * width, 0f), size = Size(width, size.height))
                     }
                 },
+                content = content,
             )
         }
-        SingleChoiceSegmentedButtonRow(rowModifier.fillMaxWidth(), content = content)
     }
 }
