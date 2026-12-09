@@ -130,11 +130,15 @@ fun rememberRevealWindow(key: String?): Boolean {
     return open
 }
 
-/** A light haptic tick for a slider passing a step; call it with whether the value changed. */
+/**
+ * A haptic tick for a slider passing a step; call it with whether the value changed. The same
+ * tick as the pickers: the "frequent" tick meant for scrubbing is too faint on many phones to
+ * feel, and the sliders here have at most 20 steps.
+ */
 @Composable
 fun rememberStepTick(): (changed: Boolean) -> Unit {
     val haptics = LocalHapticFeedback.current
-    return remember(haptics) { { changed -> if (changed) haptics.performHapticFeedback(HapticFeedbackType.SegmentFrequentTick) } }
+    return remember(haptics) { { changed -> if (changed) haptics.performHapticFeedback(HapticFeedbackType.SegmentTick) } }
 }
 
 /** True while a screen's first arrival plays: charts inside it draw themselves in. */
