@@ -184,31 +184,35 @@ fun AppNavigation(
             entry<Route.ErpExercises> { ErpExercisesScreen(container) }
             entry<Route.ErpPlanEditor> { ErpPlanEditorScreen(it.id) }
             entry<Route.ErpPractice> { ErpPracticeScreen(container, it.planId) }
-            entry<Route.ExposureHierarchy> { ExposureHierarchyScreen(container) }
-            entry<Route.ExposureHierarchyBuilder> { ExposureHierarchyBuilderScreen(container) }
-            entry<Route.ExposureHierarchyDetail> { ExposureHierarchyDetailScreen(container, it.id) }
-            entry<Route.ExposureReflection> { ExposureReflectionScreen(container) }
-            entry<Route.ExposureReflectionEdit> { ExposureReflectionEditScreen() }
+            entry<Route.ExposureHierarchy> { ProOnly(container, ProEntryPoint.ExposureHierarchy, { backStack.pop() }) { ExposureHierarchyScreen(container) } }
+            entry<Route.ExposureHierarchyBuilder> { ProOnly(container, ProEntryPoint.ExposureHierarchy, { backStack.pop() }) { ExposureHierarchyBuilderScreen(container) } }
+            entry<Route.ExposureHierarchyDetail> { ProOnly(container, ProEntryPoint.ExposureHierarchy, { backStack.pop() }) { ExposureHierarchyDetailScreen(container, it.id) } }
+            entry<Route.ExposureReflection> { ProOnly(container, ProEntryPoint.ReflectionJournal, { backStack.pop() }) { ExposureReflectionScreen(container) } }
+            entry<Route.ExposureReflectionEdit> { ProOnly(container, ProEntryPoint.ReflectionJournal, { backStack.pop() }) { ExposureReflectionEditScreen() } }
             entry<Route.EmergencyToolkit> { EmergencyToolkitScreen(container) }
             entry<Route.Breathing> { BreathingScreen() }
             entry<Route.CopingLibrary> { CopingLibraryScreen(container) }
-            entry<Route.RecoveryMetrics> { RecoveryMetricsScreen(container) }
-            entry<Route.UrgeSurf> { UrgeSurfScreen(container) }
-            entry<Route.UrgeSurfFlow> { UrgeSurfFlowScreen(it.record) }
-            entry<Route.ExposureMaterials> { ExposureMaterialsScreen(container, it.stepId, it.hierarchyId) }
-            entry<Route.ExposureMaterialEdit> { ExposureMaterialEditScreen(container, it.type, it.stepId, it.hierarchyId) }
-            entry<Route.StructuredPrograms> { StructuredProgramsScreen(container) }
-            entry<Route.ProgramDetail> { ProgramDetailScreen(container, it.programId, it.enrollmentId) }
-            entry<Route.ActionPlanner> { ActionPlannerScreen(container) }
-            entry<Route.ActionPlanEdit> { ActionPlanEditScreen() }
-            entry<Route.ImplementationIntentions> { ImplementationIntentionsScreen(container) }
-            entry<Route.ImplementationIntentionEdit> { ImplementationIntentionEditScreen() }
-            entry<Route.ResponsePrevention> { ResponsePreventionScreen(container) }
-            entry<Route.ResponsePreventionLog> { ResponsePreventionLogScreen() }
-            entry<Route.UncertaintyTraining> { UncertaintyTrainingScreen(container) }
-            entry<Route.UncertaintyPractice> { UncertaintyPracticeScreen(it.id) }
-            entry<Route.BehavioralExperiments> { BehavioralExperimentsScreen(container) }
-            entry<Route.BehavioralExperimentEdit> { BehavioralExperimentEditScreen(it.id) }
+            entry<Route.RecoveryMetrics> { ProOnly(container, ProEntryPoint.RecoveryMetrics, { backStack.pop() }) { RecoveryMetricsScreen(container) } }
+            entry<Route.UrgeSurf> { ProOnly(container, ProEntryPoint.UrgeSurfing, { backStack.pop() }) { UrgeSurfScreen(container) } }
+            // The emergency toolkit's surf keeps no record and stays free.
+            entry<Route.UrgeSurfFlow> { route ->
+                if (route.record) ProOnly(container, ProEntryPoint.UrgeSurfing, { backStack.pop() }) { UrgeSurfFlowScreen(true) }
+                else UrgeSurfFlowScreen(false)
+            }
+            entry<Route.ExposureMaterials> { ProOnly(container, ProEntryPoint.ExposureMaterials, { backStack.pop() }) { ExposureMaterialsScreen(container, it.stepId, it.hierarchyId) } }
+            entry<Route.ExposureMaterialEdit> { ProOnly(container, ProEntryPoint.ExposureMaterials, { backStack.pop() }) { ExposureMaterialEditScreen(container, it.type, it.stepId, it.hierarchyId) } }
+            entry<Route.StructuredPrograms> { ProOnly(container, ProEntryPoint.StructuredPrograms, { backStack.pop() }) { StructuredProgramsScreen(container) } }
+            entry<Route.ProgramDetail> { ProOnly(container, ProEntryPoint.StructuredPrograms, { backStack.pop() }) { ProgramDetailScreen(container, it.programId, it.enrollmentId) } }
+            entry<Route.ActionPlanner> { ProOnly(container, ProEntryPoint.ActionPlanner, { backStack.pop() }) { ActionPlannerScreen(container) } }
+            entry<Route.ActionPlanEdit> { ProOnly(container, ProEntryPoint.ActionPlanner, { backStack.pop() }) { ActionPlanEditScreen() } }
+            entry<Route.ImplementationIntentions> { ProOnly(container, ProEntryPoint.ImplementationIntentions, { backStack.pop() }) { ImplementationIntentionsScreen(container) } }
+            entry<Route.ImplementationIntentionEdit> { ProOnly(container, ProEntryPoint.ImplementationIntentions, { backStack.pop() }) { ImplementationIntentionEditScreen() } }
+            entry<Route.ResponsePrevention> { ProOnly(container, ProEntryPoint.ResponsePrevention, { backStack.pop() }) { ResponsePreventionScreen(container) } }
+            entry<Route.ResponsePreventionLog> { ProOnly(container, ProEntryPoint.ResponsePrevention, { backStack.pop() }) { ResponsePreventionLogScreen() } }
+            entry<Route.UncertaintyTraining> { ProOnly(container, ProEntryPoint.UncertaintyTraining, { backStack.pop() }) { UncertaintyTrainingScreen(container) } }
+            entry<Route.UncertaintyPractice> { ProOnly(container, ProEntryPoint.UncertaintyTraining, { backStack.pop() }) { UncertaintyPracticeScreen(it.id) } }
+            entry<Route.BehavioralExperiments> { ProOnly(container, ProEntryPoint.BehavioralExperiments, { backStack.pop() }) { BehavioralExperimentsScreen(container) } }
+            entry<Route.BehavioralExperimentEdit> { ProOnly(container, ProEntryPoint.BehavioralExperiments, { backStack.pop() }) { BehavioralExperimentEditScreen(it.id) } }
             entry<Route.Paywall> { route ->
                 PaywallScreen(container, ProEntryPoint.fromWire(route.source), onClose = { backStack.pop() })
             }
@@ -219,6 +223,17 @@ fun AppNavigation(
         },
     )
     }
+}
+
+/**
+ * A Pro screen, shown only with Pro. Every way in already checks first; this is the last
+ * check, for a back stack Android restores after Pro was refunded, or an entry point that
+ * forgets. Without Pro it shows that tool's paywall in its place, and buying there shows
+ * the tool.
+ */
+@Composable
+private fun ProOnly(container: AppContainer, source: ProEntryPoint, onClose: () -> Unit, content: @Composable () -> Unit) {
+    if (container.proUnlocked) content() else PaywallScreen(container, source, onClose)
 }
 
 private fun NavBackStack<NavKey>.pop() {
