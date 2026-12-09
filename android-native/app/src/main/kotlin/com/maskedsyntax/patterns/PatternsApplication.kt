@@ -84,7 +84,7 @@ class AppContainer(private val app: Application) {
     /** Re-reads the flag after something rewrote preferences directly (wipe, import). */
     fun refreshPro() { proState.value = preferences.proUnlocked }
 
-    val purchases: PurchaseGateway = PlayBillingGateway(app, preferences, scope) { proState.value = true }
+    val purchases: PurchaseGateway = PlayBillingGateway(app, preferences, scope) { proState.value = it }
     val review = PlayReview(ReviewSessions(flutterPreferences), events)
 
     /**

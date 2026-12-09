@@ -17,4 +17,18 @@ class ProPurchaseTest {
         assertFalse(ProPurchase.isAcceptable(ProPurchase.PACKAGE_NAME, pro, purchased = false, token = "t"))
         assertFalse(ProPurchase.isAcceptable(ProPurchase.PACKAGE_NAME, pro, purchased = true, token = " "))
     }
+
+    @Test fun aRefundedPurchaseTurnsProOff() {
+        assertTrue(ProPurchase.shouldRevoke(unlocked = true, owned = false, pending = false, unlockedSinceQuery = false))
+    }
+
+    @Test fun proStaysWhileOwnedPendingOrJustBought() {
+        assertFalse(ProPurchase.shouldRevoke(unlocked = true, owned = true, pending = false, unlockedSinceQuery = false))
+        assertFalse(ProPurchase.shouldRevoke(unlocked = true, owned = false, pending = true, unlockedSinceQuery = false))
+        assertFalse(ProPurchase.shouldRevoke(unlocked = true, owned = false, pending = false, unlockedSinceQuery = true))
+    }
+
+    @Test fun nothingToTurnOffWhenProIsOff() {
+        assertFalse(ProPurchase.shouldRevoke(unlocked = false, owned = false, pending = false, unlockedSinceQuery = false))
+    }
 }

@@ -32,15 +32,18 @@ import kotlin.coroutines.resume
 
 /**
  * `ProService` on Google Play Billing: one non-consumable, [ProPurchase.PRODUCT_ID]. An
- * accepted purchase sets `proUnlocked` first and is then acknowledged; the flag is the offline
- * cache and is never cleared because the store is unreachable. `backend/play-rtdn` stays the
- * backup acknowledger.
+ * accepted purchase sets `proUnlocked` first and is then acknowledged. The flag is the offline
+ * cache: it is never cleared because the store is unreachable or answers with an error, but a
+ * successful check that finds no Pro purchase (refunded or revoked) turns it off. Unlike
+ * Flutter's `ProService`, which only ever turned it on. `backend/play-rtdn` stays the backup
+ * acknowledger.
  */
 class PlayBillingGateway(
     private val app: Application,
     private val preferences: AppPreferences,
     private val scope: CoroutineScope,
-    private val onUnlocked: () -> Unit,
+    /** Pro was turned on (true) or off after a refund (false). */
+    private val onChanged: (Boolean) -> Unit,
 ) : PurchaseGateway, PurchasesUpdatedListener {
     private val client = BillingClient.newBuilder(app)
         .setListener(this)
@@ -51,6 +54,8 @@ class PlayBillingGateway(
     @Volatile private var product: ProductDetails? = null
     @Volatile private var waiting: CompletableDeferred<PurchaseOutcome>? = null
     @Volatile private var lastReconcile: Instant? = null
+    /** When Pro was last unlocked ([System.nanoTime]), so an older check can't undo it. */
+    @Volatile private var unlockedAt: Long = Long.MIN_VALUE
 
     override val isAvailable: Boolean by lazy {
         runCatching { app.packageManager.getPackageInfo(PLAY_STORE, 0); true }.getOrDefault(false)
@@ -147,13 +152,27 @@ class PlayBillingGateway(
 
     override suspend fun restore(): PurchaseOutcome {
         if (!isAvailable || !connect()) return PurchaseOutcome.Failed
+        val started = System.nanoTime()
         val (result, purchases) = suspendCancellableCoroutine { continuation ->
             val params = QueryPurchasesParams.newBuilder().setProductType(BillingClient.ProductType.INAPP).build()
             client.queryPurchasesAsync(params) { result, list -> if (continuation.isActive) continuation.resume(result to list) }
         }
         if (result.responseCode != BillingResponseCode.OK) return PurchaseOutcome.Failed
         lastReconcile = Instant.now()
-        return handle(purchases, restored = true) ?: PurchaseOutcome.NotFound
+        val outcome = handle(purchases, restored = true)
+        // Play answered: this is the account's full list. No accepted Pro purchase in it, and
+        // none pending, means it was refunded or revoked.
+        val revoke = ProPurchase.shouldRevoke(
+            unlocked = preferences.proUnlocked,
+            owned = outcome == PurchaseOutcome.Restored,
+            pending = outcome == PurchaseOutcome.Pending,
+            unlockedSinceQuery = unlockedAt - started > 0,
+        )
+        if (revoke) {
+            preferences.proUnlocked = false
+            onChanged(false)
+        }
+        return outcome ?: PurchaseOutcome.NotFound
     }
 
     override suspend fun reconcile(force: Boolean) {
@@ -176,8 +195,9 @@ class PlayBillingGateway(
                         if (outcome == null) outcome = PurchaseOutcome.Failed
                         continue
                     }
+                    unlockedAt = System.nanoTime()
                     preferences.proUnlocked = true
-                    onUnlocked()
+                    onChanged(true)
                     if (!purchase.isAcknowledged) acknowledge(purchase.purchaseToken)
                     outcome = if (restored) PurchaseOutcome.Restored else PurchaseOutcome.Purchased
                 }
