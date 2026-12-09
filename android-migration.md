@@ -600,3 +600,11 @@ data model covers every user. Repeat the check on a real device in Phase 1.
 What's New and the update notification now describe the native Android 2.0 release
 (`whatsNew20Android*` keys, drafted in all locales; release id `patterns_2_0`, as on iOS).
 The 1.10 keys stay for Flutter. Stale "stand-in" comments in `Routes.kt` removed.
+
+## Release build check (2026-12-09)
+
+`bundleRelease` failed in R8: play:review-ktx refers to
+`com.google.android.gms.common.annotation.NoNullnessRewrite`, which it doesn't ship.
+Added a `-dontwarn` rule. Signed 2.0.0 (100) bundle smoke-tested as a release APK on the
+emulator: onboarding with the Pro step, paywall, journal autosave, restore after the
+process was killed, every tab, Settings and Your preferences. No crashes.
