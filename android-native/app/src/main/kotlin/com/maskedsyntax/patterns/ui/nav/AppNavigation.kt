@@ -17,6 +17,7 @@ import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
+import com.maskedsyntax.patterns.ui.theme.reduceMotion
 import com.maskedsyntax.patterns.AppContainer
 import com.maskedsyntax.patterns.BuildConfig
 import com.maskedsyntax.patterns.data.prefs.FirstRunPath
@@ -128,9 +129,13 @@ fun AppNavigation(
     }
 
     CompositionLocalProvider(LocalNavigator provides navigator) {
+    val animate = !reduceMotion()
     NavDisplay(
         backStack = backStack,
         onBack = { backStack.pop() },
+        transitionSpec = forwardMotion(animate),
+        popTransitionSpec = backMotion(animate),
+        predictivePopTransitionSpec = predictiveBackMotion(animate),
         entryDecorators = listOf(
             rememberSaveableStateHolderNavEntryDecorator(),
             rememberViewModelStoreNavEntryDecorator(),
