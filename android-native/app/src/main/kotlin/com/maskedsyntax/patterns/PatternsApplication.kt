@@ -44,8 +44,8 @@ class PatternsApplication : Application() {
     val container by lazy { AppContainer(this) }
 }
 
-/** `currentReleaseId` in lib/app_preferences.dart: the release the What's New screen describes. */
-const val CURRENT_RELEASE_ID = "patterns_1_10"
+/** The release the What's New screen describes; the same id as iOS 2.0 (`AppRelease.currentID`). */
+const val CURRENT_RELEASE_ID = "patterns_2_0"
 
 /** Process-wide services. Everything persists in Flutter's files and keys. */
 class AppContainer(private val app: Application) {

@@ -44,8 +44,7 @@ sealed interface Route : NavKey {
     /** `CompulsionDelayFlow`, ported with the free tools (Phase 3 step 7). */
     @Serializable data object CompulsionDelay : Route
 
-    // The next-step destinations on Today. Stand-ins until their screens are ported
-    // (the self-check and ERP practice in step 7, the Pro tools in step 8).
+    // The next-step destinations on Today: the Y-BOCS self-check and the ERP exercises.
     @Serializable data object SelfCheck : Route
     @Serializable data object ErpExercises : Route
 
@@ -106,8 +105,7 @@ sealed interface Route : NavKey {
     /** `BehavioralExperimentEditScreen`: a new experiment, or the outcome of experiment [id]. */
     @Serializable data class BehavioralExperimentEdit(val id: Long? = null) : Route
 
-    /** The Pro purchase. A stand-in until billing lands in Phase 4. */
-    /** [source] is a [com.maskedsyntax.patterns.data.analytics.ProEntryPoint] wire name. */
+    /** The Pro paywall. [source] is a [com.maskedsyntax.patterns.data.analytics.ProEntryPoint] wire name. */
     @Serializable data class Paywall(val source: String) : Route
 
     /** `DebugFunnelScreen`: debug builds only. */

@@ -167,7 +167,7 @@ class ReminderReceiver : BroadcastReceiver() {
             }
             Reminders.RELEASE_ID -> {
                 container.reminders.cancelUpdateAnnouncement()
-                Quad(Reminders.UPDATES_CHANNEL, strings.string("updateAnnouncementTitle"), strings.string("updateAnnouncementBody"), NotificationCompat.PRIORITY_DEFAULT)
+                Quad(Reminders.UPDATES_CHANNEL, strings.string("whatsNew20AndroidAnnouncementTitle"), strings.string("whatsNew20AndroidAnnouncementBody"), NotificationCompat.PRIORITY_DEFAULT)
             }
             Reminders.PAUSE_TIMER_ID, Reminders.ERP_TIMER_ID -> Quad(
                 Reminders.PRACTICE_TIMER_CHANNEL,

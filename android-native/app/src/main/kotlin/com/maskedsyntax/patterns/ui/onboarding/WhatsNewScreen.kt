@@ -63,31 +63,31 @@ fun WhatsNewScreen(onShowHome: () -> Unit, onContinue: () -> Unit) {
                     }
                     Spacer(Modifier.size(24.dp))
                     Text(
-                        l10n("whatsNewTitle"),
+                        l10n("whatsNew20AndroidTitle"),
                         style = MaterialTheme.typography.headlineLarge,
                         color = colors.onPrimaryContainer,
                         modifier = Modifier.semantics { heading() },
                     )
                     Spacer(Modifier.size(12.dp))
-                    Text(l10n("whatsNewBody"), style = MaterialTheme.typography.bodyLarge, color = colors.onPrimaryContainer)
+                    Text(l10n("whatsNew20AndroidBody"), style = MaterialTheme.typography.bodyLarge, color = colors.onPrimaryContainer)
                 }
             }
             Spacer(Modifier.size(16.dp))
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                Feature(R.drawable.ic_check_circle, l10n("whatsNewLanguagesTitle"), l10n("whatsNewLanguagesBody"))
-                Feature(R.drawable.ic_layers, l10n("whatsNewPrivateTitle"), l10n("whatsNewPrivateBody"))
-                Feature(R.drawable.ic_heart, l10n("whatsNewReportsTitle"), l10n("whatsNewReportsBody"))
+                Feature(R.drawable.ic_check_circle, l10n("whatsNew20AndroidNativeTitle"), l10n("whatsNew20AndroidNativeBody"))
+                Feature(R.drawable.ic_layers, l10n("whatsNew20AndroidSettingsTitle"), l10n("whatsNew20AndroidSettingsBody"))
+                Feature(R.drawable.ic_heart, l10n("whatsNew20AndroidPersonaliseTitle"), l10n("whatsNew20AndroidPersonaliseBody"))
             }
             Spacer(Modifier.size(22.dp))
             Button(onClick = onShowHome, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
-                Text(l10n("whatsNewExploreAction"), fontWeight = FontWeight.SemiBold)
+                Text(l10n("whatsNew20ExploreAction"), fontWeight = FontWeight.SemiBold)
             }
             TextButton(onClick = onContinue, modifier = Modifier.fillMaxWidth().padding(top = 4.dp)) {
                 Text(l10n("continueToPatternsAction"), fontWeight = FontWeight.SemiBold)
             }
             Spacer(Modifier.size(14.dp))
             Text(
-                l10n("whatsNewNotificationNote"),
+                l10n("whatsNew20AndroidNote"),
                 style = MaterialTheme.typography.bodySmall,
                 color = colors.onSurfaceVariant,
                 textAlign = TextAlign.Center,

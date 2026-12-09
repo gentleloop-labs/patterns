@@ -594,3 +594,9 @@ data model covers every user. Repeat the check on a real device in Phase 1.
 ## Open questions
 
 (none right now)
+
+## Android 2.0 What's New (2026-12-09)
+
+What's New and the update notification now describe the native Android 2.0 release
+(`whatsNew20Android*` keys, drafted in all locales; release id `patterns_2_0`, as on iOS).
+The 1.10 keys stay for Flutter. Stale "stand-in" comments in `Routes.kt` removed.
