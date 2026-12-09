@@ -108,6 +108,9 @@ import java.time.LocalTime
 import kotlin.math.abs
 import kotlin.math.roundToInt
 import kotlinx.coroutines.flow.catch
+import com.maskedsyntax.patterns.ui.components.TabTitle
+import com.maskedsyntax.patterns.ui.components.CollapsedTabBar
+import com.maskedsyntax.patterns.ui.components.titleScrolledAway
 
 /** Flutter's `_usesLargeText`: text at 150% or more stacks what sits side by side. */
 @Composable
@@ -194,8 +197,10 @@ fun TodayScreen(container: AppContainer, modifier: Modifier = Modifier) {
     // Onboarding answers: read each time Today is shown, so edits in Your preferences apply.
     val answers = remember { storedAnswers(container) }
 
+    val scroll = rememberScrollState()
+    Box(modifier.fillMaxSize()) {
     Column(
-        modifier.fillMaxSize().verticalScroll(rememberScrollState()),
+        Modifier.fillMaxSize().verticalScroll(scroll),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Column(
@@ -231,6 +236,10 @@ fun TodayScreen(container: AppContainer, modifier: Modifier = Modifier) {
                 FirstRun(snapshot, prefs.firstRunPath, pro, actions, answers, invite)
             }
         }
+    }
+    // Settings stays reachable once the greeting has scrolled away; no title, as a pinned
+    // "Good evening" would read oddly.
+    CollapsedTabBar(visible = scroll.titleScrolledAway(), title = null) { SettingsAction(actions::settings) }
     }
 }
 
@@ -277,51 +286,57 @@ private fun greetingPose(hour: Int): DoodlePose = when {
     else -> DoodlePose.Rest
 }
 
-/** The concept's header: settings at the top, the greeting large, Flutter's encouragement under it. */
+/**
+ * The greeting large with settings on its line, directly under the status bar; Flutter's
+ * encouragement (or a values line) under it, with Doodle beside that.
+ */
 @Composable
 private fun Header(streak: Int?, valuesLine: String?, onSettings: () -> Unit) {
+    val hour = remember { LocalTime.now().hour }
     Column {
-        Row(Modifier.fillMaxWidth().padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-            Spacer(Modifier.weight(1f))
-            if (streak != null) {
-                val label = l10n("recoveryMetricsDayStreak", "days" to streak)
-                Surface(
-                    shape = CircleShape,
-                    color = MaterialTheme.colorScheme.primaryContainer,
-                    modifier = Modifier.heightIn(min = 40.dp).clearAndSetSemantics { contentDescription = label },
-                ) {
-                    Row(Modifier.padding(horizontal = 14.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Icon(painterResource(R.drawable.ic_sparkle), contentDescription = null, Modifier.size(18.dp), tint = MaterialTheme.colorScheme.primary)
-                        Spacer(Modifier.width(6.dp))
-                        Text("$streak", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold)
-                    }
-                }
-                Spacer(Modifier.width(Keylines.IconButtonInset))
-            }
-            // On the cards' inner keyline, in line with their chevrons and close buttons.
-            IconButton(onClick = onSettings, modifier = Modifier.padding(end = Keylines.Card - Keylines.IconButtonInset)) {
-                Icon(painterResource(R.drawable.ic_settings), contentDescription = l10n("settingsTitle"))
-            }
+        TabTitle(greeting(hour)) {
+            if (streak != null) StreakChip(streak)
+            SettingsAction(onSettings)
         }
-        val hour = remember { LocalTime.now().hour }
-        Row(Modifier.padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-            Column(Modifier.weight(1f)) {
-                Text(
-                    greeting(hour),
-                    style = MaterialTheme.typography.displaySmall,
-                    modifier = Modifier.semantics { heading() },
-                )
-                Spacer(Modifier.height(6.dp))
-                Text(valuesLine ?: l10n("todayEncouragement"), style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            }
-            // With large text the greeting needs the whole width.
+        Row(Modifier.padding(top = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+            Text(
+                valuesLine ?: l10n("todayEncouragement"),
+                style = MaterialTheme.typography.bodyLarge,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.weight(1f),
+            )
+            // With large text the line needs the whole width.
             if (LocalDensity.current.fontScale <= 1.3f) {
                 Spacer(Modifier.width(12.dp))
                 val pose = greetingPose(hour)
-                // The figure, not its transparent canvas, ends on the same inner keyline as settings.
+                // The figure, not its transparent canvas, ends on the inner keyline, under settings.
                 DoodleMascot(pose, height = 84.dp, modifier = Modifier.padding(end = Keylines.Card).offset(x = pose.trailingInset(84.dp)))
             }
         }
+    }
+}
+
+@Composable
+private fun StreakChip(streak: Int) {
+    val label = l10n("recoveryMetricsDayStreak", "days" to streak)
+    Surface(
+        shape = CircleShape,
+        color = MaterialTheme.colorScheme.primaryContainer,
+        modifier = Modifier.heightIn(min = 40.dp).clearAndSetSemantics { contentDescription = label },
+    ) {
+        Row(Modifier.padding(horizontal = 14.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+            Icon(painterResource(R.drawable.ic_sparkle), contentDescription = null, Modifier.size(18.dp), tint = MaterialTheme.colorScheme.primary)
+            Spacer(Modifier.width(6.dp))
+            Text("$streak", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold)
+        }
+    }
+}
+
+/** Settings, on the cards' inner keyline, in line with their chevrons, close buttons and Doodle. */
+@Composable
+private fun SettingsAction(onClick: () -> Unit) {
+    IconButton(onClick = onClick, modifier = Modifier.padding(start = 4.dp, end = Keylines.Card)) {
+        Icon(painterResource(R.drawable.ic_settings), contentDescription = l10n("settingsTitle"))
     }
 }
 

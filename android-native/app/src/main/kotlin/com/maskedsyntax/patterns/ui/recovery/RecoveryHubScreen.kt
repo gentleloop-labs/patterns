@@ -54,6 +54,9 @@ import com.maskedsyntax.patterns.ui.nav.LocalNavigator
 import com.maskedsyntax.patterns.ui.nav.Route
 import com.maskedsyntax.patterns.ui.theme.Keylines
 import com.maskedsyntax.patterns.ui.theme.screenMargin
+import com.maskedsyntax.patterns.ui.components.TabTitle
+import com.maskedsyntax.patterns.ui.components.CollapsedTabBar
+import com.maskedsyntax.patterns.ui.components.titleScrolledAway
 
 /** `_Stage`: the ERP journey stages the tools are grouped into, in the order a user goes. */
 private enum class Stage(val id: String) { Assess("assess"), Plan("plan"), Practice("practice"), Review("review") }
@@ -128,14 +131,15 @@ fun RecoveryHubScreen(container: AppContainer, modifier: Modifier = Modifier) {
         navigator.open(tool.route)
     }
 
+    val scroll = rememberScrollState()
     BoxWithConstraints(modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
         val twoColumns = maxWidth >= 840.dp
         Column(
             Modifier.widthIn(max = if (twoColumns) 1040.dp else 640.dp).fillMaxWidth()
-                .verticalScroll(rememberScrollState())
-                .padding(start = screenMargin(), end = screenMargin(), top = 56.dp, bottom = 32.dp),
+                .verticalScroll(scroll)
+                .padding(start = screenMargin(), end = screenMargin(), bottom = 32.dp),
         ) {
-            Text(l10n("recoveryTitle"), style = MaterialTheme.typography.displaySmall, modifier = Modifier.semantics { heading() })
+            TabTitle(l10n("recoveryTitle"))
             Spacer(Modifier.height(8.dp))
             Text(l10n("recoverySubtitle"), style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
             Spacer(Modifier.height(24.dp))
@@ -150,6 +154,7 @@ fun RecoveryHubScreen(container: AppContainer, modifier: Modifier = Modifier) {
                 for (stage in stages) StageSection(stage, pro, ::open)
             }
         }
+        CollapsedTabBar(visible = scroll.titleScrolledAway(), title = l10n("recoveryTitle"))
     }
 }
 

@@ -85,6 +85,10 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import com.maskedsyntax.patterns.ui.theme.Keylines
 import com.maskedsyntax.patterns.ui.theme.screenMargin
+import com.maskedsyntax.patterns.ui.components.TabTitle
+import com.maskedsyntax.patterns.ui.components.CollapsedTabBar
+import com.maskedsyntax.patterns.ui.components.titleScrolledAway
+import androidx.compose.foundation.lazy.rememberLazyListState
 
 /** A stored type this build doesn't know shows as an obsession. */
 internal fun OcdEntry.kind(): OcdType = ocdType ?: OcdType.Obsession
@@ -117,14 +121,12 @@ fun OcdTrackerScreen(modifier: Modifier = Modifier) {
 
     fun add() = navigator.open(Route.OcdEvent())
 
-    LazyColumn(modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 96.dp)) {
+    val list = rememberLazyListState()
+    Box(modifier.fillMaxSize()) {
+    LazyColumn(Modifier.fillMaxSize(), state = list, contentPadding = PaddingValues(bottom = 96.dp)) {
         item(key = "header") {
-            Column(Modifier.padding(start = screenMargin(), end = screenMargin(), top = 56.dp)) {
-                Text(
-                    l10n("trackerTitle"),
-                    style = MaterialTheme.typography.displaySmall,
-                    modifier = Modifier.semantics { heading() },
-                )
+            Column(Modifier.padding(horizontal = screenMargin())) {
+                TabTitle(l10n("trackerTitle"))
                 Spacer(Modifier.height(20.dp))
                 FilterBar(filter, onChange = { filter = it })
                 Spacer(Modifier.height(16.dp))
@@ -167,6 +169,8 @@ fun OcdTrackerScreen(modifier: Modifier = Modifier) {
                 }
             }
         }
+    }
+    CollapsedTabBar(visible = list.titleScrolledAway(), title = l10n("trackerTitle"))
     }
 
     deleting?.let { id ->

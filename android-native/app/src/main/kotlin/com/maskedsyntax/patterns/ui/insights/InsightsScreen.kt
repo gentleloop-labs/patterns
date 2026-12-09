@@ -98,6 +98,10 @@ import kotlinx.coroutines.flow.map
 import kotlin.math.abs
 import kotlin.math.roundToInt
 import com.maskedsyntax.patterns.ui.theme.Keylines
+import com.maskedsyntax.patterns.ui.components.TabTitle
+import com.maskedsyntax.patterns.ui.components.CollapsedTabBar
+import com.maskedsyntax.patterns.ui.components.titleScrolledAway
+import androidx.compose.foundation.lazy.staggeredgrid.rememberLazyStaggeredGridState
 
 private enum class InsightTab(val key: String) {
     Overview("insightsOverviewTab"),
@@ -163,17 +167,20 @@ fun InsightsScreen(container: AppContainer, modifier: Modifier = Modifier) {
         }
     }
 
+    var exporting by rememberSaveable { mutableStateOf(false) }
+    val grid = rememberLazyStaggeredGridState()
     BoxWithConstraints(modifier.fillMaxSize()) {
         val columns = if (maxWidth >= 840.dp) 2 else 1
         LazyVerticalStaggeredGrid(
             columns = StaggeredGridCells.Fixed(columns),
+            state = grid,
             contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 32.dp),
             horizontalArrangement = Arrangement.spacedBy(16.dp),
             verticalItemSpacing = 16.dp,
             modifier = Modifier.fillMaxSize(),
         ) {
             item(key = "header", span = StaggeredGridItemSpan.FullLine) {
-                Header(range, onRange = { range = it }, tab, onTab = { tab = it })
+                Header(range, onRange = { range = it }, tab, onTab = { tab = it }, onExport = { exporting = true })
             }
             when (state) {
                 Snapshot.Loading -> item(key = "loading", span = StaggeredGridItemSpan.FullLine) {
@@ -201,6 +208,16 @@ fun InsightsScreen(container: AppContainer, modifier: Modifier = Modifier) {
                 }
             }
         }
+        CollapsedTabBar(visible = grid.titleScrolledAway(), title = l10n("insightsTitle")) { ExportAction { exporting = true } }
+    }
+    if (exporting) {
+        val initial = when (range) {
+            RecoveryInsights.Range.Seven -> ReportRange.Seven
+            RecoveryInsights.Range.Thirty -> ReportRange.Thirty
+            RecoveryInsights.Range.Ninety -> ReportRange.Ninety
+            RecoveryInsights.Range.Year -> ReportRange.Year
+        }
+        ExportReportSheet(initial, onDismiss = { exporting = false })
     }
 }
 
@@ -261,34 +278,22 @@ private fun Header(
     onRange: (RecoveryInsights.Range) -> Unit,
     tab: InsightTab,
     onTab: (InsightTab) -> Unit,
+    onExport: () -> Unit,
 ) {
-    var exporting by rememberSaveable { mutableStateOf(false) }
-    Column(Modifier.padding(top = 56.dp)) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(
-                l10n("insightsTitle"),
-                style = MaterialTheme.typography.displaySmall,
-                modifier = Modifier.weight(1f).semantics { heading() },
-            )
-            // Flutter's export button: the report sheet, starting from the range shown here.
-            // The glyph, not the touch target, ends on the margin.
-            IconButton(onClick = { exporting = true }, modifier = Modifier.offset(x = Keylines.IconButtonInset)) {
-                Icon(painterResource(R.drawable.ic_report), contentDescription = l10n("insightsExportReport"))
-            }
-        }
+    Column {
+        TabTitle(l10n("insightsTitle")) { ExportAction(onExport) }
         Spacer(Modifier.height(20.dp))
         RangePicker(range, onRange)
         Spacer(Modifier.height(16.dp))
         TabBar(tab, onTab)
     }
-    if (exporting) {
-        val initial = when (range) {
-            RecoveryInsights.Range.Seven -> ReportRange.Seven
-            RecoveryInsights.Range.Thirty -> ReportRange.Thirty
-            RecoveryInsights.Range.Ninety -> ReportRange.Ninety
-            RecoveryInsights.Range.Year -> ReportRange.Year
-        }
-        ExportReportSheet(initial, onDismiss = { exporting = false })
+}
+
+/** Flutter's export button: the report sheet, starting from the range shown here. */
+@Composable
+private fun ExportAction(onClick: () -> Unit) {
+    IconButton(onClick = onClick) {
+        Icon(painterResource(R.drawable.ic_report), contentDescription = l10n("insightsExportReport"))
     }
 }
 

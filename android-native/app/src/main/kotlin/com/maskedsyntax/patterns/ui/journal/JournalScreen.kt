@@ -96,6 +96,10 @@ import java.time.ZoneOffset
 import com.maskedsyntax.patterns.ui.theme.Keylines
 import com.maskedsyntax.patterns.ui.theme.screenMargin
 import androidx.compose.ui.platform.LocalDensity
+import com.maskedsyntax.patterns.ui.components.TabTitle
+import com.maskedsyntax.patterns.ui.components.CollapsedTabBar
+import com.maskedsyntax.patterns.ui.components.titleScrolledAway
+import androidx.compose.foundation.lazy.rememberLazyListState
 
 /** Today in local time. */
 fun today(): LocalDate = LocalDate.now()
@@ -135,7 +139,9 @@ fun JournalScreen(modifier: Modifier = Modifier) {
     // Back closes the search first, like Cancel.
     BackHandler(enabled = searching) { query = ""; searching = false }
 
-    LazyColumn(modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 96.dp)) {
+    val list = rememberLazyListState()
+    Box(modifier.fillMaxSize()) {
+    LazyColumn(Modifier.fillMaxSize(), state = list, contentPadding = PaddingValues(bottom = 96.dp)) {
         item(key = "header") {
             if (searching) {
                 SearchField(query, onQueryChange = { query = it }, onCancel = { query = ""; searching = false })
@@ -196,6 +202,10 @@ fun JournalScreen(modifier: Modifier = Modifier) {
         }
     }
 
+    CollapsedTabBar(visible = !searching && list.titleScrolledAway(), title = l10n("journalTitle")) {
+        JournalActions(onSearch = { searching = true }, onPickDate = { pickingDate = true })
+    }
+    }
     if (pickingDate) {
         PickDateDialog(today, onDismiss = { pickingDate = false }, onPick = { pickingDate = false; open(it) })
     }
@@ -213,26 +223,24 @@ fun JournalScreen(modifier: Modifier = Modifier) {
 
 @Composable
 private fun Header(dates: Dates, today: LocalDate, onSearch: () -> Unit, onPickDate: () -> Unit) {
-    Column(Modifier.padding(start = screenMargin(), end = screenMargin() - Keylines.IconButtonInset, top = 8.dp)) {
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
-            IconButton(onClick = onSearch) {
-                Icon(painterResource(R.drawable.ic_search), contentDescription = l10n("journalSearchAction"))
-            }
-            IconButton(onClick = onPickDate) {
-                Icon(painterResource(R.drawable.ic_calendar), contentDescription = l10n("journalChooseDateAction"))
-            }
-        }
-        Text(
-            l10n("journalTitle"),
-            style = MaterialTheme.typography.displaySmall,
-            modifier = Modifier.padding(top = 8.dp).semantics { heading() },
-        )
+    Column(Modifier.padding(horizontal = screenMargin())) {
+        TabTitle(l10n("journalTitle")) { JournalActions(onSearch, onPickDate) }
         Text(
             dates.monthYear(today),
             style = MaterialTheme.typography.titleMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.padding(top = 4.dp),
         )
+    }
+}
+
+@Composable
+private fun JournalActions(onSearch: () -> Unit, onPickDate: () -> Unit) {
+    IconButton(onClick = onSearch) {
+        Icon(painterResource(R.drawable.ic_search), contentDescription = l10n("journalSearchAction"))
+    }
+    IconButton(onClick = onPickDate) {
+        Icon(painterResource(R.drawable.ic_calendar), contentDescription = l10n("journalChooseDateAction"))
     }
 }
 
