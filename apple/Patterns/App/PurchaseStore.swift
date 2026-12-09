@@ -9,7 +9,9 @@ import StoreKit
 /// the Flutter app does, so a paying user is never locked out because the
 /// store is unreachable. The cache is granted only from a store-signed
 /// transaction, and cleared only when the store explicitly revokes the
-/// purchase (a refund) and no other valid Pro entitlement remains. Purchases
+/// purchase (a refund) and no other valid Pro entitlement remains, whether
+/// the refund arrives while the app runs or is found at the next launch or
+/// return to the foreground. Purchases
 /// made by the Flutter build are ordinary App Store transactions, so StoreKit
 /// 2 sees them too.
 @MainActor
@@ -55,15 +57,22 @@ final class PurchaseStore {
         }
     }
 
-    /// Grants Pro if the device holds a valid store-signed entitlement.
-    /// Reads StoreKit's local copy, so it needs no network and never prompts.
-    /// A missing entitlement never clears the cache: the store may simply
-    /// not have synced. Throttled to every 15 minutes, as in Flutter.
+    /// Grants Pro if the device holds a valid store-signed entitlement, and
+    /// clears it if the store has explicitly revoked the purchase (a refund
+    /// made while the app was not running, which `Transaction.updates` does
+    /// not reliably replay). Reads StoreKit's local copy, so it needs no
+    /// network and never prompts. A merely missing entitlement never clears
+    /// the cache: the store may simply not have synced. Throttled to every
+    /// 15 minutes, as in Flutter.
     func reconcile(force: Bool = false) async {
         let now = Date()
         if !force, let last = lastReconciliation, now.timeIntervalSince(last) < 15 * 60 { return }
         lastReconciliation = now
-        if await hasProEntitlement() { setUnlocked(true) }
+        if await hasProEntitlement() {
+            setUnlocked(true)
+        } else if await isProRevoked() {
+            setUnlocked(false)
+        }
     }
 
     // MARK: Pro
@@ -158,6 +167,16 @@ final class PurchaseStore {
             }
         }
         return false
+    }
+
+    /// True only when the latest store-signed Pro transaction carries a
+    /// revocation date. No transaction, or an unverified one, is not proof
+    /// of a refund.
+    private func isProRevoked() async -> Bool {
+        guard case let .verified(transaction)? = await Transaction.latest(for: Self.proProductID) else {
+            return false
+        }
+        return transaction.revocationDate != nil
     }
 
     private func setUnlocked(_ unlocked: Bool) {

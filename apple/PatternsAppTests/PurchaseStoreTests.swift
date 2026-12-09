@@ -89,6 +89,33 @@ final class PurchaseStoreTests: XCTestCase {
         XCTAssertEqual(prefs.bool(PreferenceKey.proUnlocked), false)
     }
 
+    /// A refund made while the app was closed is found at the next launch:
+    /// the cached unlock is cleared even though no update is delivered to a
+    /// running listener.
+    func testRefundWhileClosedRevokesAtLaunch() async throws {
+        try await requireTestSession()
+        try await session.buyProduct(identifier: PurchaseStore.proProductID)
+        let transaction = try XCTUnwrap(session.allTransactions().first { $0.productIdentifier == PurchaseStore.proProductID })
+        try session.refundTransaction(identifier: transaction.identifier)
+        // The test session applies the refund asynchronously; on a real
+        // device it is already in StoreKit's local copy by the next launch.
+        var refunded = false
+        let deadline = ContinuousClock.now + .seconds(10)
+        while !refunded, ContinuousClock.now < deadline {
+            if case let .verified(latest)? = await Transaction.latest(for: PurchaseStore.proProductID) {
+                refunded = latest.revocationDate != nil
+            }
+            if !refunded { try? await Task.sleep(for: .milliseconds(100)) }
+        }
+        XCTAssertTrue(refunded, "StoreKit never reported the refund")
+
+        let (store, prefs) = makeStore(cached: true)
+        XCTAssertTrue(store.proUnlocked)
+        await store.reconcile(force: true)
+        XCTAssertFalse(store.proUnlocked)
+        XCTAssertEqual(prefs.bool(PreferenceKey.proUnlocked), false)
+    }
+
     /// An existing entitlement found at launch unlocks Pro, as after a
     /// reinstall or a wipe.
     func testLaunchReconciliationGrantsExistingEntitlement() async throws {
