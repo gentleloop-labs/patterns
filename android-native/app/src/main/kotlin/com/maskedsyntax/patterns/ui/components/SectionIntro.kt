@@ -29,6 +29,7 @@ import com.maskedsyntax.patterns.data.l10n.StringTable
 import com.maskedsyntax.patterns.data.prefs.AppPreferences
 import com.maskedsyntax.patterns.ui.LocalStrings
 import com.maskedsyntax.patterns.ui.theme.reduceMotion
+import com.maskedsyntax.patterns.ui.theme.Keylines
 
 /** `_recoveryToolForSection`: section ids whose copy is a tool's title and subtitle. */
 private val recoveryToolForSection = mapOf(
@@ -80,7 +81,7 @@ fun SectionIntro(id: String, preferences: AppPreferences, modifier: Modifier = M
             shape = MaterialTheme.shapes.large,
             modifier = Modifier.fillMaxWidth().padding(bottom = 18.dp),
         ) {
-            Column(Modifier.padding(start = 18.dp, end = 10.dp, top = 16.dp, bottom = 4.dp)) {
+            Column(Modifier.padding(start = Keylines.Card, end = Keylines.Card, top = Keylines.Card, bottom = 4.dp)) {
                 for (point in points) {
                     Row(Modifier.padding(end = 8.dp, bottom = 4.dp), horizontalArrangement = Arrangement.Start) {
                         Box(

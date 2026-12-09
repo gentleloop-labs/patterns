@@ -67,6 +67,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.time.ZoneId
 import kotlin.math.roundToInt
+import com.maskedsyntax.patterns.ui.theme.Keylines
 
 private fun StringTable.experiment(key: String) = string("behavioralExperimentText", "key" to key)
 
@@ -286,7 +287,7 @@ fun BehavioralExperimentEditScreen(id: Long?) {
                     val current = existing
                     if (current != null) {
                         Surface(color = MaterialTheme.colorScheme.surfaceContainerLow, shape = MaterialTheme.shapes.extraLarge, modifier = Modifier.fillMaxWidth()) {
-                            Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+                            Column(Modifier.padding(Keylines.Card), verticalArrangement = Arrangement.spacedBy(14.dp)) {
                                 LabeledBlock(strings.experiment("predictedLabel"), current.fearPrediction.orEmpty())
                                 LabeledBlock(strings.experiment("testActionLabel"), current.experiment.orEmpty())
                             }
@@ -315,7 +316,7 @@ private fun ConfidenceCard(value: Int, percent: String, onChange: (Int) -> Unit)
     val question = strings.experiment("confidenceQuestion")
     val spoken = strings.string("behavioralExperimentConfidence", "percent" to percent)
     Surface(color = MaterialTheme.colorScheme.surfaceContainerLow, shape = MaterialTheme.shapes.large, modifier = Modifier.fillMaxWidth()) {
-        Column(Modifier.padding(start = 18.dp, end = 18.dp, top = 18.dp, bottom = 8.dp)) {
+        Column(Modifier.padding(start = Keylines.Card, end = Keylines.Card, top = Keylines.Card, bottom = 8.dp)) {
             if (stacksControls()) {
                 Text(question, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
                 Text(spoken, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)

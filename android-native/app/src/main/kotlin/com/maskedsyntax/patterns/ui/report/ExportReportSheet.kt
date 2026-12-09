@@ -67,6 +67,7 @@ import java.time.ZoneOffset
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import com.maskedsyntax.patterns.ui.theme.screenMargin
 
 private enum class DateField { Start, End }
 
@@ -140,7 +141,7 @@ fun ExportReportSheet(initialRange: ReportRange = ReportRange.Thirty, onDismiss:
 
     ModalBottomSheet(onDismissRequest = onDismiss, sheetState = sheetState) {
         Column(
-            Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 24.dp).padding(bottom = 24.dp),
+            Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = screenMargin()).padding(bottom = 24.dp),
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(

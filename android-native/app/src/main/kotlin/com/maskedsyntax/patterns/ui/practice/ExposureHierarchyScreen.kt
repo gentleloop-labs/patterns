@@ -70,6 +70,7 @@ import com.maskedsyntax.patterns.data.records.ExposureStepStatus
 import com.maskedsyntax.patterns.data.records.stepStatus
 import com.maskedsyntax.patterns.ui.LocalStrings
 import com.maskedsyntax.patterns.data.l10n.StringTable
+import com.maskedsyntax.patterns.ui.theme.Keylines
 import com.maskedsyntax.patterns.ui.components.SectionIntro
 import com.maskedsyntax.patterns.ui.l10n
 import com.maskedsyntax.patterns.ui.nav.LocalNavigator
@@ -85,6 +86,7 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import com.maskedsyntax.patterns.ui.theme.screenMargin
 
 /** The five OCD tracks' hierarchy themes, as the builder suggests them (`ocdTracks`). */
 internal val ocdTrackKeys = listOf("contamination", "checking", "harm", "relationship", "justRight")
@@ -584,7 +586,7 @@ internal fun ToolPage(title: String, subtitle: String?, modifier: Modifier = Mod
     Box(modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
         Column(
             Modifier.widthIn(max = 640.dp).fillMaxWidth().verticalScroll(rememberScrollState())
-                .padding(horizontal = 20.dp).padding(bottom = 112.dp),
+                .padding(horizontal = screenMargin()).padding(bottom = 112.dp),
         ) {
             IconButton(onClick = navigator::back, modifier = Modifier.padding(top = 8.dp).offset(x = (-12).dp)) {
                 Icon(painterResource(R.drawable.ic_back), contentDescription = l10n("backAction"))
@@ -618,20 +620,20 @@ internal fun ToolMuted(text: String) {
 @Composable
 internal fun ToolEmpty(pose: DoodlePose, title: String, body: String, action: String?, onAction: () -> Unit) {
     Surface(color = MaterialTheme.colorScheme.surfaceContainerLow, shape = MaterialTheme.shapes.extraLarge, modifier = Modifier.fillMaxWidth()) {
-        Column(Modifier.padding(24.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Column(Modifier.padding(Keylines.Card), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             val words: @Composable () -> Unit = {
                 Text(title, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, modifier = Modifier.semantics { heading() })
                 Spacer(Modifier.height(10.dp))
                 Text(body, style = MaterialTheme.typography.bodyLarge)
             }
             if (LocalDensity.current.fontScale > 1.3f) {
-                DoodleMascot(pose, height = 80.dp)
+                DoodleMascot(pose, height = 80.dp, modifier = Modifier.offset(x = -pose.leadingInset(80.dp)))
                 Column { words() }
             } else {
                 Row(verticalAlignment = Alignment.Top) {
                     Column(Modifier.weight(1f)) { words() }
                     Spacer(Modifier.width(16.dp))
-                    DoodleMascot(pose, height = 88.dp)
+                    DoodleMascot(pose, height = 88.dp, modifier = Modifier.offset(x = pose.trailingInset(88.dp)))
                 }
             }
             if (action != null) {
@@ -647,7 +649,7 @@ internal fun ToolEmpty(pose: DoodlePose, title: String, body: String, action: St
 @Composable
 internal fun ConfirmSheet(title: String, body: String, keep: String, confirm: String, onDismiss: () -> Unit, onConfirm: () -> Unit) {
     ModalBottomSheet(onDismissRequest = onDismiss) {
-        Column(Modifier.fillMaxWidth().navigationBarsPadding().padding(start = 24.dp, end = 24.dp, bottom = 24.dp)) {
+        Column(Modifier.fillMaxWidth().navigationBarsPadding().padding(start = screenMargin(), end = screenMargin(), bottom = 24.dp)) {
             Text(title, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, modifier = Modifier.semantics { heading() })
             Spacer(Modifier.height(10.dp))
             Text(body, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)

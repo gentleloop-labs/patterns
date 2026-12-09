@@ -87,6 +87,8 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.time.ZoneId
+import com.maskedsyntax.patterns.ui.theme.Keylines
+import com.maskedsyntax.patterns.ui.theme.screenMargin
 
 private enum class YbocsStage { Intro, Checklist, Severity, Results }
 
@@ -292,7 +294,7 @@ fun YbocsScreen(onFirstRunDone: (() -> Unit)? = null, onBack: (() -> Unit)? = nu
                         shape = MaterialTheme.shapes.large,
                         modifier = Modifier.fillMaxWidth(),
                     ) {
-                        Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                        Column(Modifier.padding(Keylines.Card), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 Icon(painterResource(R.drawable.ic_heart), contentDescription = null, tint = MaterialTheme.colorScheme.secondary)
                                 Spacer(Modifier.width(10.dp))
@@ -334,18 +336,18 @@ private fun Paged(
                 gapSize = 0.dp,
                 drawStopIndicator = {},
                 trackColor = MaterialTheme.colorScheme.surfaceContainerHighest,
-                modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 12.dp).height(6.dp).clearAndSetSemantics {},
+                modifier = Modifier.fillMaxWidth().padding(horizontal = screenMargin(), vertical = 12.dp).height(6.dp).clearAndSetSemantics {},
             )
         }
         Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.TopCenter) {
             Column(
-                Modifier.widthIn(max = 640.dp).fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 16.dp),
+                Modifier.widthIn(max = 640.dp).fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = screenMargin(), vertical = 16.dp),
                 verticalArrangement = FormSpacing,
             ) { content() }
         }
         HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
         Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-            Box(Modifier.widthIn(max = 640.dp).fillMaxWidth().padding(horizontal = 20.dp, vertical = 12.dp)) { bottom() }
+            Box(Modifier.widthIn(max = 640.dp).fillMaxWidth().padding(horizontal = screenMargin(), vertical = 12.dp)) { bottom() }
         }
     }
 }
@@ -553,7 +555,7 @@ private fun SeverityCard(severity: YbocsSeverity, total: Int) {
         border = BorderStroke(1.dp, color.copy(alpha = 0.35f)),
         modifier = Modifier.fillMaxWidth().clearAndSetSemantics { contentDescription = summary },
     ) {
-        Column(Modifier.padding(22.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Column(Modifier.padding(Keylines.Card), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             @OptIn(ExperimentalLayoutApi::class)
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp), itemVerticalAlignment = Alignment.Bottom) {
                 Text("$total", fontSize = 56.sp, fontWeight = FontWeight.Bold, color = color, lineHeight = 56.sp)
@@ -622,7 +624,7 @@ private fun CardTitle(text: String) {
 @Composable
 private fun SoftCard(spacing: androidx.compose.ui.unit.Dp = 14.dp, content: @Composable () -> Unit) {
     Surface(color = MaterialTheme.colorScheme.surfaceContainerLow, shape = MaterialTheme.shapes.large, modifier = Modifier.fillMaxWidth()) {
-        Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(spacing)) { content() }
+        Column(Modifier.padding(Keylines.Card), verticalArrangement = Arrangement.spacedBy(spacing)) { content() }
     }
 }
 

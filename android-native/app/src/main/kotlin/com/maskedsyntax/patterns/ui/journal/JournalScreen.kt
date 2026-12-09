@@ -93,6 +93,8 @@ import kotlinx.coroutines.withContext
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneOffset
+import com.maskedsyntax.patterns.ui.theme.Keylines
+import com.maskedsyntax.patterns.ui.theme.screenMargin
 
 /** Today in local time. */
 fun today(): LocalDate = LocalDate.now()
@@ -157,7 +159,7 @@ fun JournalScreen(modifier: Modifier = Modifier) {
                 Text(
                     l10n("journalLoadError"),
                     textAlign = TextAlign.Center,
-                    modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 48.dp)
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = screenMargin(), vertical = 48.dp)
                         .semantics { liveRegion = LiveRegionMode.Polite },
                 )
             }
@@ -210,7 +212,7 @@ fun JournalScreen(modifier: Modifier = Modifier) {
 
 @Composable
 private fun Header(dates: Dates, today: LocalDate, onSearch: () -> Unit, onPickDate: () -> Unit) {
-    Column(Modifier.padding(start = 20.dp, end = 8.dp, top = 8.dp)) {
+    Column(Modifier.padding(start = screenMargin(), end = screenMargin() - Keylines.IconButtonInset, top = 8.dp)) {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
             IconButton(onClick = onSearch) {
                 Icon(painterResource(R.drawable.ic_search), contentDescription = l10n("journalSearchAction"))
@@ -325,7 +327,7 @@ private fun TodayEntryRow(dates: Dates, today: LocalDate, onClick: () -> Unit) {
         color = MaterialTheme.colorScheme.primaryContainer,
         modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp).semantics { contentDescription = hint },
     ) {
-        Row(Modifier.padding(20.dp), verticalAlignment = Alignment.CenterVertically) {
+        Row(Modifier.padding(Keylines.Card), verticalAlignment = Alignment.CenterVertically) {
             Icon(painterResource(R.drawable.ic_edit), contentDescription = null, tint = MaterialTheme.colorScheme.primary)
             Text(
                 l10n("journalTodayEntry"),
@@ -356,7 +358,7 @@ private fun EntryRow(
         Modifier
             .fillMaxWidth()
             .combinedClickable(onClick = onOpen, onClickLabel = hint, onLongClick = onClear, onLongClickLabel = clearLabel)
-            .padding(horizontal = 20.dp),
+            .padding(horizontal = screenMargin()),
     ) {
         Text(
             dates.weekdayMonthDay(date, today),

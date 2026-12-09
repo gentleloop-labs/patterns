@@ -63,6 +63,7 @@ import com.maskedsyntax.patterns.ui.onboarding.ContentMaxWidth
 import com.maskedsyntax.patterns.ui.onboarding.FillOrScrollColumn
 import com.maskedsyntax.patterns.ui.theme.reduceMotion
 import java.time.LocalDate
+import com.maskedsyntax.patterns.ui.theme.screenMargin
 
 /** Shorthands for the onboarding select messages. */
 @Composable internal fun ot(key: String) = l10n("onboardingText", "key" to key)
@@ -212,7 +213,7 @@ internal fun OnboardingTopBar(step: Int, total: Int, onBack: (() -> Unit)?, onSk
         val fraction by animateFloatAsState(step.toFloat() / total, if (motion) tween(320) else tween(0), label = "progress")
         Box(
             Modifier
-                .padding(horizontal = 24.dp)
+                .padding(horizontal = screenMargin())
                 .fillMaxWidth()
                 .height(6.dp)
                 .clip(RoundedCornerShape(50))
@@ -246,11 +247,11 @@ internal fun OnboardingPage(
     BoxWithConstraints(modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
         if (maxHeight >= 520.dp) {
             Column(Modifier.widthIn(max = ContentMaxWidth).fillMaxWidth().fillMaxHeight()) {
-                Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 24.dp)) {
+                Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = screenMargin())) {
                     content()
                     Spacer(Modifier.size(16.dp))
                 }
-                Column(Modifier.fillMaxWidth().padding(start = 24.dp, end = 24.dp, top = 8.dp, bottom = 12.dp), content = actions)
+                Column(Modifier.fillMaxWidth().padding(start = screenMargin(), end = screenMargin(), top = 8.dp, bottom = 12.dp), content = actions)
             }
         } else {
             FillOrScrollColumn(horizontalPadding = 24.dp) {

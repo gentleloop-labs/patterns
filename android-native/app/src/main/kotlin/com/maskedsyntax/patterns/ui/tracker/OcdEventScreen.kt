@@ -67,6 +67,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlin.math.roundToInt
+import com.maskedsyntax.patterns.ui.theme.screenMargin
 
 /**
  * `OcdEventFlow`: track a new obsession or compulsion, or edit one ([id]). Saving shows the
@@ -180,7 +181,7 @@ fun OcdEventScreen(
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             Column(
-                Modifier.widthIn(max = 640.dp).fillMaxWidth().padding(horizontal = 20.dp),
+                Modifier.widthIn(max = 640.dp).fillMaxWidth().padding(horizontal = screenMargin()),
                 verticalArrangement = Arrangement.spacedBy(20.dp),
             ) {
                 Text(

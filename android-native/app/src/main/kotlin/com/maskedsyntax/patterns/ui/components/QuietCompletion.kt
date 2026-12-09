@@ -30,6 +30,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.maskedsyntax.patterns.R
 import com.maskedsyntax.patterns.ui.l10n
+import com.maskedsyntax.patterns.ui.theme.screenMargin
 
 /** `ActivityCompletionKind`: what was just finished. */
 enum class CompletionKind { Journal, TrackedMoment, TrackedMomentUpdated, CompulsionDelay, Erp }
@@ -68,7 +69,7 @@ fun QuietCompletionSheet(kind: CompletionKind, onDone: () -> Unit) {
                 .fillMaxWidth()
                 .verticalScroll(rememberScrollState())
                 .navigationBarsPadding()
-                .padding(start = 24.dp, end = 24.dp, top = 28.dp, bottom = 24.dp)
+                .padding(start = screenMargin(), end = screenMargin(), top = 28.dp, bottom = 24.dp)
                 .semantics {
                     paneTitle = title
                     liveRegion = LiveRegionMode.Polite

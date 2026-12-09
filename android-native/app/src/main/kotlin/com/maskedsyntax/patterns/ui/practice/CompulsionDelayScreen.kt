@@ -82,6 +82,7 @@ import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import com.maskedsyntax.patterns.ui.theme.screenMargin
 
 private enum class DelayPhase { Setup, Countdown, Reflection }
 
@@ -327,7 +328,7 @@ fun CompulsionDelayScreen(
 
     if (confirmingStop && phase == DelayPhase.Countdown) {
         ModalBottomSheet(onDismissRequest = { confirmingStop = false }) {
-            Column(Modifier.fillMaxWidth().navigationBarsPadding().padding(start = 24.dp, end = 24.dp, bottom = 24.dp)) {
+            Column(Modifier.fillMaxWidth().navigationBarsPadding().padding(start = screenMargin(), end = screenMargin(), bottom = 24.dp)) {
                 Text(l10n("delayStopEarlyTitle"), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
                 Spacer(Modifier.height(10.dp))
                 Text(l10n("delayStopEarlyBody"), style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -394,7 +395,7 @@ internal fun FormPage(
         Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.TopCenter) {
             Column(
                 Modifier.widthIn(max = 640.dp).fillMaxWidth().verticalScroll(rememberScrollState())
-                    .padding(start = 20.dp, end = 20.dp, top = 6.dp, bottom = 28.dp),
+                    .padding(start = screenMargin(), end = screenMargin(), top = 6.dp, bottom = 28.dp),
                 verticalArrangement = FormSpacing,
             ) { content() }
         }

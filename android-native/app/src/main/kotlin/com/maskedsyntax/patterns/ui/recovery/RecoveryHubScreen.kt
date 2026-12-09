@@ -52,6 +52,8 @@ import com.maskedsyntax.patterns.ui.components.showPaywall
 import com.maskedsyntax.patterns.ui.l10n
 import com.maskedsyntax.patterns.ui.nav.LocalNavigator
 import com.maskedsyntax.patterns.ui.nav.Route
+import com.maskedsyntax.patterns.ui.theme.Keylines
+import com.maskedsyntax.patterns.ui.theme.screenMargin
 
 /** `_Stage`: the ERP journey stages the tools are grouped into, in the order a user goes. */
 private enum class Stage(val id: String) { Assess("assess"), Plan("plan"), Practice("practice"), Review("review") }
@@ -131,7 +133,7 @@ fun RecoveryHubScreen(container: AppContainer, modifier: Modifier = Modifier) {
         Column(
             Modifier.widthIn(max = if (twoColumns) 1040.dp else 640.dp).fillMaxWidth()
                 .verticalScroll(rememberScrollState())
-                .padding(start = 20.dp, end = 20.dp, top = 56.dp, bottom = 32.dp),
+                .padding(start = screenMargin(), end = screenMargin(), top = 56.dp, bottom = 32.dp),
         ) {
             Text(l10n("recoveryTitle"), style = MaterialTheme.typography.displaySmall, modifier = Modifier.semantics { heading() })
             Spacer(Modifier.height(8.dp))
@@ -168,7 +170,7 @@ private fun SupportCard(onOpen: (Tool) -> Unit) {
                     modifier = Modifier.align(Alignment.TopEnd).padding(top = 20.dp, end = 16.dp).size(width = 80.dp, height = 56.dp),
                 )
             }
-            Column(Modifier.padding(20.dp)) {
+            Column(Modifier.padding(Keylines.Card)) {
                 Text(
                     l10n("recoveryImmediateHelpTitle"),
                     style = MaterialTheme.typography.headlineSmall,

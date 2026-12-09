@@ -58,6 +58,7 @@ import com.maskedsyntax.patterns.platform.PurchaseOutcome
 import com.maskedsyntax.patterns.ui.l10n
 import com.maskedsyntax.patterns.ui.onboarding.ContentMaxWidth
 import kotlinx.coroutines.launch
+import com.maskedsyntax.patterns.ui.theme.screenMargin
 
 /** `ProEntryPoint.headline` and `benefits`: what the paywall says depends on where it opened. */
 private fun ProEntryPoint.headlineKey(): String = when (this) {
@@ -171,7 +172,7 @@ fun PaywallScreen(container: AppContainer, source: ProEntryPoint, onClose: () ->
                     .widthIn(max = ContentMaxWidth)
                     .fillMaxWidth()
                     .verticalScroll(rememberScrollState())
-                    .padding(horizontal = 20.dp)
+                    .padding(horizontal = screenMargin())
                     .padding(bottom = 24.dp),
             ) {
                 IconButton(onClick = onClose, modifier = Modifier.padding(top = 4.dp).padding(start = 0.dp)) {

@@ -74,6 +74,8 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.time.ZoneId
+import com.maskedsyntax.patterns.ui.theme.Keylines
+import com.maskedsyntax.patterns.ui.theme.screenMargin
 
 /** A list that is loading, failed, or loaded. */
 internal sealed interface Loadable<out T> {
@@ -122,7 +124,7 @@ fun ErpExercisesScreen(container: AppContainer) {
         Box(Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.TopCenter) {
             Column(
                 Modifier.widthIn(max = 640.dp).fillMaxWidth().verticalScroll(rememberScrollState())
-                    .padding(horizontal = 20.dp).padding(bottom = 112.dp),
+                    .padding(horizontal = screenMargin()).padding(bottom = 112.dp),
             ) {
                 IconButton(onClick = navigator::back, modifier = Modifier.padding(top = 8.dp).offset(x = (-12).dp)) {
                     Icon(painterResource(R.drawable.ic_back), contentDescription = l10n("backAction"))
@@ -177,7 +179,7 @@ fun ErpExercisesScreen(container: AppContainer) {
     val archiveId = archiving
     if (archiveId != null) {
         ModalBottomSheet(onDismissRequest = { archiving = null }) {
-            Column(Modifier.fillMaxWidth().navigationBarsPadding().padding(start = 24.dp, end = 24.dp, bottom = 24.dp)) {
+            Column(Modifier.fillMaxWidth().navigationBarsPadding().padding(start = screenMargin(), end = screenMargin(), bottom = 24.dp)) {
                 Text(t("archiveTitle"), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
                 Spacer(Modifier.height(10.dp))
                 Text(t("archiveBody"), style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -240,7 +242,7 @@ private fun FeaturedPlan(plan: ErpExercisePlan, onPractise: () -> Unit) {
         shape = MaterialTheme.shapes.extraLarge,
         modifier = Modifier.fillMaxWidth(),
     ) {
-        Column(Modifier.padding(24.dp)) {
+        Column(Modifier.padding(Keylines.Card)) {
             Row(verticalAlignment = Alignment.Top) {
                 Text(
                     erpExerciseTitle(strings, plan.exerciseId, plan.exerciseTitle),

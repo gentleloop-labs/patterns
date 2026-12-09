@@ -60,6 +60,7 @@ import com.maskedsyntax.patterns.platform.Reminders
 import com.maskedsyntax.patterns.ui.LocalStrings
 import com.maskedsyntax.patterns.ui.l10n
 import kotlinx.coroutines.launch
+import com.maskedsyntax.patterns.ui.theme.screenMargin
 
 private data class ResultCopy(val headline: String, val body: String, @DrawableRes val icon: Int)
 
@@ -146,7 +147,7 @@ fun FirstRunResultScreen(container: AppContainer, path: FirstRunPath, onDone: ()
     Scaffold(snackbarHost = { SnackbarHost(snackbar) }, containerColor = colors.background) { padding ->
         Box(Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.TopCenter) {
             Column(
-                Modifier.widthIn(max = ContentMaxWidth).fillMaxSize().padding(horizontal = 24.dp, vertical = 20.dp),
+                Modifier.widthIn(max = ContentMaxWidth).fillMaxSize().padding(horizontal = screenMargin(), vertical = 20.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
                 Column(

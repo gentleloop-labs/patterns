@@ -28,6 +28,7 @@ import androidx.compose.ui.unit.dp
 import com.maskedsyntax.patterns.R
 import com.maskedsyntax.patterns.ui.l10n
 import com.maskedsyntax.patterns.ui.nav.LocalNavigator
+import com.maskedsyntax.patterns.ui.theme.screenMargin
 
 /**
  * A Practice tool's page: back, a title that scrolls with the content, and a centred column
@@ -47,7 +48,7 @@ internal fun ToolScaffold(
         Box(Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.TopCenter) {
             Column(
                 Modifier.widthIn(max = maxWidth).fillMaxWidth().verticalScroll(rememberScrollState())
-                    .padding(horizontal = 20.dp).padding(bottom = 40.dp),
+                    .padding(horizontal = screenMargin()).padding(bottom = 40.dp),
             ) {
                 IconButton(onClick = navigator::back, modifier = Modifier.padding(top = 8.dp).offset(x = (-12).dp)) {
                     Icon(painterResource(R.drawable.ic_back), contentDescription = l10n("backAction"))

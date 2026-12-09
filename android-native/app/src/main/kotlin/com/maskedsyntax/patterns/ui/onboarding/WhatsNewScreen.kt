@@ -36,6 +36,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.maskedsyntax.patterns.R
 import com.maskedsyntax.patterns.ui.l10n
+import com.maskedsyntax.patterns.ui.theme.Keylines
 
 /** `WhatsNewScreen`: shown once after an update, before the tabs. */
 @Composable
@@ -54,7 +55,7 @@ fun WhatsNewScreen(onShowHome: () -> Unit, onContinue: () -> Unit) {
                 colors = CardDefaults.cardColors(containerColor = colors.primaryContainer),
                 modifier = Modifier.fillMaxWidth(),
             ) {
-                Column(Modifier.padding(24.dp)) {
+                Column(Modifier.padding(Keylines.Card)) {
                     Box(
                         Modifier.size(54.dp).background(colors.surface.copy(alpha = 0.6f), CircleShape),
                         contentAlignment = Alignment.Center,

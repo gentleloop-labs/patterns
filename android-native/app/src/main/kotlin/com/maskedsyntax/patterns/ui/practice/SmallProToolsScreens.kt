@@ -56,6 +56,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import com.maskedsyntax.patterns.ui.theme.Keylines
 
 // Uncertainty training -----------------------------------------------------------------------
 
@@ -173,7 +174,7 @@ fun UncertaintyPracticeScreen(id: String) {
         Box(Modifier.padding(padding)) {
             FormPage(strings.string("uncertaintyExerciseTitle", "exercise" to id), onBack = navigator::back) {
                 Surface(color = MaterialTheme.colorScheme.surfaceContainerLow, shape = MaterialTheme.shapes.extraLarge, modifier = Modifier.fillMaxWidth()) {
-                    Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Column(Modifier.padding(Keylines.Card), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                         Text(strings.string("uncertaintyExerciseIntro", "exercise" to id), style = MaterialTheme.typography.bodyLarge)
                         Text(
                             strings.uncertainty("whyLabel").uppercase(),
@@ -282,7 +283,7 @@ private fun IntentionCard(intention: ImplementationIntention, onDelete: () -> Un
         "response" to intention.response.orEmpty(),
     )
     Surface(color = MaterialTheme.colorScheme.surfaceContainerLow, shape = MaterialTheme.shapes.extraLarge, modifier = Modifier.fillMaxWidth()) {
-        Row(Modifier.padding(start = 18.dp, end = 4.dp, top = 8.dp, bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+        Row(Modifier.padding(start = Keylines.Card, end = Keylines.Card - Keylines.IconButtonInset, top = 8.dp, bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
             Text(statement, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f).padding(vertical = 10.dp).semantics { })
             IconButton(onClick = onDelete) {
                 Icon(painterResource(R.drawable.ic_close), contentDescription = strings.intention("deleteTooltip"), tint = MaterialTheme.colorScheme.onSurfaceVariant)

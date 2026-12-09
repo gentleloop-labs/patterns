@@ -60,6 +60,7 @@ import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlin.math.roundToInt
+import com.maskedsyntax.patterns.ui.theme.Keylines
 
 // Content ------------------------------------------------------------------------------------
 
@@ -282,7 +283,7 @@ fun ProgramDetailScreen(container: AppContainer, programId: String, enrollmentId
                     shape = MaterialTheme.shapes.extraLarge,
                     modifier = Modifier.fillMaxWidth(),
                 ) {
-                    Row(Modifier.padding(18.dp).semantics(mergeDescendants = true) {}, verticalAlignment = Alignment.CenterVertically) {
+                    Row(Modifier.padding(Keylines.Card).semantics(mergeDescendants = true) {}, verticalAlignment = Alignment.CenterVertically) {
                         Text(
                             when {
                                 calm -> strings.programs("activityRecorded")

@@ -83,6 +83,8 @@ import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import com.maskedsyntax.patterns.ui.theme.Keylines
+import com.maskedsyntax.patterns.ui.theme.screenMargin
 
 /** A stored type this build doesn't know shows as an obsession. */
 internal fun OcdEntry.kind(): OcdType = ocdType ?: OcdType.Obsession
@@ -117,7 +119,7 @@ fun OcdTrackerScreen(modifier: Modifier = Modifier) {
 
     LazyColumn(modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 96.dp)) {
         item(key = "header") {
-            Column(Modifier.padding(start = 20.dp, end = 20.dp, top = 56.dp)) {
+            Column(Modifier.padding(start = screenMargin(), end = screenMargin(), top = 56.dp)) {
                 Text(
                     l10n("trackerTitle"),
                     style = MaterialTheme.typography.displaySmall,
@@ -145,7 +147,7 @@ fun OcdTrackerScreen(modifier: Modifier = Modifier) {
                 Text(
                     l10n("trackerLoadError"),
                     textAlign = TextAlign.Center,
-                    modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 48.dp)
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = screenMargin(), vertical = 48.dp)
                         .semantics { liveRegion = LiveRegionMode.Polite },
                 )
             }
@@ -247,7 +249,7 @@ private fun PauseUrgeCard(onClick: () -> Unit) {
         contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
         modifier = Modifier.fillMaxWidth(),
     ) {
-        Row(Modifier.padding(20.dp), verticalAlignment = Alignment.CenterVertically) {
+        Row(Modifier.padding(Keylines.Card), verticalAlignment = Alignment.CenterVertically) {
             Icon(painterResource(R.drawable.ic_clock), contentDescription = null)
             Text(
                 l10n("trackerPauseUrgeAction"),
@@ -286,7 +288,7 @@ private fun EventRow(entry: OcdEntry, dates: Dates, onEdit: () -> Unit, onDelete
                 contentDescription = summary
                 if (entry.id != null) customActions = listOf(CustomAccessibilityAction(deleteLabel) { onDelete(); true })
             }
-            .padding(start = 20.dp, end = 8.dp, top = 16.dp),
+            .padding(start = screenMargin(), end = screenMargin() - Keylines.IconButtonInset, top = 16.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             TypeChip(type, typeLabel, Modifier.clearAndSetSemantics {})

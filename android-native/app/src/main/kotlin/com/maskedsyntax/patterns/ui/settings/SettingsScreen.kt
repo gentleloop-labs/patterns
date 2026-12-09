@@ -109,6 +109,7 @@ import com.maskedsyntax.patterns.platform.PurchaseOutcome
 import com.maskedsyntax.patterns.ui.components.showPaywall
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import com.maskedsyntax.patterns.ui.theme.screenMargin
 
 private const val PRIVACY_POLICY_URL = "https://patternsocd.com/privacy"
 private const val SUPPORT_EMAIL = "aftaab@aftaab.dev"
@@ -409,7 +410,7 @@ fun SettingsScreen(container: AppContainer, onBack: () -> Unit, onOpenDebugFunne
         Box(Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.TopCenter) {
             Column(
                 Modifier.widthIn(max = ContentMaxWidth).fillMaxWidth().verticalScroll(rememberScrollState())
-                    .padding(horizontal = 20.dp).padding(bottom = 40.dp),
+                    .padding(horizontal = screenMargin()).padding(bottom = 40.dp),
             ) {
                 IconButton(onClick = onBack, modifier = Modifier.padding(top = 8.dp).offset(x = (-12).dp)) {
                     Icon(painterResource(R.drawable.ic_back), contentDescription = l10n("backAction"))
@@ -792,7 +793,7 @@ private fun ReminderTimeDialog(current: ReminderSettings, onDismiss: () -> Unit,
 private fun PrivacySheet(onDismiss: () -> Unit, onOpenPolicy: () -> Unit) {
     ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
         Column(
-            Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 24.dp).padding(bottom = 24.dp),
+            Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = screenMargin()).padding(bottom = 24.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             Text(

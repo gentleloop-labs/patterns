@@ -72,6 +72,8 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.time.ZoneId
+import com.maskedsyntax.patterns.ui.theme.Keylines
+import com.maskedsyntax.patterns.ui.theme.screenMargin
 
 /** `UrgeSurfScreen`: start a surf, and the surfs recorded so far. */
 @Composable
@@ -276,7 +278,7 @@ fun UrgeSurfFlowScreen(record: Boolean) {
                             )
                         }
                         Surface(color = MaterialTheme.colorScheme.surfaceContainerLow, shape = MaterialTheme.shapes.large, modifier = Modifier.fillMaxWidth()) {
-                            Column(Modifier.padding(18.dp).semantics(mergeDescendants = true) {}, verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                            Column(Modifier.padding(Keylines.Card).semantics(mergeDescendants = true) {}, verticalArrangement = Arrangement.spacedBy(6.dp)) {
                                 Text(t("waveTitle"), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
                                 Text(
                                     strings.string("urgeSurfWaveSummary", "initial" to initial, "peak" to peak),
@@ -322,7 +324,7 @@ private fun Surfing(
     val display = strings.string("urgeSurfTimerDisplay", "minutes" to minutes, "seconds" to seconds.toString().padStart(2, '0'))
     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
         Column(
-            Modifier.widthIn(max = 640.dp).fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 24.dp, vertical = 24.dp),
+            Modifier.widthIn(max = 640.dp).fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = screenMargin(), vertical = 24.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             Text(

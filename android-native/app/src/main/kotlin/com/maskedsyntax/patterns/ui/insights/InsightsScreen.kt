@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -96,6 +97,7 @@ import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.map
 import kotlin.math.abs
 import kotlin.math.roundToInt
+import com.maskedsyntax.patterns.ui.theme.Keylines
 
 private enum class InsightTab(val key: String) {
     Overview("insightsOverviewTab"),
@@ -261,7 +263,7 @@ private fun Header(
     onTab: (InsightTab) -> Unit,
 ) {
     var exporting by rememberSaveable { mutableStateOf(false) }
-    Column(Modifier.padding(start = 4.dp, end = 4.dp, top = 56.dp)) {
+    Column(Modifier.padding(top = 56.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(
                 l10n("insightsTitle"),
@@ -269,7 +271,8 @@ private fun Header(
                 modifier = Modifier.weight(1f).semantics { heading() },
             )
             // Flutter's export button: the report sheet, starting from the range shown here.
-            IconButton(onClick = { exporting = true }) {
+            // The glyph, not the touch target, ends on the margin.
+            IconButton(onClick = { exporting = true }, modifier = Modifier.offset(x = Keylines.IconButtonInset)) {
                 Icon(painterResource(R.drawable.ic_report), contentDescription = l10n("insightsExportReport"))
             }
         }
@@ -382,7 +385,7 @@ private fun InsightCard(
     body: @Composable () -> Unit,
 ) {
     Surface(color = container, contentColor = content, shape = MaterialTheme.shapes.extraLarge, modifier = modifier.fillMaxWidth()) {
-        Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Column(Modifier.padding(Keylines.Card), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             if (title != null) {
                 Text(
                     title,
@@ -568,7 +571,7 @@ private fun PracticeTiles(m: InsightsModel) {
             l10n("recoveryMetricsTitle"),
             style = MaterialTheme.typography.titleLarge,
             fontWeight = FontWeight.Bold,
-            modifier = Modifier.padding(start = 4.dp, top = 8.dp).semantics { heading() },
+            modifier = Modifier.padding(top = 8.dp).semantics { heading() },
         )
         TilePair({ UrgeCard(m, wide = false, modifier = it) }, { ErpCard(m, wide = false, modifier = it) })
     }

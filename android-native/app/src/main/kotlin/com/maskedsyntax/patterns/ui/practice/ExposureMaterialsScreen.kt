@@ -103,6 +103,8 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
+import com.maskedsyntax.patterns.ui.theme.Keylines
+import com.maskedsyntax.patterns.ui.theme.screenMargin
 
 private fun StringTable.materials(key: String) = string("exposureMaterialsText", "key" to key)
 
@@ -290,7 +292,7 @@ private fun MaterialAction(icon: Int, label: String, onClick: () -> Unit) {
 @Composable
 private fun ScriptSheet(material: ExposureMaterial, onDismiss: () -> Unit) {
     ModalBottomSheet(onDismissRequest = onDismiss) {
-        Column(Modifier.navigationBarsPadding().verticalScroll(rememberScrollState()).padding(start = 24.dp, end = 24.dp, bottom = 24.dp)) {
+        Column(Modifier.navigationBarsPadding().verticalScroll(rememberScrollState()).padding(start = screenMargin(), end = screenMargin(), bottom = 24.dp)) {
             Text(material.title.orEmpty(), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, modifier = Modifier.semantics { heading() })
             Spacer(Modifier.height(12.dp))
             Text(material.text.orEmpty(), style = MaterialTheme.typography.bodyLarge)
@@ -557,7 +559,7 @@ fun ExposureMaterialEditScreen(container: AppContainer, typeIndex: Int, stepId: 
 private fun RecorderPanel(recording: Boolean, elapsed: Int, recorded: File?, onRecord: () -> Unit, onStop: () -> Unit) {
     val strings = LocalStrings.current
     Surface(color = MaterialTheme.colorScheme.surfaceContainerLow, shape = MaterialTheme.shapes.extraLarge, modifier = Modifier.fillMaxWidth()) {
-        Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(14.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+        Column(Modifier.padding(Keylines.Card), verticalArrangement = Arrangement.spacedBy(14.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             when {
                 recording -> {
                     Text(

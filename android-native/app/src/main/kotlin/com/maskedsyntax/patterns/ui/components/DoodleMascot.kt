@@ -22,16 +22,33 @@ import com.maskedsyntax.patterns.ui.theme.LocalDarkTheme
  * one for dark surfaces (`doodle-pose-sheet-dark-v1.png`). All 18 images share one canvas,
  * size and baseline, so switching theme or pose moves nothing.
  */
-enum class DoodlePose(@DrawableRes val light: Int, @DrawableRes val dark: Int) {
-    Neutral(R.drawable.doodle_neutral_light, R.drawable.doodle_neutral_dark),
-    Wave(R.drawable.doodle_wave_light, R.drawable.doodle_wave_dark),
-    Walk(R.drawable.doodle_walk_light, R.drawable.doodle_walk_dark),
-    Journal(R.drawable.doodle_journal_light, R.drawable.doodle_journal_dark),
-    Wait(R.drawable.doodle_wait_light, R.drawable.doodle_wait_dark),
-    Think(R.drawable.doodle_think_light, R.drawable.doodle_think_dark),
-    Heart(R.drawable.doodle_heart_light, R.drawable.doodle_heart_dark),
-    Celebrate(R.drawable.doodle_celebrate_light, R.drawable.doodle_celebrate_dark),
-    Rest(R.drawable.doodle_rest_light, R.drawable.doodle_rest_dark),
+enum class DoodlePose(
+    @DrawableRes val light: Int,
+    @DrawableRes val dark: Int,
+    /** Empty space before the figure, as a share of the image width (the smaller of both versions). */
+    private val leadingSpace: Float,
+    /** Empty space after the figure, likewise. */
+    private val trailingSpace: Float,
+) {
+    Neutral(R.drawable.doodle_neutral_light, R.drawable.doodle_neutral_dark, 0.171f, 0.032f),
+    Wave(R.drawable.doodle_wave_light, R.drawable.doodle_wave_dark, 0.065f, 0.035f),
+    Walk(R.drawable.doodle_walk_light, R.drawable.doodle_walk_dark, 0.047f, 0.118f),
+    Journal(R.drawable.doodle_journal_light, R.drawable.doodle_journal_dark, 0.145f, 0.018f),
+    Wait(R.drawable.doodle_wait_light, R.drawable.doodle_wait_dark, 0.088f, 0.080f),
+    Think(R.drawable.doodle_think_light, R.drawable.doodle_think_dark, 0.065f, 0.118f),
+    Heart(R.drawable.doodle_heart_light, R.drawable.doodle_heart_dark, 0.156f, 0.027f),
+    Celebrate(R.drawable.doodle_celebrate_light, R.drawable.doodle_celebrate_dark, 0.018f, 0.027f),
+    Rest(R.drawable.doodle_rest_light, R.drawable.doodle_rest_dark, 0.050f, 0.118f),
+    ;
+
+    /**
+     * How far the visible figure sits inside the image's trailing edge at [height]. Offset an
+     * end-aligned Doodle by this, so the figure, not its transparent canvas, meets the keyline.
+     */
+    fun trailingInset(height: Dp): Dp = height * DOODLE_ASPECT * trailingSpace
+
+    /** The same for the leading edge. */
+    fun leadingInset(height: Dp): Dp = height * DOODLE_ASPECT * leadingSpace
 }
 
 /** The surface Doodle is drawn on. [Auto] follows the resolved app theme. */

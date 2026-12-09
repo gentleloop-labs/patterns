@@ -63,6 +63,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.Hyphens
 import androidx.compose.ui.text.style.LineBreak
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.maskedsyntax.patterns.AppContainer
@@ -86,6 +87,8 @@ import com.maskedsyntax.patterns.data.records.OcdType
 import com.maskedsyntax.patterns.data.records.dayKey
 import com.maskedsyntax.patterns.ui.components.ContourArt
 import com.maskedsyntax.patterns.ui.components.DoodleMascot
+import com.maskedsyntax.patterns.ui.theme.Keylines
+import com.maskedsyntax.patterns.ui.theme.screenMargin
 import com.maskedsyntax.patterns.ui.components.DoodlePose
 import com.maskedsyntax.patterns.ui.components.showPaywall
 import com.maskedsyntax.patterns.ui.journal.today
@@ -196,7 +199,7 @@ fun TodayScreen(container: AppContainer, modifier: Modifier = Modifier) {
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Column(
-            Modifier.widthIn(max = 720.dp).fillMaxWidth().padding(start = 16.dp, end = 16.dp, bottom = 32.dp),
+            Modifier.widthIn(max = 720.dp).fillMaxWidth().padding(start = screenMargin(), end = screenMargin(), bottom = 32.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
             val snapshot = data ?: return@Column
@@ -277,7 +280,7 @@ private fun greetingPose(hour: Int): DoodlePose = when {
 /** The concept's header: settings at the top, the greeting large, Flutter's encouragement under it. */
 @Composable
 private fun Header(streak: Int?, valuesLine: String?, onSettings: () -> Unit) {
-    Column(Modifier.padding(horizontal = 4.dp)) {
+    Column {
         Row(Modifier.fillMaxWidth().padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
             Spacer(Modifier.weight(1f))
             if (streak != null) {
@@ -293,9 +296,10 @@ private fun Header(streak: Int?, valuesLine: String?, onSettings: () -> Unit) {
                         Text("$streak", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold)
                     }
                 }
-                Spacer(Modifier.width(4.dp))
+                Spacer(Modifier.width(Keylines.IconButtonInset))
             }
-            IconButton(onClick = onSettings) {
+            // The glyph, not the touch target, sits on the margin, like a top app bar action.
+            IconButton(onClick = onSettings, modifier = Modifier.offset(x = Keylines.IconButtonInset)) {
                 Icon(painterResource(R.drawable.ic_settings), contentDescription = l10n("settingsTitle"))
             }
         }
@@ -313,7 +317,9 @@ private fun Header(streak: Int?, valuesLine: String?, onSettings: () -> Unit) {
             // With large text the greeting needs the whole width.
             if (LocalDensity.current.fontScale <= 1.3f) {
                 Spacer(Modifier.width(12.dp))
-                DoodleMascot(greetingPose(hour), height = 84.dp)
+                val pose = greetingPose(hour)
+                // The figure, not its transparent canvas, ends on the margin.
+                DoodleMascot(pose, height = 84.dp, modifier = Modifier.offset(x = pose.trailingInset(84.dp)))
             }
         }
     }
@@ -321,14 +327,17 @@ private fun Header(streak: Int?, valuesLine: String?, onSettings: () -> Unit) {
 
 @Composable
 private fun SectionHeader(title: String, action: String? = null, onAction: (() -> Unit)? = null) {
-    Row(Modifier.fillMaxWidth().padding(start = 4.dp, top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+    Row(Modifier.fillMaxWidth().padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
         Text(
             title,
             style = MaterialTheme.typography.titleLarge,
             fontWeight = FontWeight.Bold,
             modifier = Modifier.weight(1f).semantics { heading() },
         )
-        if (action != null && onAction != null) TextButton(onClick = onAction) { Text(action) }
+        // The label, not the button padding, ends on the margin.
+        if (action != null && onAction != null) {
+            TextButton(onClick = onAction, modifier = Modifier.offset(x = Keylines.IconButtonInset)) { Text(action) }
+        }
     }
 }
 
@@ -430,11 +439,12 @@ private fun FirstRun(
                 l10n("todaySelfCheckDuration"),
                 onClick = { actions.nextStep(RecoveryStep.SelfCheck, pro) },
                 divider = false,
+                inset = Keylines.Card,
             )
         }
     }
     // `_InsightsPlaceholder`: where analytics will grow, without inventing any yet.
-    Row(Modifier.padding(horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
         Icon(painterResource(R.drawable.ic_insights), contentDescription = null, Modifier.size(20.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
         Spacer(Modifier.width(10.dp))
         Text(l10n("todayInsightsPlaceholder"), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -455,9 +465,9 @@ private fun NextStepCard(copy: NextStepCopy, eyebrow: String? = null, onClick: (
     ) {
         Box {
             if (!usesLargeText()) {
-                ContourArt(color = MaterialTheme.colorScheme.primary.copy(alpha = 0.7f), modifier = Modifier.align(Alignment.TopEnd).padding(top = 28.dp, end = 16.dp).size(width = 88.dp, height = 64.dp))
+                ContourArt(color = MaterialTheme.colorScheme.primary.copy(alpha = 0.7f), modifier = Modifier.align(Alignment.TopEnd).padding(top = Keylines.Card, end = Keylines.Card).size(width = 88.dp, height = 64.dp))
             }
-            Column(Modifier.padding(24.dp)) {
+            Column(Modifier.padding(Keylines.Card)) {
                 if (eyebrow != null) {
                     Text(
                         eyebrow.uppercase(),
@@ -503,7 +513,7 @@ private fun ScoreCard(summary: RecoveryDashboard, enoughData: Boolean, onClick: 
             onClick(label = hint) { onClick(); true }
         },
     ) {
-        Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+        Column(Modifier.padding(Keylines.Card), verticalArrangement = Arrangement.spacedBy(14.dp)) {
             val eyebrow = @Composable {
                 Text(
                     l10n("todayPracticeProgress"),
@@ -627,7 +637,7 @@ private fun CalmActivityCard(summary: CalmInsightsSummary, onClick: () -> Unit) 
             role = Role.Button
         },
     ) {
-        Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Column(Modifier.padding(Keylines.Card), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(painterResource(R.drawable.ic_leaf), contentDescription = null)
                 Spacer(Modifier.width(8.dp))
@@ -659,7 +669,7 @@ private fun ProCard(onClick: () -> Unit, onHide: () -> Unit) {
             customActions = listOf(CustomAccessibilityAction(hide) { onHide(); true })
         },
     ) {
-        Row(Modifier.padding(start = 16.dp, top = 8.dp, bottom = 8.dp, end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+        Row(Modifier.padding(start = Keylines.Card, top = 8.dp, bottom = 8.dp, end = Keylines.Card - Keylines.IconButtonInset), verticalAlignment = Alignment.CenterVertically) {
             Row(
                 Modifier.weight(1f).clickable(onClick = onClick).padding(vertical = 8.dp),
                 verticalAlignment = Alignment.CenterVertically,
@@ -838,10 +848,10 @@ private fun IconChip(@DrawableRes icon: Int, container: Color, tint: Color, size
 
 /** The concept's list row: an icon chip, a title and a line, a chevron. */
 @Composable
-private fun ActionRow(@DrawableRes icon: Int, title: String, body: String, onClick: () -> Unit, divider: Boolean = true) {
+private fun ActionRow(@DrawableRes icon: Int, title: String, body: String, onClick: () -> Unit, divider: Boolean = true, inset: Dp = 0.dp) {
     Column {
         Row(
-            Modifier.fillMaxWidth().clickable(onClick = onClick).padding(horizontal = 4.dp, vertical = 12.dp)
+            Modifier.fillMaxWidth().clickable(onClick = onClick).padding(horizontal = inset, vertical = 12.dp)
                 .semantics(mergeDescendants = true) {},
             verticalAlignment = Alignment.CenterVertically,
         ) {
@@ -853,7 +863,7 @@ private fun ActionRow(@DrawableRes icon: Int, title: String, body: String, onCli
             }
             Icon(painterResource(R.drawable.ic_chevron_right), contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
         }
-        if (divider) HorizontalDivider(Modifier.padding(start = 64.dp), color = MaterialTheme.colorScheme.outlineVariant)
+        if (divider) HorizontalDivider(Modifier.padding(start = inset + Keylines.ListTextStart, end = inset), color = MaterialTheme.colorScheme.outlineVariant)
     }
 }
 
@@ -862,7 +872,7 @@ private fun ActionRow(@DrawableRes icon: Int, title: String, body: String, onCli
 private fun ToolSuggestionRow(tool: PatternsTool, pro: Boolean, actions: TodayActions, divider: Boolean) {
     Column {
         Row(
-            Modifier.fillMaxWidth().clickable { actions.tool(tool, pro) }.padding(horizontal = 4.dp, vertical = 12.dp)
+            Modifier.fillMaxWidth().clickable { actions.tool(tool, pro) }.padding(vertical = 12.dp)
                 .semantics(mergeDescendants = true) {},
             verticalAlignment = Alignment.CenterVertically,
         ) {
@@ -875,7 +885,7 @@ private fun ToolSuggestionRow(tool: PatternsTool, pro: Boolean, actions: TodayAc
             }
             Icon(painterResource(R.drawable.ic_chevron_right), contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
         }
-        if (divider) HorizontalDivider(Modifier.padding(start = 64.dp), color = MaterialTheme.colorScheme.outlineVariant)
+        if (divider) HorizontalDivider(Modifier.padding(start = Keylines.ListTextStart), color = MaterialTheme.colorScheme.outlineVariant)
     }
 }
 
@@ -883,7 +893,7 @@ private fun ToolSuggestionRow(tool: PatternsTool, pro: Boolean, actions: TodayAc
 @Composable
 private fun InviteCard(onOpen: () -> Unit, onHide: () -> Unit) {
     Surface(color = MaterialTheme.colorScheme.surfaceContainerLow, shape = MaterialTheme.shapes.large) {
-        Column(Modifier.fillMaxWidth().padding(start = 20.dp, end = 8.dp, top = 8.dp, bottom = 16.dp)) {
+        Column(Modifier.fillMaxWidth().padding(start = Keylines.Card, end = Keylines.Card - Keylines.IconButtonInset, top = 8.dp, bottom = Keylines.Card)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
                     l10n("onboardingText", "key" to "inviteTitle"),
@@ -898,7 +908,7 @@ private fun InviteCard(onOpen: () -> Unit, onHide: () -> Unit) {
                 l10n("onboardingText", "key" to "inviteBody"),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(end = 12.dp),
+                modifier = Modifier.padding(end = Keylines.IconButtonInset),
             )
             Spacer(Modifier.height(12.dp))
             TextButton(onClick = onOpen, modifier = Modifier.offset(x = (-12).dp)) {

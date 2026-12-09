@@ -72,6 +72,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import com.maskedsyntax.patterns.ui.theme.screenMargin
 
 private const val AUTOSAVE_DELAY_MILLIS = 2_000L
 
@@ -195,7 +196,7 @@ fun JournalEditorScreen(container: AppContainer, date: java.time.LocalDate) {
                 .imePadding(),
         ) {
             Row(
-                Modifier.padding(horizontal = 20.dp),
+                Modifier.padding(horizontal = screenMargin()),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
             ) {
@@ -219,7 +220,7 @@ fun JournalEditorScreen(container: AppContainer, date: java.time.LocalDate) {
                     )
                 }
             }
-            HorizontalDivider(Modifier.padding(start = 20.dp, end = 20.dp, top = 16.dp), color = MaterialTheme.colorScheme.outlineVariant)
+            HorizontalDivider(Modifier.padding(start = screenMargin(), end = screenMargin(), top = 16.dp), color = MaterialTheme.colorScheme.outlineVariant)
             Editor(editor, Modifier.weight(1f).fillMaxWidth())
             FormatBar(editor)
         }

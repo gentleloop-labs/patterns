@@ -55,6 +55,7 @@ import com.maskedsyntax.patterns.ui.nav.LocalNavigator
 import com.maskedsyntax.patterns.ui.nav.Route
 import com.maskedsyntax.patterns.ui.theme.reduceMotion
 import kotlinx.coroutines.delay
+import com.maskedsyntax.patterns.ui.theme.Keylines
 
 /**
  * `EmergencyToolkitScreen`: calming actions for a high-distress moment. Free, never behind
@@ -74,7 +75,7 @@ fun EmergencyToolkitScreen(container: AppContainer) {
             shape = MaterialTheme.shapes.extraLarge,
             modifier = Modifier.fillMaxWidth(),
         ) {
-            Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Column(Modifier.padding(Keylines.Card), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Text(
                     t("pauseTitle"),
                     style = MaterialTheme.typography.titleLarge,

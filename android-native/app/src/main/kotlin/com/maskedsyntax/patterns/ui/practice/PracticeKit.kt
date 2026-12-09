@@ -73,6 +73,7 @@ import com.maskedsyntax.patterns.ui.tracker.SegmentLabel
 import com.maskedsyntax.patterns.ui.tracker.segmentColors
 import kotlinx.coroutines.delay
 import kotlin.math.roundToInt
+import com.maskedsyntax.patterns.ui.theme.Keylines
 
 /** Above this text scale, side-by-side controls stack, as Flutter does at 1.3. */
 @Composable
@@ -86,7 +87,7 @@ internal fun PracticeHeader(
     subtitle: String? = null,
     actions: @Composable RowScope.() -> Unit = {},
 ) {
-    Row(Modifier.fillMaxWidth().padding(start = 4.dp, top = 8.dp, end = 16.dp, bottom = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+    Row(Modifier.fillMaxWidth().padding(start = 4.dp, top = 8.dp, end = 4.dp, bottom = 4.dp), verticalAlignment = Alignment.CenterVertically) {
         if (onBack != null) {
             IconButton(onClick = onBack) {
                 Icon(painterResource(R.drawable.ic_back), contentDescription = l10n("backAction"))
@@ -125,7 +126,7 @@ internal fun LevelCard(
     max: Int = 10,
 ) {
     Surface(color = MaterialTheme.colorScheme.surfaceContainerLow, shape = MaterialTheme.shapes.large, modifier = Modifier.fillMaxWidth()) {
-        Column(Modifier.padding(start = 18.dp, end = 18.dp, top = 18.dp, bottom = 8.dp)) {
+        Column(Modifier.padding(start = Keylines.Card, end = Keylines.Card, top = Keylines.Card, bottom = 8.dp)) {
             val valueStyle = MaterialTheme.typography.titleLarge
             if (stacksControls()) {
                 Text(label, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)

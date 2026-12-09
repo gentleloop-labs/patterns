@@ -72,6 +72,8 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import com.maskedsyntax.patterns.ui.theme.Keylines
+import com.maskedsyntax.patterns.ui.theme.screenMargin
 
 private enum class ErpPhase { Setup, Countdown, Reflection }
 
@@ -256,7 +258,7 @@ fun ErpPracticeScreen(
 
     if (confirmingStop && phase == ErpPhase.Countdown) {
         ModalBottomSheet(onDismissRequest = { confirmingStop = false }) {
-            Column(Modifier.fillMaxWidth().navigationBarsPadding().padding(start = 24.dp, end = 24.dp, bottom = 24.dp)) {
+            Column(Modifier.fillMaxWidth().navigationBarsPadding().padding(start = screenMargin(), end = screenMargin(), bottom = 24.dp)) {
                 Text(t("stopTitle"), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
                 Spacer(Modifier.height(10.dp))
                 Text(t("stopBody"), style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -296,7 +298,7 @@ private fun PlanReview(plan: ErpExercisePlan) {
     val strings = LocalStrings.current
     fun t(key: String) = strings.string("erpFlowText", "key" to key)
     Surface(color = MaterialTheme.colorScheme.surfaceContainerLow, shape = MaterialTheme.shapes.large, modifier = Modifier.fillMaxWidth()) {
-        Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+        Column(Modifier.padding(Keylines.Card), verticalArrangement = Arrangement.spacedBy(14.dp)) {
             ReviewLine(t("exposure"), plan.triggerOrExposure.orEmpty())
             plan.fearPrediction?.takeIf { it.isNotEmpty() }?.let { ReviewLine(t("prediction"), it) }
             ReviewLine(t("commitment"), plan.preventionCommitment.orEmpty())
@@ -317,7 +319,7 @@ private fun ReviewLine(label: String, value: String) {
 @Composable
 private fun LabeledBox(label: String, text: String) {
     Surface(color = MaterialTheme.colorScheme.surfaceContainerLow, shape = MaterialTheme.shapes.large, modifier = Modifier.fillMaxWidth()) {
-        Box(Modifier.padding(18.dp)) { ReviewLine(label, text) }
+        Box(Modifier.padding(Keylines.Card)) { ReviewLine(label, text) }
     }
 }
 
@@ -343,7 +345,7 @@ private fun ErpCountdown(
         PracticeHeader(title, onStop)
         Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.TopCenter) {
             Column(
-                Modifier.widthIn(max = 640.dp).fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 24.dp, vertical = 24.dp),
+                Modifier.widthIn(max = 640.dp).fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = screenMargin(), vertical = 24.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
                 Box(Modifier.semantics { contentDescription = spoken; if (remaining <= 0) liveRegion = LiveRegionMode.Polite }) {
@@ -364,7 +366,7 @@ private fun ErpCountdown(
         OutlinedButton(
             onClick = onStop,
             modifier = Modifier.align(Alignment.CenterHorizontally).widthIn(max = 640.dp).fillMaxWidth()
-                .padding(horizontal = 24.dp, vertical = 16.dp).heightIn(min = 52.dp),
+                .padding(horizontal = screenMargin(), vertical = 16.dp).heightIn(min = 52.dp),
         ) { Text(t("stopEarly")) }
     }
 }

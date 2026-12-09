@@ -53,6 +53,7 @@ import com.maskedsyntax.patterns.ui.l10n
 import com.maskedsyntax.patterns.ui.nav.LocalNavigator
 import com.maskedsyntax.patterns.ui.nav.Route
 import com.maskedsyntax.patterns.ui.onboarding.ContentMaxWidth
+import com.maskedsyntax.patterns.ui.theme.screenMargin
 
 private fun save(container: AppContainer, id: QuestionId, values: List<String>) {
     container.healthProfile.set(id, values)
@@ -142,7 +143,7 @@ fun YourPreferencesScreen(container: AppContainer, onBack: () -> Unit) {
     Column(Modifier.fillMaxSize().padding(padding), horizontalAlignment = Alignment.CenterHorizontally) {
         Column(
             Modifier.widthIn(max = ContentMaxWidth).fillMaxWidth().verticalScroll(rememberScrollState())
-                .padding(horizontal = 20.dp).padding(bottom = 40.dp),
+                .padding(horizontal = screenMargin()).padding(bottom = 40.dp),
         ) {
             IconButton(onClick = onBack, modifier = Modifier.padding(top = 8.dp).offset(x = (-12).dp)) {
                 Icon(painterResource(R.drawable.ic_back), contentDescription = l10n("backAction"))
