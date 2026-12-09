@@ -111,6 +111,8 @@ import kotlinx.coroutines.flow.catch
 import com.maskedsyntax.patterns.ui.components.TabTitle
 import com.maskedsyntax.patterns.ui.components.CollapsedTabBar
 import com.maskedsyntax.patterns.ui.components.titleScrolledAway
+import dev.chrisbanes.haze.rememberHazeState
+import dev.chrisbanes.haze.hazeSource
 
 /** Flutter's `_usesLargeText`: text at 150% or more stacks what sits side by side. */
 @Composable
@@ -198,9 +200,10 @@ fun TodayScreen(container: AppContainer, modifier: Modifier = Modifier) {
     val answers = remember { storedAnswers(container) }
 
     val scroll = rememberScrollState()
+    val haze = rememberHazeState()
     Box(modifier.fillMaxSize()) {
     Column(
-        Modifier.fillMaxSize().verticalScroll(scroll),
+        Modifier.fillMaxSize().hazeSource(haze).verticalScroll(scroll),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Column(
@@ -239,7 +242,7 @@ fun TodayScreen(container: AppContainer, modifier: Modifier = Modifier) {
     }
     // Settings stays reachable once the greeting has scrolled away; no title, as a pinned
     // "Good evening" would read oddly.
-    CollapsedTabBar(visible = scroll.titleScrolledAway(), title = null) { SettingsAction(actions::settings) }
+    CollapsedTabBar(visible = scroll.titleScrolledAway(), title = null, haze = haze) { SettingsAction(actions::settings) }
     }
 }
 

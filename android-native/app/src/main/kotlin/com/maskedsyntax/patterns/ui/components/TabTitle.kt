@@ -18,7 +18,11 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.staggeredgrid.LazyStaggeredGridState
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
+import androidx.compose.foundation.layout.Box
+import dev.chrisbanes.haze.HazeState
+import dev.chrisbanes.haze.HazeStyle
+import dev.chrisbanes.haze.HazeTint
+import dev.chrisbanes.haze.hazeEffect
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.derivedStateOf
@@ -64,12 +68,19 @@ fun TabTitle(title: String, modifier: Modifier = Modifier, actions: @Composable 
 
 /**
  * The slim bar pinned to the top of a tab once its large title has scrolled away: the title
- * in small type and the same actions, so they stay one tap away on long screens. It fades in
- * and out, or just appears with animations turned off. The title here is hidden from TalkBack,
- * which already has the large one as the screen's heading.
+ * in small type and the same actions, so they stay one tap away on long screens. It is frosted
+ * glass over the content scrolling under it ([haze] marks that content with `hazeSource`); where
+ * Android can't blur (before 12) it is a translucent tint instead. It fades in and out, or just
+ * appears with animations turned off. The title here is hidden from TalkBack, which already has
+ * the large one as the screen's heading.
  */
 @Composable
-fun BoxScope.CollapsedTabBar(visible: Boolean, title: String?, actions: @Composable RowScope.() -> Unit = {}) {
+fun BoxScope.CollapsedTabBar(
+    visible: Boolean,
+    title: String?,
+    haze: HazeState,
+    actions: @Composable RowScope.() -> Unit = {},
+) {
     val motion = !reduceMotion()
     AnimatedVisibility(
         visible = visible,
@@ -77,7 +88,15 @@ fun BoxScope.CollapsedTabBar(visible: Boolean, title: String?, actions: @Composa
         enter = if (motion) fadeIn() else EnterTransition.None,
         exit = if (motion) fadeOut() else ExitTransition.None,
     ) {
-        Surface(color = MaterialTheme.colorScheme.surfaceContainer, modifier = Modifier.fillMaxWidth()) {
+        val glass = MaterialTheme.colorScheme.surfaceContainer
+        val style = HazeStyle(
+            backgroundColor = MaterialTheme.colorScheme.background,
+            tint = HazeTint(glass.copy(alpha = 0.6f)),
+            blurRadius = 24.dp,
+            noiseFactor = 0f,
+            fallbackTint = HazeTint(glass.copy(alpha = 0.92f)),
+        )
+        Box(Modifier.fillMaxWidth().hazeEffect(haze, style)) {
             Row(
                 Modifier.height(64.dp).padding(start = screenMargin(), end = screenMargin() - Keylines.IconButtonInset),
                 verticalAlignment = Alignment.CenterVertically,

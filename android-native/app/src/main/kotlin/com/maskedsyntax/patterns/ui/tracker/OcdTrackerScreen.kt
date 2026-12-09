@@ -89,6 +89,8 @@ import com.maskedsyntax.patterns.ui.components.TabTitle
 import com.maskedsyntax.patterns.ui.components.CollapsedTabBar
 import com.maskedsyntax.patterns.ui.components.titleScrolledAway
 import androidx.compose.foundation.lazy.rememberLazyListState
+import dev.chrisbanes.haze.rememberHazeState
+import dev.chrisbanes.haze.hazeSource
 
 /** A stored type this build doesn't know shows as an obsession. */
 internal fun OcdEntry.kind(): OcdType = ocdType ?: OcdType.Obsession
@@ -122,8 +124,9 @@ fun OcdTrackerScreen(modifier: Modifier = Modifier) {
     fun add() = navigator.open(Route.OcdEvent())
 
     val list = rememberLazyListState()
+    val haze = rememberHazeState()
     Box(modifier.fillMaxSize()) {
-    LazyColumn(Modifier.fillMaxSize(), state = list, contentPadding = PaddingValues(bottom = 96.dp)) {
+    LazyColumn(Modifier.fillMaxSize().hazeSource(haze), state = list, contentPadding = PaddingValues(bottom = 96.dp)) {
         item(key = "header") {
             Column(Modifier.padding(horizontal = screenMargin())) {
                 TabTitle(l10n("trackerTitle"))
@@ -170,7 +173,7 @@ fun OcdTrackerScreen(modifier: Modifier = Modifier) {
             }
         }
     }
-    CollapsedTabBar(visible = list.titleScrolledAway(), title = l10n("trackerTitle"))
+    CollapsedTabBar(visible = list.titleScrolledAway(), title = l10n("trackerTitle"), haze = haze)
     }
 
     deleting?.let { id ->

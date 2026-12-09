@@ -57,6 +57,8 @@ import com.maskedsyntax.patterns.ui.theme.screenMargin
 import com.maskedsyntax.patterns.ui.components.TabTitle
 import com.maskedsyntax.patterns.ui.components.CollapsedTabBar
 import com.maskedsyntax.patterns.ui.components.titleScrolledAway
+import dev.chrisbanes.haze.rememberHazeState
+import dev.chrisbanes.haze.hazeSource
 
 /** `_Stage`: the ERP journey stages the tools are grouped into, in the order a user goes. */
 private enum class Stage(val id: String) { Assess("assess"), Plan("plan"), Practice("practice"), Review("review") }
@@ -132,10 +134,12 @@ fun RecoveryHubScreen(container: AppContainer, modifier: Modifier = Modifier) {
     }
 
     val scroll = rememberScrollState()
+    val haze = rememberHazeState()
     BoxWithConstraints(modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
         val twoColumns = maxWidth >= 840.dp
         Column(
             Modifier.widthIn(max = if (twoColumns) 1040.dp else 640.dp).fillMaxWidth()
+                .hazeSource(haze)
                 .verticalScroll(scroll)
                 .padding(start = screenMargin(), end = screenMargin(), bottom = 32.dp),
         ) {
@@ -154,7 +158,7 @@ fun RecoveryHubScreen(container: AppContainer, modifier: Modifier = Modifier) {
                 for (stage in stages) StageSection(stage, pro, ::open)
             }
         }
-        CollapsedTabBar(visible = scroll.titleScrolledAway(), title = l10n("recoveryTitle"))
+        CollapsedTabBar(visible = scroll.titleScrolledAway(), title = l10n("recoveryTitle"), haze = haze)
     }
 }
 

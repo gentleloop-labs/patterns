@@ -102,6 +102,8 @@ import com.maskedsyntax.patterns.ui.components.TabTitle
 import com.maskedsyntax.patterns.ui.components.CollapsedTabBar
 import com.maskedsyntax.patterns.ui.components.titleScrolledAway
 import androidx.compose.foundation.lazy.staggeredgrid.rememberLazyStaggeredGridState
+import dev.chrisbanes.haze.rememberHazeState
+import dev.chrisbanes.haze.hazeSource
 
 private enum class InsightTab(val key: String) {
     Overview("insightsOverviewTab"),
@@ -169,6 +171,7 @@ fun InsightsScreen(container: AppContainer, modifier: Modifier = Modifier) {
 
     var exporting by rememberSaveable { mutableStateOf(false) }
     val grid = rememberLazyStaggeredGridState()
+    val haze = rememberHazeState()
     BoxWithConstraints(modifier.fillMaxSize()) {
         val columns = if (maxWidth >= 840.dp) 2 else 1
         LazyVerticalStaggeredGrid(
@@ -177,7 +180,7 @@ fun InsightsScreen(container: AppContainer, modifier: Modifier = Modifier) {
             contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 32.dp),
             horizontalArrangement = Arrangement.spacedBy(16.dp),
             verticalItemSpacing = 16.dp,
-            modifier = Modifier.fillMaxSize(),
+            modifier = Modifier.fillMaxSize().hazeSource(haze),
         ) {
             item(key = "header", span = StaggeredGridItemSpan.FullLine) {
                 Header(range, onRange = { range = it }, tab, onTab = { tab = it }, onExport = { exporting = true })
@@ -208,7 +211,7 @@ fun InsightsScreen(container: AppContainer, modifier: Modifier = Modifier) {
                 }
             }
         }
-        CollapsedTabBar(visible = grid.titleScrolledAway(), title = l10n("insightsTitle")) { ExportAction { exporting = true } }
+        CollapsedTabBar(visible = grid.titleScrolledAway(), title = l10n("insightsTitle"), haze = haze) { ExportAction { exporting = true } }
     }
     if (exporting) {
         val initial = when (range) {

@@ -100,6 +100,8 @@ import com.maskedsyntax.patterns.ui.components.TabTitle
 import com.maskedsyntax.patterns.ui.components.CollapsedTabBar
 import com.maskedsyntax.patterns.ui.components.titleScrolledAway
 import androidx.compose.foundation.lazy.rememberLazyListState
+import dev.chrisbanes.haze.rememberHazeState
+import dev.chrisbanes.haze.hazeSource
 
 /** Today in local time. */
 fun today(): LocalDate = LocalDate.now()
@@ -140,8 +142,9 @@ fun JournalScreen(modifier: Modifier = Modifier) {
     BackHandler(enabled = searching) { query = ""; searching = false }
 
     val list = rememberLazyListState()
+    val haze = rememberHazeState()
     Box(modifier.fillMaxSize()) {
-    LazyColumn(Modifier.fillMaxSize(), state = list, contentPadding = PaddingValues(bottom = 96.dp)) {
+    LazyColumn(Modifier.fillMaxSize().hazeSource(haze), state = list, contentPadding = PaddingValues(bottom = 96.dp)) {
         item(key = "header") {
             if (searching) {
                 SearchField(query, onQueryChange = { query = it }, onCancel = { query = ""; searching = false })
@@ -202,7 +205,7 @@ fun JournalScreen(modifier: Modifier = Modifier) {
         }
     }
 
-    CollapsedTabBar(visible = !searching && list.titleScrolledAway(), title = l10n("journalTitle")) {
+    CollapsedTabBar(visible = !searching && list.titleScrolledAway(), title = l10n("journalTitle"), haze = haze) {
         JournalActions(onSearch = { searching = true }, onPickDate = { pickingDate = true })
     }
     }
