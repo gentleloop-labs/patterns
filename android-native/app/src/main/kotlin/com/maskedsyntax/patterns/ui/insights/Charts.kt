@@ -29,6 +29,8 @@ import com.maskedsyntax.patterns.ui.Dates
 import com.maskedsyntax.patterns.ui.Numbers
 import com.maskedsyntax.patterns.ui.LocalStrings
 import com.maskedsyntax.patterns.ui.rememberDates
+import com.maskedsyntax.patterns.ui.theme.drawIn
+import com.maskedsyntax.patterns.ui.theme.LocalReveal
 
 /** TalkBack reads a chart as its title and every point: "Mood over time. Recorded points: Nov 4: 5.0, …". */
 @Composable
@@ -96,7 +98,7 @@ internal fun TrendChart(
         dates,
         height,
     ) { modifier ->
-        Canvas(modifier.padding(vertical = 6.dp).clearAndSetSemantics { contentDescription = description }) {
+        Canvas(modifier.padding(vertical = 6.dp).drawIn(LocalReveal.current).clearAndSetSemantics { contentDescription = description }) {
             val stroke = 1.dp.toPx()
             for (i in 0..2) {
                 val y = size.height * i / 2
@@ -129,7 +131,7 @@ internal fun BarChart(title: String, points: List<DashboardPoint>, numbers: Numb
     val bar = MaterialTheme.colorScheme.primary
     val track = LocalContentColor.current.copy(alpha = 0.12f)
     Axes(showAxes, numbers.integer(max.toInt()), numbers.integer(0), points, dates, height) { modifier ->
-        Canvas(modifier.clearAndSetSemantics { contentDescription = description }) {
+        Canvas(modifier.drawIn(LocalReveal.current).clearAndSetSemantics { contentDescription = description }) {
             if (points.isEmpty()) return@Canvas
             val slot = size.width / points.size
             val width = (slot * 0.56f).coerceAtMost(28.dp.toPx())

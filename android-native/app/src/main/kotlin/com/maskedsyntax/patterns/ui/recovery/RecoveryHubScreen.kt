@@ -59,6 +59,11 @@ import com.maskedsyntax.patterns.ui.components.CollapsedTabBar
 import com.maskedsyntax.patterns.ui.components.titleScrolledAway
 import dev.chrisbanes.haze.rememberHazeState
 import dev.chrisbanes.haze.hazeSource
+import com.maskedsyntax.patterns.ui.components.StaggerColumn
+import com.maskedsyntax.patterns.ui.theme.rememberFirstShow
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import com.maskedsyntax.patterns.ui.theme.pressScale
+import androidx.compose.material3.ripple
 
 /** `_Stage`: the ERP journey stages the tools are grouped into, in the order a user goes. */
 private enum class Stage(val id: String) { Assess("assess"), Plan("plan"), Practice("practice"), Review("review") }
@@ -137,8 +142,9 @@ fun RecoveryHubScreen(container: AppContainer, modifier: Modifier = Modifier) {
     val haze = rememberHazeState()
     BoxWithConstraints(modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
         val twoColumns = maxWidth >= 840.dp
-        Column(
-            Modifier.widthIn(max = if (twoColumns) 1040.dp else 640.dp).fillMaxWidth()
+        StaggerColumn(
+            play = rememberFirstShow("practice"),
+            modifier = Modifier.widthIn(max = if (twoColumns) 1040.dp else 640.dp).fillMaxWidth()
                 .hazeSource(haze)
                 .verticalScroll(scroll)
                 .padding(start = screenMargin(), end = screenMargin(), bottom = 32.dp),
@@ -209,14 +215,17 @@ private fun SupportCard(onOpen: (Tool) -> Unit) {
 private fun SupportTile(tool: Tool, modifier: Modifier, onClick: () -> Unit) {
     val strings = LocalStrings.current
     val title = strings.string("recoveryToolTitle", "tool" to tool.id)
+    val press = remember { MutableInteractionSource() }
     Surface(
         color = MaterialTheme.colorScheme.surface,
         contentColor = MaterialTheme.colorScheme.onSurface,
         shape = MaterialTheme.shapes.large,
-        modifier = modifier.heightIn(min = 56.dp),
+        modifier = modifier.heightIn(min = 56.dp).pressScale(press),
     ) {
         Row(
             Modifier.clickable(
+                interactionSource = press,
+                indication = ripple(),
                 role = Role.Button,
                 onClickLabel = strings.string("recoveryOpenToolHint", "title" to title),
                 onClick = onClick,

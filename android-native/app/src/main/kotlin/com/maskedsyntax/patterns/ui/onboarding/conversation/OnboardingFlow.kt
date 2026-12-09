@@ -60,6 +60,8 @@ import com.maskedsyntax.patterns.ui.components.DoodlePose
 import com.maskedsyntax.patterns.ui.l10n
 import com.maskedsyntax.patterns.ui.theme.reduceMotion
 import kotlinx.coroutines.launch
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import com.maskedsyntax.patterns.ui.theme.pressScale
 
 /** How the conversation ends, for the app shell to act on. */
 sealed interface OnboardingExit {
@@ -391,7 +393,8 @@ internal fun ToolRow(tool: PatternsTool, showAccess: Boolean, locked: Boolean = 
     val shape = RoundedCornerShape(20.dp)
     val cardColors = CardDefaults.cardColors(containerColor = colors.surfaceContainerLow)
     if (onClick != null) {
-        Card(onClick = onClick, shape = shape, colors = cardColors, modifier = Modifier.fillMaxWidth()) { content() }
+        val press = remember { MutableInteractionSource() }
+        Card(onClick = onClick, shape = shape, colors = cardColors, interactionSource = press, modifier = Modifier.fillMaxWidth().pressScale(press)) { content() }
     } else {
         Card(shape = shape, colors = cardColors, modifier = Modifier.fillMaxWidth()) { content() }
     }

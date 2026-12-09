@@ -15,6 +15,16 @@ import androidx.compose.ui.semantics.role
 import androidx.compose.ui.unit.Dp
 import com.maskedsyntax.patterns.R
 import com.maskedsyntax.patterns.ui.theme.LocalDarkTheme
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.tween
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
+import androidx.compose.ui.graphics.TransformOrigin
+import androidx.compose.ui.graphics.graphicsLayer
+import kotlinx.coroutines.delay
+import com.maskedsyntax.patterns.ui.theme.Durations
+import com.maskedsyntax.patterns.ui.theme.EmphasizedDecelerate
+import com.maskedsyntax.patterns.ui.theme.rememberFirstShow
 
 /**
  * The nine poses of Doodle, the Patterns mascot, in the order of the approved pose sheets.
@@ -81,6 +91,16 @@ fun DoodleMascot(
         DoodleSurface.Light -> false
         DoodleSurface.Dark -> true
     }
+    // Doodle eases in the first time each pose is shown this session: a fade and a settle
+    // from 94%. Its lines never change; only the whole figure arrives.
+    val play = rememberFirstShow("doodle-${pose.name}")
+    val arrive = remember { Animatable(if (play) 0f else 1f) }
+    LaunchedEffect(Unit) {
+        if (play) {
+            delay(Durations.Short.toLong())
+            arrive.animateTo(1f, tween(Durations.Long, easing = EmphasizedDecelerate))
+        }
+    }
     Image(
         painter = painterResource(if (dark) pose.dark else pose.light),
         contentDescription = null,
@@ -88,6 +108,13 @@ fun DoodleMascot(
         modifier = modifier
             .height(height)
             .aspectRatio(DOODLE_ASPECT)
+            .graphicsLayer {
+                alpha = arrive.value
+                val scale = 0.94f + 0.06f * arrive.value
+                scaleX = scale
+                scaleY = scale
+                transformOrigin = TransformOrigin(0.5f, 1f)
+            }
             .clearAndSetSemantics {
                 if (contentDescription != null) {
                     this.contentDescription = contentDescription

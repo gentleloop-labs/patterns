@@ -102,6 +102,11 @@ import com.maskedsyntax.patterns.ui.components.titleScrolledAway
 import androidx.compose.foundation.lazy.rememberLazyListState
 import dev.chrisbanes.haze.rememberHazeState
 import dev.chrisbanes.haze.hazeSource
+import androidx.compose.foundation.lazy.itemsIndexed
+import com.maskedsyntax.patterns.ui.theme.rememberRevealWindow
+import com.maskedsyntax.patterns.ui.theme.entrance
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import com.maskedsyntax.patterns.ui.theme.pressScale
 
 /** Today in local time. */
 fun today(): LocalDate = LocalDate.now()
@@ -142,6 +147,7 @@ fun JournalScreen(modifier: Modifier = Modifier) {
     BackHandler(enabled = searching) { query = ""; searching = false }
 
     val list = rememberLazyListState()
+    val reveal = rememberRevealWindow(if (state is Entries.Loaded) "journal" else null)
     val haze = rememberHazeState()
     Box(modifier.fillMaxSize()) {
     LazyColumn(Modifier.fillMaxSize().hazeSource(haze), state = list, contentPadding = PaddingValues(bottom = 96.dp)) {
@@ -196,9 +202,12 @@ fun JournalScreen(modifier: Modifier = Modifier) {
                         )
                     }
                 } else {
-                    items(shown, key = { it.id ?: it.date.orEmpty() }) { entry ->
-                        val date = entry.date?.let { runCatching { LocalDate.parse(it) }.getOrNull() } ?: return@items
-                        EntryRow(dates, date, entry.body, today, onOpen = { open(date) }, onClear = { clearing = date.toString() })
+                    // Rows glide into place as search narrows them or a day is cleared.
+                    itemsIndexed(shown, key = { _, it -> it.id ?: it.date.orEmpty() }) { index, entry ->
+                        val date = entry.date?.let { runCatching { LocalDate.parse(it) }.getOrNull() } ?: return@itemsIndexed
+                        Box(Modifier.animateItem().entrance(reveal, index)) {
+                            EntryRow(dates, date, entry.body, today, onOpen = { open(date) }, onClear = { clearing = date.toString() })
+                        }
                     }
                 }
             }
@@ -315,12 +324,14 @@ private fun DayPill(dates: Dates, date: LocalDate, isToday: Boolean, onClick: ()
     val full = dates.fullDate(date)
     val label = if (isToday) l10n("journalTodayEntry") else full
     val hint = l10n("journalOpenEntryHint", "date" to full)
+    val press = remember { MutableInteractionSource() }
     Surface(
         onClick = onClick,
+        interactionSource = press,
         shape = RoundedCornerShape(50),
         color = if (isToday) colors.primary else colors.surfaceContainer,
         contentColor = if (isToday) colors.onPrimary else colors.onSurface,
-        modifier = modifier.widthIn(min = 40.dp).clearAndSetSemantics {
+        modifier = modifier.pressScale(press).widthIn(min = 40.dp).clearAndSetSemantics {
             contentDescription = "$label. $hint"
             role = Role.Button
             onClick { onClick(); true }
@@ -345,11 +356,13 @@ private fun DayPill(dates: Dates, date: LocalDate, isToday: Boolean, onClick: ()
 @Composable
 private fun TodayEntryRow(dates: Dates, today: LocalDate, onClick: () -> Unit) {
     val hint = l10n("journalOpenEntryHint", "date" to dates.fullDate(today))
+    val press = remember { MutableInteractionSource() }
     Surface(
         onClick = onClick,
+        interactionSource = press,
         shape = MaterialTheme.shapes.large,
         color = MaterialTheme.colorScheme.primaryContainer,
-        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp).semantics { contentDescription = hint },
+        modifier = Modifier.pressScale(press).fillMaxWidth().padding(horizontal = 16.dp).semantics { contentDescription = hint },
     ) {
         Row(Modifier.padding(Keylines.Card), verticalAlignment = Alignment.CenterVertically) {
             Icon(painterResource(R.drawable.ic_edit), contentDescription = null, tint = MaterialTheme.colorScheme.primary)

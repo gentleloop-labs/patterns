@@ -64,6 +64,14 @@ import com.maskedsyntax.patterns.ui.onboarding.FillOrScrollColumn
 import com.maskedsyntax.patterns.ui.theme.reduceMotion
 import java.time.LocalDate
 import com.maskedsyntax.patterns.ui.theme.screenMargin
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import com.maskedsyntax.patterns.ui.theme.pressScale
+import androidx.compose.runtime.remember
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
+import com.maskedsyntax.patterns.ui.theme.Durations
 
 /** Shorthands for the onboarding select messages. */
 @Composable internal fun ot(key: String) = l10n("onboardingText", "key" to key)
@@ -314,14 +322,32 @@ internal fun OptionCard(
     trailing: (@Composable () -> Unit)? = null,
 ) {
     val colors = MaterialTheme.colorScheme
+    val press = remember { MutableInteractionSource() }
+    val haptics = LocalHapticFeedback.current
+    // Choosing an option eases its fill and outline in, with a light tick.
+    val fill by animateColorAsState(
+        if (selected) colors.primaryContainer.copy(alpha = 0.55f) else colors.surfaceContainerLow,
+        tween(Durations.Short),
+        label = "optionFill",
+    )
+    val outline by animateColorAsState(if (selected) colors.primary else Color.Transparent, tween(Durations.Short), label = "optionOutline")
+    val outlineWidth by animateDpAsState(if (selected) 2.dp else 1.dp, tween(Durations.Short), label = "optionWidth")
     Card(
-        onClick = onClick,
+        onClick = {
+            haptics.performHapticFeedback(
+                when {
+                    !multi -> HapticFeedbackType.SegmentTick
+                    selected -> HapticFeedbackType.ToggleOff
+                    else -> HapticFeedbackType.ToggleOn
+                },
+            )
+            onClick()
+        },
         shape = RoundedCornerShape(20.dp),
-        colors = CardDefaults.cardColors(
-            containerColor = if (selected) colors.primaryContainer.copy(alpha = 0.55f) else colors.surfaceContainerLow,
-        ),
-        border = if (selected) BorderStroke(2.dp, colors.primary) else BorderStroke(1.dp, Color.Transparent),
-        modifier = modifier.fillMaxWidth().semantics {
+        colors = CardDefaults.cardColors(containerColor = fill),
+        border = BorderStroke(outlineWidth, outline),
+        interactionSource = press,
+        modifier = modifier.fillMaxWidth().pressScale(press).semantics {
             role = if (multi) Role.Checkbox else Role.RadioButton
             this.selected = selected
         },

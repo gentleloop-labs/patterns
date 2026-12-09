@@ -61,6 +61,9 @@ import com.maskedsyntax.patterns.R
 import com.maskedsyntax.patterns.data.prefs.FirstRunPath
 import com.maskedsyntax.patterns.ui.l10n
 import com.maskedsyntax.patterns.ui.theme.reduceMotion
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import com.maskedsyntax.patterns.ui.theme.pressScale
+import androidx.compose.runtime.remember
 
 /**
  * "Need immediate access to tools?": the activity-first start, "What would help right now?",
@@ -161,11 +164,13 @@ private fun ChoicesPage(onBack: () -> Unit, onChoose: (FirstRunPath) -> Unit) {
 @Composable
 private fun ChoiceCard(choice: Choice, onClick: () -> Unit) {
     val colors = MaterialTheme.colorScheme
+    val press = remember { MutableInteractionSource() }
     Card(
         onClick = onClick,
         shape = RoundedCornerShape(24.dp),
         colors = CardDefaults.cardColors(containerColor = colors.surfaceContainerLow),
-        modifier = Modifier.fillMaxWidth(),
+        interactionSource = press,
+        modifier = Modifier.fillMaxWidth().pressScale(press),
     ) {
         Row(
             Modifier.padding(horizontal = 16.dp, vertical = 16.dp),

@@ -87,6 +87,7 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import com.maskedsyntax.patterns.ui.theme.screenMargin
+import com.maskedsyntax.patterns.ui.theme.rememberStepTick
 
 /** The five OCD tracks' hierarchy themes, as the builder suggests them (`ocdTracks`). */
 internal val ocdTrackKeys = listOf("contamination", "checking", "harm", "relationship", "justRight")
@@ -446,9 +447,10 @@ private fun RatingRow(label: String, value: Int, onChange: (Int) -> Unit) {
             Text(label, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.weight(1f))
             Text(spoken, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold)
         }
+        val tick = rememberStepTick()
         androidx.compose.material3.Slider(
             value = value.toFloat(),
-            onValueChange = { onChange(kotlin.math.round(it).toInt()) },
+            onValueChange = { val next = kotlin.math.round(it).toInt(); tick(next != value); onChange(next) },
             valueRange = 0f..10f,
             steps = 9,
             colors = androidx.compose.material3.SliderDefaults.colors(

@@ -50,7 +50,6 @@ import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
@@ -111,6 +110,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import com.maskedsyntax.patterns.ui.theme.screenMargin
 import com.maskedsyntax.patterns.ui.tracker.segmentColors
+import com.maskedsyntax.patterns.ui.components.SlidingSegments
 
 private const val PRIVACY_POLICY_URL = "https://patternsocd.com/privacy"
 private const val SUPPORT_EMAIL = "aftaab@aftaab.dev"
@@ -701,7 +701,7 @@ private fun AppearancePicker(selected: AppAppearance, onSelect: (AppAppearance) 
         Triple(AppAppearance.Dark, "appearanceDark", R.drawable.ic_moon),
     )
     val largeText = LocalDensity.current.fontScale > 1.3f
-    SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
+    SlidingSegments(options.size, options.indexOfFirst { it.first == selected }, Modifier.fillMaxWidth()) {
         options.forEachIndexed { index, (value, key, icon) ->
             SegmentedButton(
                 selected = selected == value,

@@ -35,7 +35,6 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -91,6 +90,12 @@ import com.maskedsyntax.patterns.ui.components.titleScrolledAway
 import androidx.compose.foundation.lazy.rememberLazyListState
 import dev.chrisbanes.haze.rememberHazeState
 import dev.chrisbanes.haze.hazeSource
+import com.maskedsyntax.patterns.ui.components.SlidingSegments
+import androidx.compose.foundation.lazy.itemsIndexed
+import com.maskedsyntax.patterns.ui.theme.rememberRevealWindow
+import com.maskedsyntax.patterns.ui.theme.entrance
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import com.maskedsyntax.patterns.ui.theme.pressScale
 
 /** A stored type this build doesn't know shows as an obsession. */
 internal fun OcdEntry.kind(): OcdType = ocdType ?: OcdType.Obsession
@@ -124,6 +129,7 @@ fun OcdTrackerScreen(modifier: Modifier = Modifier) {
     fun add() = navigator.open(Route.OcdEvent())
 
     val list = rememberLazyListState()
+    val reveal = rememberRevealWindow(if (state is Events.Loaded) "track" else null)
     val haze = rememberHazeState()
     Box(modifier.fillMaxSize()) {
     LazyColumn(Modifier.fillMaxSize().hazeSource(haze), state = list, contentPadding = PaddingValues(bottom = 96.dp)) {
@@ -161,13 +167,16 @@ fun OcdTrackerScreen(modifier: Modifier = Modifier) {
                 if (shown.isEmpty()) {
                     item(key = "empty") { EmptyTrackState(onAdd = ::add) }
                 } else {
-                    items(shown, key = { it.id ?: it.hashCode().toLong() }) { entry ->
-                        EventRow(
-                            entry,
-                            dates,
-                            onEdit = { navigator.open(Route.OcdEvent(entry.kind().ordinal, entry.id)) },
-                            onDelete = { deleting = entry.id },
-                        )
+                    // Rows glide into place when filtered, added or deleted.
+                    itemsIndexed(shown, key = { _, it -> it.id ?: it.hashCode().toLong() }) { index, entry ->
+                        Box(Modifier.animateItem().entrance(reveal, index)) {
+                            EventRow(
+                                entry,
+                                dates,
+                                onEdit = { navigator.open(Route.OcdEvent(entry.kind().ordinal, entry.id)) },
+                                onDelete = { deleting = entry.id },
+                            )
+                        }
                     }
                 }
             }
@@ -207,7 +216,7 @@ private fun FilterBar(selected: OcdType?, onChange: (OcdType?) -> Unit) {
             }
         }
     } else {
-        SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth().semantics { contentDescription = groupLabel }) {
+        SlidingSegments(options.size, options.indexOfFirst { it.first == selected }, Modifier.fillMaxWidth().semantics { contentDescription = groupLabel }) {
             options.forEachIndexed { index, (type, label) ->
                 SegmentedButton(
                     selected = selected == type,
@@ -241,7 +250,8 @@ internal fun SegmentLabel(label: String, bold: Boolean, maxLines: Int = 1) {
 
 @Composable
 internal fun segmentColors() = SegmentedButtonDefaults.colors(
-    activeContainerColor = MaterialTheme.colorScheme.primaryContainer,
+    // SlidingSegments draws the chosen fill behind the row, so it can slide.
+    activeContainerColor = Color.Transparent,
     activeContentColor = MaterialTheme.colorScheme.onPrimaryContainer,
     inactiveContainerColor = Color.Transparent,
     // The quieter outline, so the dividers frame the choices without drawing attention.
@@ -252,12 +262,14 @@ internal fun segmentColors() = SegmentedButtonDefaults.colors(
 /** `_PauseUrgePill`, as the concept's green card. */
 @Composable
 private fun PauseUrgeCard(onClick: () -> Unit) {
+    val press = remember { MutableInteractionSource() }
     Surface(
         onClick = onClick,
+        interactionSource = press,
         shape = MaterialTheme.shapes.large,
         color = MaterialTheme.colorScheme.secondaryContainer,
         contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier.pressScale(press).fillMaxWidth(),
     ) {
         Row(Modifier.padding(Keylines.Card), verticalAlignment = Alignment.CenterVertically) {
             Icon(painterResource(R.drawable.ic_clock), contentDescription = null)

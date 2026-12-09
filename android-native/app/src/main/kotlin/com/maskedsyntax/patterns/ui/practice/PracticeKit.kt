@@ -31,7 +31,6 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Surface
@@ -74,6 +73,8 @@ import com.maskedsyntax.patterns.ui.tracker.segmentColors
 import kotlinx.coroutines.delay
 import kotlin.math.roundToInt
 import com.maskedsyntax.patterns.ui.theme.Keylines
+import com.maskedsyntax.patterns.ui.components.SlidingSegments
+import com.maskedsyntax.patterns.ui.theme.rememberStepTick
 
 /** Above this text scale, side-by-side controls stack, as Flutter does at 1.3. */
 @Composable
@@ -137,9 +138,10 @@ internal fun LevelCard(
                     Text(valueText, style = valueStyle, fontWeight = FontWeight.Bold, color = valueColor, modifier = Modifier.padding(start = 12.dp))
                 }
             }
+            val tick = rememberStepTick()
             Slider(
                 value = value.toFloat(),
-                onValueChange = { onChange(it.roundToInt()) },
+                onValueChange = { val next = it.roundToInt(); tick(next != value); onChange(next) },
                 valueRange = 0f..max.toFloat(),
                 steps = max - 1,
                 colors = SliderDefaults.colors(
@@ -217,8 +219,11 @@ internal fun <T> ChoiceGroup(groupLabel: String, options: List<Pair<T, String>>,
     } else {
         // Every segment takes the tallest one's height, so a label that wraps
         // ("Eigene Dauer") doesn't leave one taller segment breaking the outline.
-        SingleChoiceSegmentedButtonRow(
-            Modifier.fillMaxWidth().height(IntrinsicSize.Min).semantics { contentDescription = groupLabel },
+        SlidingSegments(
+            options.size,
+            options.indexOfFirst { it.first == selected },
+            Modifier.fillMaxWidth().semantics { contentDescription = groupLabel },
+            rowModifier = Modifier.height(IntrinsicSize.Min),
         ) {
             options.forEachIndexed { index, (value, label) ->
                 SegmentedButton(

@@ -47,6 +47,18 @@ import com.maskedsyntax.patterns.ui.nav.Route
 import com.maskedsyntax.patterns.ui.l10n
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.togetherWith
+import androidx.compose.animation.core.tween
+import com.maskedsyntax.patterns.ui.theme.reduceMotion
+import com.maskedsyntax.patterns.ui.theme.Durations
+import com.maskedsyntax.patterns.ui.theme.EmphasizedDecelerate
+import com.maskedsyntax.patterns.ui.theme.EmphasizedAccelerate
 
 private data class TabSpec(val tab: MobileTab, @DrawableRes val icon: Int, val label: String)
 
@@ -152,12 +164,29 @@ fun MainShell(
             },
             containerColor = colors.background,
         ) { padding ->
-            when (selected) {
-                MobileTab.Home -> TodayScreen(container, Modifier.padding(padding))
-                MobileTab.Journal -> JournalScreen(Modifier.padding(padding))
-                MobileTab.Track -> OcdTrackerScreen(Modifier.padding(padding))
-                MobileTab.Insights -> InsightsScreen(container, Modifier.padding(padding))
-                MobileTab.Erp -> RecoveryHubScreen(container, Modifier.padding(padding))
+            // Material's fade-through for bottom navigation: the old tab fades out quickly,
+            // then the new one fades in while growing from 96%. Instant with animations off.
+            val animate = !reduceMotion()
+            AnimatedContent(
+                targetState = selected,
+                transitionSpec = {
+                    if (!animate) {
+                        EnterTransition.None togetherWith ExitTransition.None
+                    } else {
+                        (fadeIn(tween(Durations.Medium - 90, delayMillis = 90, easing = EmphasizedDecelerate)) +
+                            scaleIn(tween(Durations.Medium, delayMillis = 90, easing = EmphasizedDecelerate), initialScale = 0.96f)) togetherWith
+                            fadeOut(tween(90, easing = EmphasizedAccelerate))
+                    }
+                },
+                label = "tab",
+            ) { tab ->
+                when (tab) {
+                    MobileTab.Home -> TodayScreen(container, Modifier.padding(padding))
+                    MobileTab.Journal -> JournalScreen(Modifier.padding(padding))
+                    MobileTab.Track -> OcdTrackerScreen(Modifier.padding(padding))
+                    MobileTab.Insights -> InsightsScreen(container, Modifier.padding(padding))
+                    MobileTab.Erp -> RecoveryHubScreen(container, Modifier.padding(padding))
+                }
             }
         }
     }

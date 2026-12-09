@@ -44,7 +44,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -104,6 +103,11 @@ import com.maskedsyntax.patterns.ui.components.titleScrolledAway
 import androidx.compose.foundation.lazy.staggeredgrid.rememberLazyStaggeredGridState
 import dev.chrisbanes.haze.rememberHazeState
 import dev.chrisbanes.haze.hazeSource
+import com.maskedsyntax.patterns.ui.components.SlidingSegments
+import com.maskedsyntax.patterns.ui.theme.rememberRevealWindow
+import com.maskedsyntax.patterns.ui.theme.entrance
+import com.maskedsyntax.patterns.ui.theme.LocalReveal
+import androidx.compose.runtime.CompositionLocalProvider
 
 private enum class InsightTab(val key: String) {
     Overview("insightsOverviewTab"),
@@ -171,9 +175,11 @@ fun InsightsScreen(container: AppContainer, modifier: Modifier = Modifier) {
 
     var exporting by rememberSaveable { mutableStateOf(false) }
     val grid = rememberLazyStaggeredGridState()
+    val reveal = rememberRevealWindow(if (model != null) "insights" else null)
     val haze = rememberHazeState()
     BoxWithConstraints(modifier.fillMaxSize()) {
         val columns = if (maxWidth >= 840.dp) 2 else 1
+        CompositionLocalProvider(LocalReveal provides reveal) {
         LazyVerticalStaggeredGrid(
             columns = StaggeredGridCells.Fixed(columns),
             state = grid,
@@ -205,11 +211,12 @@ fun InsightsScreen(container: AppContainer, modifier: Modifier = Modifier) {
                     )
                 }
                 is Snapshot.Loaded -> if (model != null) {
-                    for ((key, card) in cards(tab, model)) {
-                        item(key = "$tab-$key") { card() }
+                    cards(tab, model).forEachIndexed { index, (key, card) ->
+                        item(key = "$tab-$key") { Box(Modifier.animateItem().entrance(reveal, index)) { card() } }
                     }
                 }
             }
+        }
         }
         CollapsedTabBar(visible = grid.titleScrolledAway(), title = l10n("insightsTitle"), haze = haze) { ExportAction { exporting = true } }
     }
@@ -364,7 +371,7 @@ private fun TabBar(selected: InsightTab, onChange: (InsightTab) -> Unit) {
                 }
             }
         } else {
-            SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
+            SlidingSegments(InsightTab.entries.size, InsightTab.entries.indexOf(selected), Modifier.fillMaxWidth()) {
                 InsightTab.entries.forEachIndexed { index, tab ->
                     SegmentedButton(
                         selected = selected == tab,

@@ -24,7 +24,6 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderDefaults
 import androidx.compose.ui.graphics.Color
@@ -68,6 +67,8 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlin.math.roundToInt
 import com.maskedsyntax.patterns.ui.theme.screenMargin
+import com.maskedsyntax.patterns.ui.components.SlidingSegments
+import com.maskedsyntax.patterns.ui.theme.rememberStepTick
 
 /**
  * `OcdEventFlow`: track a new obsession or compulsion, or edit one ([id]). Saving shows the
@@ -246,7 +247,7 @@ private fun TypeToggle(selected: OcdType, onChange: (OcdType) -> Unit) {
             }
         }
     } else {
-        SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth().semantics { contentDescription = groupLabel }) {
+        SlidingSegments(options.size, options.indexOfFirst { it.first == selected }, Modifier.fillMaxWidth().semantics { contentDescription = groupLabel }) {
             options.forEachIndexed { index, (type, label) ->
                 SegmentedButton(
                     selected = selected == type,
@@ -290,9 +291,10 @@ private fun Distress(value: Float, onChange: (Float) -> Unit) {
                 color = distressColor(level),
             )
         }
+        val tick = rememberStepTick()
         Slider(
             value = value,
-            onValueChange = { onChange(it.roundToInt().toFloat()) },
+            onValueChange = { val next = it.roundToInt().toFloat(); tick(next != value); onChange(next) },
             valueRange = 0f..10f,
             steps = 9,
             // The concept's slider: no tick marks, a neutral track.

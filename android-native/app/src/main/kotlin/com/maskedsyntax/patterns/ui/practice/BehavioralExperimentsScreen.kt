@@ -68,6 +68,7 @@ import kotlinx.coroutines.withContext
 import java.time.ZoneId
 import kotlin.math.roundToInt
 import com.maskedsyntax.patterns.ui.theme.Keylines
+import com.maskedsyntax.patterns.ui.theme.rememberStepTick
 
 private fun StringTable.experiment(key: String) = string("behavioralExperimentText", "key" to key)
 
@@ -326,9 +327,10 @@ private fun ConfidenceCard(value: Int, percent: String, onChange: (Int) -> Unit)
                     Text(spoken, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary, modifier = Modifier.padding(start = 12.dp))
                 }
             }
+            val tick = rememberStepTick()
             Slider(
                 value = value.toFloat(),
-                onValueChange = { onChange(((it / 5f).roundToInt() * 5).coerceIn(0, 100)) },
+                onValueChange = { val next = ((it / 5f).roundToInt() * 5).coerceIn(0, 100); tick(next != value); onChange(next) },
                 valueRange = 0f..100f,
                 steps = 19,
                 colors = SliderDefaults.colors(

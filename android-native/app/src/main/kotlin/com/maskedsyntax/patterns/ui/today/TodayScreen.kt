@@ -113,6 +113,16 @@ import com.maskedsyntax.patterns.ui.components.CollapsedTabBar
 import com.maskedsyntax.patterns.ui.components.titleScrolledAway
 import dev.chrisbanes.haze.rememberHazeState
 import dev.chrisbanes.haze.hazeSource
+import com.maskedsyntax.patterns.ui.components.StaggerColumn
+import com.maskedsyntax.patterns.ui.theme.rememberFirstShow
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import com.maskedsyntax.patterns.ui.theme.pressScale
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.tween
+import androidx.compose.runtime.LaunchedEffect
+import kotlinx.coroutines.delay
+import com.maskedsyntax.patterns.ui.theme.Durations
+import com.maskedsyntax.patterns.ui.theme.EmphasizedDecelerate
 
 /** Flutter's `_usesLargeText`: text at 150% or more stacks what sits side by side. */
 @Composable
@@ -206,11 +216,13 @@ fun TodayScreen(container: AppContainer, modifier: Modifier = Modifier) {
         Modifier.fillMaxSize().hazeSource(haze).verticalScroll(scroll),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Column(
-            Modifier.widthIn(max = 720.dp).fillMaxWidth().padding(start = screenMargin(), end = screenMargin(), bottom = 32.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp),
+        val snapshot = data
+        // Cards rise in once, when the first data arrives; not on every return to Today.
+        if (snapshot != null) StaggerColumn(
+            play = rememberFirstShow("today"),
+            modifier = Modifier.widthIn(max = 720.dp).fillMaxWidth().padding(start = screenMargin(), end = screenMargin(), bottom = 32.dp),
+            spacing = 16.dp,
         ) {
-            val snapshot = data ?: return@Column
             val metrics = remember(snapshot) { RecoveryInsights.metrics(snapshot) }
             val streak = metrics.practiceStreakDays
             val valuesLine = valuesLineFor(container, snapshot, inviteRevision)
@@ -521,11 +533,13 @@ private fun ScoreCard(summary: RecoveryDashboard, enoughData: Boolean, onClick: 
     } else {
         l10n("todayPracticeProgress")
     }
+    val press = remember { MutableInteractionSource() }
     Surface(
         onClick = onClick,
+        interactionSource = press,
         color = MaterialTheme.colorScheme.surfaceContainerLow,
         shape = MaterialTheme.shapes.extraLarge,
-        modifier = Modifier.fillMaxWidth().clearAndSetSemantics {
+        modifier = Modifier.pressScale(press).fillMaxWidth().clearAndSetSemantics {
             contentDescription = spoken
             role = Role.Button
             onClick(label = hint) { onClick(); true }
@@ -607,6 +621,16 @@ private fun deltaText(summary: RecoveryDashboard): String {
 /** `_HomeScoreRing`: 108dp, the score and its label inside. */
 @Composable
 private fun ScoreRing(score: Int, label: String) {
+    // The first time it's seen this session, the ring fills to the score and the number
+    // counts up with it.
+    val play = rememberFirstShow("today-ring")
+    val fill = remember { Animatable(if (play) 0f else 1f) }
+    LaunchedEffect(Unit) {
+        if (play) {
+            delay(Durations.Medium.toLong())
+            fill.animateTo(1f, tween(Durations.Long + 200, easing = EmphasizedDecelerate))
+        }
+    }
     val track = MaterialTheme.colorScheme.surfaceContainerHighest
     val accent = MaterialTheme.colorScheme.primary
     val glow = MaterialTheme.colorScheme.inversePrimary
@@ -619,7 +643,7 @@ private fun ScoreRing(score: Int, label: String) {
             drawArc(
                 Brush.sweepGradient(listOf(accent, glow, accent)),
                 -90f,
-                360f * score.coerceIn(0, 100) / 100f,
+                360f * score.coerceIn(0, 100) / 100f * fill.value,
                 false,
                 Offset(inset, inset),
                 arcSize,
@@ -627,7 +651,8 @@ private fun ScoreRing(score: Int, label: String) {
             )
         }
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            Text("$score", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
+            // The live number is decorative; the card's description already says the score.
+            Text("${(score * fill.value).roundToInt()}", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
             Text(label, style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold, color = accent, maxLines = 1)
         }
     }
@@ -644,12 +669,14 @@ private fun CalmActivityCard(summary: CalmInsightsSummary, onClick: () -> Unit) 
     )
     val title = l10n("calmRecentActivityTitle")
     val value = if (facts.isEmpty()) l10n("calmNoRecentActivity") else facts.joinToString(", ") { it.second }
+    val press = remember { MutableInteractionSource() }
     Surface(
         onClick = onClick,
+        interactionSource = press,
         color = MaterialTheme.colorScheme.secondaryContainer,
         contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
         shape = MaterialTheme.shapes.extraLarge,
-        modifier = Modifier.fillMaxWidth().clearAndSetSemantics {
+        modifier = Modifier.pressScale(press).fillMaxWidth().clearAndSetSemantics {
             contentDescription = "$title. $value"
             role = Role.Button
         },
@@ -803,12 +830,14 @@ private class Tile(
 
 @Composable
 private fun QuickTile(tile: Tile, modifier: Modifier) {
+    val press = remember { MutableInteractionSource() }
     Surface(
         onClick = tile.onClick,
+        interactionSource = press,
         color = tile.container,
         contentColor = MaterialTheme.colorScheme.onSurface,
         shape = MaterialTheme.shapes.extraLarge,
-        modifier = modifier.semantics(mergeDescendants = true) {},
+        modifier = modifier.pressScale(press).semantics(mergeDescendants = true) {},
     ) {
         Column(Modifier.padding(16.dp).heightIn(min = 72.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Icon(painterResource(tile.icon), contentDescription = null, tint = tile.accent)
