@@ -237,6 +237,9 @@ internal fun segmentColors() = SegmentedButtonDefaults.colors(
     activeContainerColor = MaterialTheme.colorScheme.primaryContainer,
     activeContentColor = MaterialTheme.colorScheme.onPrimaryContainer,
     inactiveContainerColor = Color.Transparent,
+    // The quieter outline, so the dividers frame the choices without drawing attention.
+    activeBorderColor = MaterialTheme.colorScheme.outlineVariant,
+    inactiveBorderColor = MaterialTheme.colorScheme.outlineVariant,
 )
 
 /** `_PauseUrgePill`, as the concept's green card. */

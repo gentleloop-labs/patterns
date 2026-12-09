@@ -95,6 +95,7 @@ import java.time.LocalDate
 import java.time.ZoneOffset
 import com.maskedsyntax.patterns.ui.theme.Keylines
 import com.maskedsyntax.patterns.ui.theme.screenMargin
+import androidx.compose.ui.platform.LocalDensity
 
 /** Today in local time. */
 fun today(): LocalDate = LocalDate.now()
@@ -270,23 +271,35 @@ private fun SearchField(query: String, onQueryChange: (String) -> Unit, onCancel
     }
 }
 
-/** The last ten days, today at the end, scrolled back from it. */
+/**
+ * The last seven days, today at the end, sharing the width equally so the week fits the
+ * screen. With large text the pills can't shrink that far, so the week scrolls instead.
+ */
 @Composable
 private fun DayStrip(dates: Dates, today: LocalDate, onOpen: (LocalDate) -> Unit) {
-    LazyRow(
-        reverseLayout = true,
-        contentPadding = PaddingValues(horizontal = 20.dp, vertical = 20.dp),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-    ) {
-        items(10) { daysAgo ->
-            val date = today.minusDays(daysAgo.toLong())
-            DayPill(dates, date, isToday = daysAgo == 0, onClick = { onOpen(date) })
+    val week = (6 downTo 0).map { today.minusDays(it.toLong()) }
+    if (LocalDensity.current.fontScale > 1.3f) {
+        LazyRow(
+            reverseLayout = true,
+            contentPadding = PaddingValues(horizontal = screenMargin(), vertical = 20.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            items(week.reversed()) { date -> DayPill(dates, date, isToday = date == today, onClick = { onOpen(date) }) }
+        }
+    } else {
+        Row(
+            Modifier.fillMaxWidth().padding(horizontal = screenMargin(), vertical = 20.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            for (date in week) {
+                DayPill(dates, date, isToday = date == today, onClick = { onOpen(date) }, modifier = Modifier.weight(1f))
+            }
         }
     }
 }
 
 @Composable
-private fun DayPill(dates: Dates, date: LocalDate, isToday: Boolean, onClick: () -> Unit) {
+private fun DayPill(dates: Dates, date: LocalDate, isToday: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {
     val colors = MaterialTheme.colorScheme
     val full = dates.fullDate(date)
     val label = if (isToday) l10n("journalTodayEntry") else full
@@ -296,14 +309,14 @@ private fun DayPill(dates: Dates, date: LocalDate, isToday: Boolean, onClick: ()
         shape = RoundedCornerShape(50),
         color = if (isToday) colors.primary else colors.surfaceContainer,
         contentColor = if (isToday) colors.onPrimary else colors.onSurface,
-        modifier = Modifier.widthIn(min = 48.dp).clearAndSetSemantics {
+        modifier = modifier.widthIn(min = 40.dp).clearAndSetSemantics {
             contentDescription = "$label. $hint"
             role = Role.Button
             onClick { onClick(); true }
         },
     ) {
         Column(
-            Modifier.padding(horizontal = 12.dp, vertical = 14.dp),
+            Modifier.padding(horizontal = 4.dp, vertical = 14.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             Text(

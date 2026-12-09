@@ -110,6 +110,7 @@ import com.maskedsyntax.patterns.ui.components.showPaywall
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import com.maskedsyntax.patterns.ui.theme.screenMargin
+import com.maskedsyntax.patterns.ui.tracker.segmentColors
 
 private const val PRIVACY_POLICY_URL = "https://patternsocd.com/privacy"
 private const val SUPPORT_EMAIL = "aftaab@aftaab.dev"
@@ -706,10 +707,7 @@ private fun AppearancePicker(selected: AppAppearance, onSelect: (AppAppearance) 
                 selected = selected == value,
                 onClick = { onSelect(value) },
                 shape = SegmentedButtonDefaults.itemShape(index, options.size),
-                colors = SegmentedButtonDefaults.colors(
-                    activeContainerColor = MaterialTheme.colorScheme.primaryContainer,
-                    activeContentColor = MaterialTheme.colorScheme.onPrimaryContainer,
-                ),
+                colors = segmentColors(),
                 // At large text sizes the label needs the whole segment.
                 icon = {
                     if (!largeText) SegmentedButtonDefaults.Icon(selected == value) { Icon(painterResource(icon), null, Modifier.size(18.dp)) }

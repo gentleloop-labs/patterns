@@ -537,7 +537,6 @@ private fun ScoreCard(summary: RecoveryDashboard, enoughData: Boolean, onClick: 
                         l10n(if (summary.hasAnyData) "todaySteadyPractice" else "todayStartGently"),
                         style = MaterialTheme.typography.titleMedium,
                     )
-                    Muted(l10n(if (summary.hasAnyData) "todayPracticeActiveBody" else "todayPracticeEmptyBody"))
                     Text(
                         deltaText(summary),
                         style = MaterialTheme.typography.labelLarge,
@@ -557,7 +556,7 @@ private fun ScoreCard(summary: RecoveryDashboard, enoughData: Boolean, onClick: 
                     Icon(painterResource(R.drawable.ic_chevron_right), contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
-            Text(l10n("todayProgressDisclaimer"), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            // The "not a diagnosis" note sits with the full chart on Insights, one tap away.
         }
     }
 }
