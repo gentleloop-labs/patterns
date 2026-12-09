@@ -50,24 +50,29 @@ val LightColors: ColorScheme = lightColorScheme(
     surfaceTint = Color.Transparent,
 )
 
+/*
+ * Dark: the iOS app's palette (`AppColors.swift`), which reads calmer than the concept's olive
+ * surfaces. Neutral near-black and greys carry the layout; gold is the only strong colour.
+ * Containers keep just a hint of their hue, so cards never turn into large brown or green fills.
+ */
 val DarkColors: ColorScheme = darkColorScheme(
-    primary = Color(0xFFE7C46F), onPrimary = Color(0xFF252217),
-    primaryContainer = Color(0xFF483A1F), onPrimaryContainer = Color(0xFFF0ECE1),
-    secondary = Color(0xFFB2D3B7), onSecondary = Color(0xFF252217),
-    secondaryContainer = Color(0xFF2B3E32), onSecondaryContainer = Color(0xFFB2D3B7),
-    tertiary = Color(0xFFF2BAA8), onTertiary = Color(0xFF252217),
-    tertiaryContainer = Color(0xFF4A342F), onTertiaryContainer = Color(0xFFF2BAA8),
-    error = Color(0xFFD26A6A), onError = Color(0xFF252217),
-    errorContainer = Color(0xFF4A342F), onErrorContainer = Color(0xFFF2BAA8),
-    background = Color(0xFF191915), onBackground = Color(0xFFF0ECE1),
-    surface = Color(0xFF191915), onSurface = Color(0xFFF0ECE1),
-    surfaceVariant = Color(0xFF595445), onSurfaceVariant = Color(0xFFC5C1B5),
-    surfaceContainerLowest = Color(0xFF141410), surfaceContainerLow = Color(0xFF2C2C26),
-    surfaceContainer = Color(0xFF24251F), surfaceContainerHigh = Color(0xFF2C2C26),
-    surfaceContainerHighest = Color(0xFF595445),
-    surfaceBright = Color(0xFF2C2C26), surfaceDim = Color(0xFF191915),
-    outline = Color(0xFF969183), outlineVariant = Color(0xFF605E54),
-    inverseSurface = Color(0xFFF0ECE1), inverseOnSurface = Color(0xFF24231E), inversePrimary = Color(0xFF765810),
+    primary = Color(0xFFF4C95D), onPrimary = Color(0xFF17130A),
+    primaryContainer = Color(0xFF2B261C), onPrimaryContainer = Color(0xFFF4F0E8),
+    secondary = Color(0xFF7BBF91), onSecondary = Color(0xFF0F1A13),
+    secondaryContainer = Color(0xFF1F2621), onSecondaryContainer = Color(0xFFA9D6B6),
+    tertiary = Color(0xFFF2BAA8), onTertiary = Color(0xFF1E1411),
+    tertiaryContainer = Color(0xFF2A2220), onTertiaryContainer = Color(0xFFF2BAA8),
+    error = Color(0xFFD26A6A), onError = Color(0xFF1E1111),
+    errorContainer = Color(0xFF3A2222), onErrorContainer = Color(0xFFF2BAA8),
+    background = Color(0xFF141414), onBackground = Color(0xFFF4F0E8),
+    surface = Color(0xFF141414), onSurface = Color(0xFFF4F0E8),
+    surfaceVariant = Color(0xFF2C2C2C), onSurfaceVariant = Color(0xFFA9A39A),
+    surfaceContainerLowest = Color(0xFF0F0F0F), surfaceContainerLow = Color(0xFF1E1E1E),
+    surfaceContainer = Color(0xFF212121), surfaceContainerHigh = Color(0xFF252525),
+    surfaceContainerHighest = Color(0xFF2C2C2C),
+    surfaceBright = Color(0xFF2C2C2C), surfaceDim = Color(0xFF141414),
+    outline = Color(0xFF6E6A63), outlineVariant = Color(0xFF343434),
+    inverseSurface = Color(0xFFF4F0E8), inverseOnSurface = Color(0xFF201D18), inversePrimary = Color(0xFF765810),
     surfaceTint = Color.Transparent,
 )
 
