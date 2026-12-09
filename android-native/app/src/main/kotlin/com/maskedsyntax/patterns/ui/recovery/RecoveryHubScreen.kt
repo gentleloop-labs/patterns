@@ -153,10 +153,15 @@ fun RecoveryHubScreen(container: AppContainer, modifier: Modifier = Modifier) {
     }
 }
 
-/** `_SosStrip` in the concept's support card: three tiles in a row, stacked at large text. */
+/**
+ * `_SosStrip` in the concept's support card, laid out like the iOS app: the first tool as a
+ * full-width row, the other two side by side. Every tile puts its icon before its title, so a
+ * title gets nearly half the card's width and whole words fit. With larger text all three
+ * stack as full-width rows.
+ */
 @Composable
 private fun SupportCard(onOpen: (Tool) -> Unit) {
-    val stack = LocalDensity.current.fontScale > 1.3f
+    val stack = LocalDensity.current.fontScale > 1.15f
     Surface(
         color = MaterialTheme.colorScheme.secondaryContainer,
         contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
@@ -167,24 +172,22 @@ private fun SupportCard(onOpen: (Tool) -> Unit) {
             if (!stack) {
                 ContourArt(
                     color = MaterialTheme.colorScheme.secondary.copy(alpha = 0.6f),
-                    modifier = Modifier.align(Alignment.TopEnd).padding(top = 20.dp, end = 16.dp).size(width = 80.dp, height = 56.dp),
+                    modifier = Modifier.align(Alignment.TopEnd).padding(top = Keylines.Card, end = Keylines.Card).size(width = 80.dp, height = 56.dp),
                 )
             }
-            Column(Modifier.padding(Keylines.Card)) {
+            Column(Modifier.padding(Keylines.Card), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(
                     l10n("recoveryImmediateHelpTitle"),
                     style = MaterialTheme.typography.headlineSmall,
-                    modifier = Modifier.padding(end = if (stack) 0.dp else 96.dp).semantics { heading() },
+                    modifier = Modifier.padding(end = if (stack) 0.dp else 96.dp, bottom = 8.dp).semantics { heading() },
                 )
-                Spacer(Modifier.height(16.dp))
+                SupportTile(supportTools.first(), Modifier.fillMaxWidth()) { onOpen(supportTools.first()) }
+                val rest = supportTools.drop(1)
                 if (stack) {
-                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        for (tool in supportTools) SupportTile(tool, Modifier.fillMaxWidth()) { onOpen(tool) }
-                    }
+                    for (tool in rest) SupportTile(tool, Modifier.fillMaxWidth()) { onOpen(tool) }
                 } else {
-                    // One row, every tile as tall as the tallest label needs.
                     Row(Modifier.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        for (tool in supportTools) SupportTile(tool, Modifier.weight(1f).fillMaxHeight()) { onOpen(tool) }
+                        for (tool in rest) SupportTile(tool, Modifier.weight(1f).fillMaxHeight()) { onOpen(tool) }
                     }
                 }
             }
@@ -200,25 +203,25 @@ private fun SupportTile(tool: Tool, modifier: Modifier, onClick: () -> Unit) {
         color = MaterialTheme.colorScheme.surface,
         contentColor = MaterialTheme.colorScheme.onSurface,
         shape = MaterialTheme.shapes.large,
-        modifier = modifier.heightIn(min = 72.dp),
+        modifier = modifier.heightIn(min = 56.dp),
     ) {
-        Column(
+        Row(
             Modifier.clickable(
                 role = Role.Button,
                 onClickLabel = strings.string("recoveryOpenToolHint", "title" to title),
                 onClick = onClick,
-            ).padding(horizontal = 8.dp, vertical = 12.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.Center,
+            ).padding(horizontal = Keylines.Card, vertical = 12.dp),
+            verticalAlignment = Alignment.CenterVertically,
         ) {
             Icon(painterResource(tool.icon), contentDescription = null, tint = MaterialTheme.colorScheme.secondary, modifier = Modifier.size(22.dp))
-            Spacer(Modifier.height(8.dp))
-            // Long German compounds break at a hyphen, not mid-syllable.
+            Spacer(Modifier.width(12.dp))
+            // Whole words wrap to the next line; only a word longer than the whole line
+            // (a long German compound) breaks, and then at a syllable with a hyphen.
             Text(
                 title,
-                style = MaterialTheme.typography.labelLarge.copy(hyphens = Hyphens.Auto, lineBreak = LineBreak.Paragraph),
+                style = MaterialTheme.typography.titleSmall.copy(hyphens = Hyphens.Auto, lineBreak = LineBreak.Paragraph),
                 fontWeight = FontWeight.Bold,
-                textAlign = TextAlign.Center,
+                modifier = Modifier.weight(1f),
             )
         }
     }
