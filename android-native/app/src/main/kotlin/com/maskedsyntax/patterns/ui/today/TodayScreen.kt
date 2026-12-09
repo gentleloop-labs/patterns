@@ -123,6 +123,8 @@ import androidx.compose.runtime.LaunchedEffect
 import kotlinx.coroutines.delay
 import com.maskedsyntax.patterns.ui.theme.Durations
 import com.maskedsyntax.patterns.ui.theme.EmphasizedDecelerate
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.ui.draw.alpha
 
 /** Flutter's `_usesLargeText`: text at 150% or more stacks what sits side by side. */
 @Composable
@@ -628,7 +630,8 @@ private fun ScoreRing(score: Int, label: String) {
     LaunchedEffect(Unit) {
         if (play) {
             delay(Durations.Medium.toLong())
-            fill.animateTo(1f, tween(Durations.Long + 200, easing = EmphasizedDecelerate))
+            // An even curve, so the count climbs steadily instead of leaping then crawling.
+            fill.animateTo(1f, tween(Durations.Long + 400, easing = FastOutSlowInEasing))
         }
     }
     val track = MaterialTheme.colorScheme.surfaceContainerHighest
@@ -652,7 +655,12 @@ private fun ScoreRing(score: Int, label: String) {
         }
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
             // The live number is decorative; the card's description already says the score.
-            Text("${(score * fill.value).roundToInt()}", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
+            // Equal-width digits, in a box sized for the final number, so nothing shifts as it counts.
+            val digits = MaterialTheme.typography.headlineMedium.copy(fontWeight = FontWeight.Bold, fontFeatureSettings = "tnum")
+            Box(contentAlignment = Alignment.Center) {
+                Text("$score", style = digits, modifier = Modifier.alpha(0f))
+                Text("${(score * fill.value).roundToInt()}", style = digits)
+            }
             Text(label, style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold, color = accent, maxLines = 1)
         }
     }
