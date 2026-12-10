@@ -28,6 +28,7 @@ import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import java.time.Duration
 import java.time.Instant
+import java.util.concurrent.atomic.AtomicLong
 import kotlin.coroutines.resume
 
 /**
@@ -54,8 +55,12 @@ class PlayBillingGateway(
     @Volatile private var product: ProductDetails? = null
     @Volatile private var waiting: CompletableDeferred<PurchaseOutcome>? = null
     @Volatile private var lastReconcile: Instant? = null
-    /** When Pro was last unlocked ([System.nanoTime]), so an older check can't undo it. */
-    @Volatile private var unlockedAt: Long = Long.MIN_VALUE
+    /**
+     * Counts unlocks, so a check that started before an unlock can't undo it. A counter, not a
+     * clock: the earlier `Long.MIN_VALUE - System.nanoTime()` overflowed to a positive number,
+     * so every check looked older than an unlock and a refund never turned Pro off.
+     */
+    private val unlocks = AtomicLong()
 
     override val isAvailable: Boolean by lazy {
         runCatching { app.packageManager.getPackageInfo(PLAY_STORE, 0); true }.getOrDefault(false)
@@ -152,7 +157,7 @@ class PlayBillingGateway(
 
     override suspend fun restore(): PurchaseOutcome {
         if (!isAvailable || !connect()) return PurchaseOutcome.Failed
-        val started = System.nanoTime()
+        val unlocksBefore = unlocks.get()
         val (result, purchases) = suspendCancellableCoroutine { continuation ->
             val params = QueryPurchasesParams.newBuilder().setProductType(BillingClient.ProductType.INAPP).build()
             client.queryPurchasesAsync(params) { result, list -> if (continuation.isActive) continuation.resume(result to list) }
@@ -166,7 +171,7 @@ class PlayBillingGateway(
             unlocked = preferences.proUnlocked,
             owned = outcome == PurchaseOutcome.Restored,
             pending = outcome == PurchaseOutcome.Pending,
-            unlockedSinceQuery = unlockedAt - started > 0,
+            unlockedSinceQuery = unlocks.get() != unlocksBefore,
         )
         if (revoke) {
             preferences.proUnlocked = false
@@ -198,7 +203,7 @@ class PlayBillingGateway(
                         if (outcome == null) outcome = PurchaseOutcome.Failed
                         continue
                     }
-                    unlockedAt = System.nanoTime()
+                    unlocks.incrementAndGet()
                     preferences.proUnlocked = true
                     onChanged(true)
                     if (!purchase.isAcknowledged) acknowledge(purchase.purchaseToken)
