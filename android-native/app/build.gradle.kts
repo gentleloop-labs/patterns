@@ -28,7 +28,7 @@ android {
         targetSdk = 36
         // Flutter is at 67. Native starts at 100, leaving 68-99 for Flutter
         // hotfixes; a Flutter rollback build must use a code above native's.
-        versionCode = 103
+        versionCode = 104
         versionName = "2.0.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
