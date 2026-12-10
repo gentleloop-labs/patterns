@@ -9,14 +9,14 @@
 		"enabled": false
 	},
 	"vars": {
-		"FROM_ADDRESS": "feedback@patternsocd.com",
-		"TO_ADDRESS": "aftaab@aftaab.dev"
+		"FROM_ADDRESS": "feedback@gentlelooplabs.com",
+		"TO_ADDRESS": "hello@gentlelooplabs.com"
 	},
 	// Locked to the one inbox that receives feedback.
 	"send_email": [
 		{
 			"name": "EMAIL",
-			"destination_address": "aftaab@aftaab.dev"
+			"destination_address": "hello@gentlelooplabs.com"
 		}
 	],
 	"ratelimits": [
