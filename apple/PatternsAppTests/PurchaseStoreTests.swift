@@ -25,10 +25,19 @@ final class PurchaseStoreTests: XCTestCase {
         defaults.removePersistentDomain(forName: suiteName)
     }
 
-    private func makeStore(cached: Bool? = nil) -> (PurchaseStore, FlutterPreferences) {
+    private var keychain: FakeProUnlockKeychain!
+
+    /// `cached` is the legacy UserDefaults flag; `keychain` the device-only
+    /// cache. Each test gets its own in-memory Keychain.
+    private func makeStore(
+        cached: Bool? = nil,
+        keychain state: ProUnlockKeychainRead = .absent,
+        trustsLegacyFlag: Bool = false
+    ) -> (PurchaseStore, FlutterPreferences) {
         let prefs = FlutterPreferences(defaults: defaults)
         if let cached { prefs.set(cached, for: PreferenceKey.proUnlocked) }
-        return (PurchaseStore(prefs: prefs), prefs)
+        keychain = FakeProUnlockKeychain(state)
+        return (PurchaseStore(prefs: prefs, keychain: keychain, trustsLegacyFlag: trustsLegacyFlag), prefs)
     }
 
     /// `SKTestSession` can only simulate purchases when StoreKit testing is
@@ -58,14 +67,70 @@ final class PurchaseStoreTests: XCTestCase {
         XCTAssertEqual(pro.id, PurchaseStore.proProductID)
     }
 
-    /// A cached unlock is honoured with no store entitlement at all, as when
-    /// the store is unreachable.
-    func testCachedUnlockSurvivesMissingEntitlement() async {
-        let (store, prefs) = makeStore(cached: true)
-        store.start()
+    /// The Keychain cache is honoured with no store entitlement at all, as
+    /// when StoreKit has not synced.
+    func testKeychainUnlockSurvivesMissingEntitlement() async {
+        let (store, _) = makeStore(keychain: .unlocked)
+        XCTAssertTrue(store.proUnlocked)
         await store.reconcile(force: true)
         XCTAssertTrue(store.proUnlocked)
-        XCTAssertEqual(prefs.bool(PreferenceKey.proUnlocked), true)
+        XCTAssertEqual(keychain.state, .unlocked)
+    }
+
+    /// An edited UserDefaults flag (planted through a backup) is shown only
+    /// until StoreKit is checked, then withdrawn without touching anything.
+    func testEditedLegacyFlagDoesNotUnlock() async {
+        let (store, prefs) = makeStore(cached: true)
+        XCTAssertTrue(store.proUnlocked, "shown until the first check, so upgrades never flicker")
+        await store.reconcile(force: true)
+        XCTAssertFalse(store.proUnlocked)
+        XCTAssertEqual(keychain.state, .absent)
+        XCTAssertEqual(prefs.bool(PreferenceKey.proUnlocked), true, "the legacy flag itself is left alone")
+    }
+
+    /// An unreadable Keychain (before the first unlock after a restart) is
+    /// unknown, never "not Pro": nothing changes.
+    func testUnreadableKeychainChangesNothing() async {
+        let (store, _) = makeStore(cached: true, keychain: .unreadable)
+        XCTAssertTrue(store.proUnlocked)
+        await store.reconcile(force: true)
+        XCTAssertTrue(store.proUnlocked)
+        XCTAssertEqual(keychain.writes, 0)
+    }
+
+    /// Debug UI tests unlock Pro with `-flutter.proUnlocked`.
+    func testLegacyFlagTrustedWhenLaunchedForUITests() async {
+        let (store, _) = makeStore(cached: true, trustsLegacyFlag: true)
+        await store.reconcile(force: true)
+        XCTAssertTrue(store.proUnlocked)
+    }
+
+    /// "Wipe all data" clears the preferences but keeps the purchase.
+    func testWipeKeepsKeychainUnlock() async {
+        let (store, prefs) = makeStore(cached: true, keychain: .unlocked)
+        prefs.clear()
+        store.reloadCachedUnlock()
+        XCTAssertTrue(store.proUnlocked)
+    }
+
+    /// Nothing cached anywhere: not Pro.
+    func testNoCacheMeansFree() async {
+        let (store, _) = makeStore()
+        XCTAssertFalse(store.proUnlocked)
+        await store.reconcile(force: true)
+        XCTAssertFalse(store.proUnlocked)
+    }
+
+    /// The real Keychain item round-trips, under a test-only service name.
+    func testSystemKeychainRoundTrip() {
+        let item = SystemProUnlockKeychain(service: "PurchaseStoreTests.\(UUID().uuidString)")
+        XCTAssertEqual(item.read(), .absent)
+        item.storeUnlocked()
+        XCTAssertEqual(item.read(), .unlocked)
+        item.storeUnlocked()
+        XCTAssertEqual(item.read(), .unlocked)
+        item.remove()
+        XCTAssertEqual(item.read(), .absent)
     }
 
     /// A purchase made outside the app (the Flutter build, another device,
@@ -80,6 +145,7 @@ final class PurchaseStoreTests: XCTestCase {
         await waitUntil { store.proUnlocked }
         XCTAssertTrue(store.proUnlocked)
         XCTAssertEqual(prefs.bool(PreferenceKey.proUnlocked), true)
+        XCTAssertEqual(keychain.state, .unlocked)
         XCTAssertEqual(store.backgroundUnlockCount, 1)
 
         let transaction = try XCTUnwrap(session.allTransactions().first { $0.productIdentifier == PurchaseStore.proProductID })
@@ -87,6 +153,7 @@ final class PurchaseStoreTests: XCTestCase {
         await waitUntil { !store.proUnlocked }
         XCTAssertFalse(store.proUnlocked)
         XCTAssertEqual(prefs.bool(PreferenceKey.proUnlocked), false)
+        XCTAssertEqual(keychain.state, .absent)
     }
 
     /// A refund made while the app was closed is found at the next launch:
@@ -109,11 +176,12 @@ final class PurchaseStoreTests: XCTestCase {
         }
         XCTAssertTrue(refunded, "StoreKit never reported the refund")
 
-        let (store, prefs) = makeStore(cached: true)
+        let (store, prefs) = makeStore(cached: true, keychain: .unlocked)
         XCTAssertTrue(store.proUnlocked)
         await store.reconcile(force: true)
         XCTAssertFalse(store.proUnlocked)
         XCTAssertEqual(prefs.bool(PreferenceKey.proUnlocked), false)
+        XCTAssertEqual(keychain.state, .absent)
     }
 
     /// An existing entitlement found at launch unlocks Pro, as after a
@@ -125,6 +193,30 @@ final class PurchaseStoreTests: XCTestCase {
         store.start()
         await waitUntil { store.proUnlocked }
         XCTAssertTrue(store.proUnlocked)
+        XCTAssertEqual(keychain.state, .unlocked)
+    }
+
+    /// Upgrading from an older version: the legacy flag shows Pro at once,
+    /// and the store entitlement moves it into the Keychain.
+    func testUpgradeMovesLegacyUnlockIntoKeychain() async throws {
+        try await requireTestSession()
+        try await session.buyProduct(identifier: PurchaseStore.proProductID)
+        let (store, _) = makeStore(cached: true)
+        XCTAssertTrue(store.proUnlocked)
+        let deadline = ContinuousClock.now + .seconds(10)
+        while await !hasEntitlement(), ContinuousClock.now < deadline {
+            try? await Task.sleep(for: .milliseconds(100))
+        }
+        await store.reconcile(force: true)
+        XCTAssertTrue(store.proUnlocked)
+        XCTAssertEqual(keychain.state, .unlocked)
+    }
+
+    private func hasEntitlement() async -> Bool {
+        for await result in Transaction.currentEntitlements {
+            if case let .verified(t) = result, t.productID == PurchaseStore.proProductID, t.revocationDate == nil { return true }
+        }
+        return false
     }
 
     func testRestoreFindsPurchase() async throws {
@@ -134,6 +226,7 @@ final class PurchaseStoreTests: XCTestCase {
         let outcome = await store.restore()
         XCTAssertEqual(outcome, .restored)
         XCTAssertTrue(store.proUnlocked)
+        XCTAssertEqual(keychain.state, .unlocked)
     }
 
     func testRestoreWithNothingToRestore() async throws {
@@ -153,5 +246,18 @@ final class PurchaseStoreTests: XCTestCase {
         XCTAssertEqual(outcome, .unlocked)
         XCTAssertTrue(store.proUnlocked)
         XCTAssertEqual(prefs.bool(PreferenceKey.proUnlocked), true)
+        XCTAssertEqual(keychain.state, .unlocked)
     }
+}
+
+/// In-memory stand-in for the device-only Keychain cache.
+final class FakeProUnlockKeychain: ProUnlockKeychain, @unchecked Sendable {
+    private(set) var state: ProUnlockKeychainRead
+    private(set) var writes = 0
+
+    init(_ state: ProUnlockKeychainRead) { self.state = state }
+
+    func read() -> ProUnlockKeychainRead { state }
+    func storeUnlocked() { if state != .unreadable { state = .unlocked }; writes += 1 }
+    func remove() { if state != .unreadable { state = .absent }; writes += 1 }
 }
