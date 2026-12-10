@@ -7,7 +7,7 @@ type Sent = Parameters<Env["EMAIL"]["send"]>[0];
 function makeEnv(options: { fail?: string; limited?: boolean } = {}) {
   const sent: Sent[] = [];
   const env: Env = {
-    FROM_ADDRESS: "feedback@gentlelooplabs.com",
+    FROM_ADDRESS: "feedback@mail.gentlelooplabs.com",
     TO_ADDRESS: "owner@example.com",
     EMAIL: {
       async send(message) {

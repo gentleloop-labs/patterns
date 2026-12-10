@@ -9,7 +9,7 @@
 		"enabled": false
 	},
 	"vars": {
-		"FROM_ADDRESS": "feedback@gentlelooplabs.com",
+		"FROM_ADDRESS": "feedback@mail.gentlelooplabs.com",
 		"TO_ADDRESS": "hello@gentlelooplabs.com"
 	},
 	// Locked to the one inbox that receives feedback.
