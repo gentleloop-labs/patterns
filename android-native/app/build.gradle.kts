@@ -33,6 +33,13 @@ android {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
+    androidResources {
+        // The app's own languages (see res/xml/locales_config.xml). Without this, libraries'
+        // pseudo-locales (en-XA, en-XC) ship too, and Android 7 picks en-XC for English,
+        // so screen readers hear Google's test text for some built-in labels.
+        localeFilters += listOf("en", "de", "es", "fr", "ja", "pt", "pt-rBR")
+    }
+
     signingConfigs {
         create("release") {
             if (hasReleaseKeystore) {
