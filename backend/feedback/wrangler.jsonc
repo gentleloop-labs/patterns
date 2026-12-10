@@ -3,6 +3,8 @@
 	"name": "patterns-feedback",
 	"main": "src/index.ts",
 	"compatibility_date": "2026-08-24",
+	"workers_dev": true,
+	"preview_urls": false,
 	// Feedback text can mention OCD details. The Worker never logs it, and
 	// Workers Logs stay off so request metadata is not kept either.
 	"observability": {
