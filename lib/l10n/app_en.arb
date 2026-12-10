@@ -36,6 +36,16 @@
   "settingsRestorePurchasesTitle": "Restore purchases",
   "settingsRestorePurchasesSubtitle": "Restore a previous Patterns Pro unlock",
   "settingsRestoreHint": "Bought Pro before? Sign in to the App Store with the Apple Account you used, then tap Restore purchases.",
+  "feedbackMessagePlaceholder": "Your message",
+  "feedbackEmailLabel": "Your email (optional, for a reply)",
+  "feedbackPrivacyNote": "Sent to the developer by email. Leave out anything you'd rather keep private.",
+  "feedbackSendAction": "Send",
+  "feedbackSent": "Thank you! Your message was sent.",
+  "feedbackOffline": "You're offline. Your message is saved.",
+  "feedbackConnectionFailed": "Couldn't send. Check your connection.",
+  "feedbackRateLimited": "Please wait a few minutes.",
+  "feedbackServerFailed": "Couldn't send. Try again later.",
+  "feedbackEmailInvalid": "Check the email address.",
   "settingsRedeemCodeTitle": "Redeem a code",
   "settingsRedeemCodeSubtitle": "Unlock Patterns Pro with an offer code",
   "settingsRedeemCodeFailed": "The code redemption screen could not open. Please try again.",
@@ -911,6 +921,36 @@
   },
   "@settingsRestoreHint": {
     "description": "Settings hint under the Pro section, shown only when this iPhone once showed Pro but the App Store has no purchase for the signed-in Apple Account."
+  },
+  "@feedbackMessagePlaceholder": {
+    "description": "Feedback form: placeholder and label of the message box."
+  },
+  "@feedbackEmailLabel": {
+    "description": "Feedback form: optional reply email field."
+  },
+  "@feedbackPrivacyNote": {
+    "description": "Feedback form: note under the email field saying the message is emailed to the developer."
+  },
+  "@feedbackSendAction": {
+    "description": "Feedback form: Send button."
+  },
+  "@feedbackSent": {
+    "description": "Toast after feedback was sent."
+  },
+  "@feedbackOffline": {
+    "description": "Feedback form: shown while the device is offline; Send is disabled and the draft is kept."
+  },
+  "@feedbackConnectionFailed": {
+    "description": "Feedback form: sending failed because the connection dropped or timed out."
+  },
+  "@feedbackRateLimited": {
+    "description": "Feedback form: too many messages in a short time."
+  },
+  "@feedbackServerFailed": {
+    "description": "Feedback form: the server could not deliver the message."
+  },
+  "@feedbackEmailInvalid": {
+    "description": "Feedback form: the optional email is not a valid address."
   },
   "@settingsRedeemCodeTitle": {
     "description": "Settings row title that opens the store's offer-code redemption sheet so a person can unlock Patterns Pro with a code they were given."

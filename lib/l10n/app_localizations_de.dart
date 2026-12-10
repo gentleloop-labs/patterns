@@ -106,6 +106,40 @@ class AppLocalizationsDe extends AppLocalizations {
       'Pro schon gekauft? Melde dich im App Store mit dem Apple Account an, mit dem du gekauft hast, und tippe dann auf „Käufe wiederherstellen“.';
 
   @override
+  String get feedbackMessagePlaceholder => 'Deine Nachricht';
+
+  @override
+  String get feedbackEmailLabel => 'Deine E-Mail (optional, für eine Antwort)';
+
+  @override
+  String get feedbackPrivacyNote =>
+      'Wird per E-Mail an den Entwickler gesendet. Lass alles weg, was privat bleiben soll.';
+
+  @override
+  String get feedbackSendAction => 'Senden';
+
+  @override
+  String get feedbackSent => 'Danke! Deine Nachricht wurde gesendet.';
+
+  @override
+  String get feedbackOffline =>
+      'Du bist offline. Deine Nachricht ist gespeichert.';
+
+  @override
+  String get feedbackConnectionFailed =>
+      'Senden fehlgeschlagen. Prüfe deine Verbindung.';
+
+  @override
+  String get feedbackRateLimited => 'Bitte warte ein paar Minuten.';
+
+  @override
+  String get feedbackServerFailed =>
+      'Senden fehlgeschlagen. Versuche es später erneut.';
+
+  @override
+  String get feedbackEmailInvalid => 'Prüfe die E-Mail-Adresse.';
+
+  @override
   String get settingsRedeemCodeTitle => 'Code einlösen';
 
   @override

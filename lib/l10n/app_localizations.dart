@@ -275,6 +275,66 @@ abstract class AppLocalizations {
   /// **'Bought Pro before? Sign in to the App Store with the Apple Account you used, then tap Restore purchases.'**
   String get settingsRestoreHint;
 
+  /// Feedback form: placeholder and label of the message box.
+  ///
+  /// In en, this message translates to:
+  /// **'Your message'**
+  String get feedbackMessagePlaceholder;
+
+  /// Feedback form: optional reply email field.
+  ///
+  /// In en, this message translates to:
+  /// **'Your email (optional, for a reply)'**
+  String get feedbackEmailLabel;
+
+  /// Feedback form: note under the email field saying the message is emailed to the developer.
+  ///
+  /// In en, this message translates to:
+  /// **'Sent to the developer by email. Leave out anything you\'d rather keep private.'**
+  String get feedbackPrivacyNote;
+
+  /// Feedback form: Send button.
+  ///
+  /// In en, this message translates to:
+  /// **'Send'**
+  String get feedbackSendAction;
+
+  /// Toast after feedback was sent.
+  ///
+  /// In en, this message translates to:
+  /// **'Thank you! Your message was sent.'**
+  String get feedbackSent;
+
+  /// Feedback form: shown while the device is offline; Send is disabled and the draft is kept.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re offline. Your message is saved.'**
+  String get feedbackOffline;
+
+  /// Feedback form: sending failed because the connection dropped or timed out.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t send. Check your connection.'**
+  String get feedbackConnectionFailed;
+
+  /// Feedback form: too many messages in a short time.
+  ///
+  /// In en, this message translates to:
+  /// **'Please wait a few minutes.'**
+  String get feedbackRateLimited;
+
+  /// Feedback form: the server could not deliver the message.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t send. Try again later.'**
+  String get feedbackServerFailed;
+
+  /// Feedback form: the optional email is not a valid address.
+  ///
+  /// In en, this message translates to:
+  /// **'Check the email address.'**
+  String get feedbackEmailInvalid;
+
   /// Settings row title that opens the store's offer-code redemption sheet so a person can unlock Patterns Pro with a code they were given.
   ///
   /// In en, this message translates to:

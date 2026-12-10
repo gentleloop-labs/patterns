@@ -60,6 +60,26 @@ extension Strings {
     var settingsRestorePurchasesSubtitle: String { string("settingsRestorePurchasesSubtitle") }
     /// Bought Pro before? Sign in to the App Store with the Apple Account you used, then tap Restore purchases.
     var settingsRestoreHint: String { string("settingsRestoreHint") }
+    /// Your message
+    var feedbackMessagePlaceholder: String { string("feedbackMessagePlaceholder") }
+    /// Your email (optional, for a reply)
+    var feedbackEmailLabel: String { string("feedbackEmailLabel") }
+    /// Sent to the developer by email. Leave out anything you'd rather keep private.
+    var feedbackPrivacyNote: String { string("feedbackPrivacyNote") }
+    /// Send
+    var feedbackSendAction: String { string("feedbackSendAction") }
+    /// Thank you! Your message was sent.
+    var feedbackSent: String { string("feedbackSent") }
+    /// You're offline. Your message is saved.
+    var feedbackOffline: String { string("feedbackOffline") }
+    /// Couldn't send. Check your connection.
+    var feedbackConnectionFailed: String { string("feedbackConnectionFailed") }
+    /// Please wait a few minutes.
+    var feedbackRateLimited: String { string("feedbackRateLimited") }
+    /// Couldn't send. Try again later.
+    var feedbackServerFailed: String { string("feedbackServerFailed") }
+    /// Check the email address.
+    var feedbackEmailInvalid: String { string("feedbackEmailInvalid") }
     /// Redeem a code
     var settingsRedeemCodeTitle: String { string("settingsRedeemCodeTitle") }
     /// Unlock Patterns Pro with an offer code

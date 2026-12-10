@@ -97,6 +97,36 @@ class AppLocalizationsJa extends AppLocalizations {
       'Proを購入済みですか？購入時のAppleアカウントでApp Storeにサインインし、「購入を復元」をタップしてください。';
 
   @override
+  String get feedbackMessagePlaceholder => 'メッセージ';
+
+  @override
+  String get feedbackEmailLabel => 'メールアドレス（任意、返信用）';
+
+  @override
+  String get feedbackPrivacyNote => '開発者にメールで送信されます。知られたくない内容は書かないでください。';
+
+  @override
+  String get feedbackSendAction => '送信';
+
+  @override
+  String get feedbackSent => 'ありがとうございます。メッセージを送信しました。';
+
+  @override
+  String get feedbackOffline => 'オフラインです。メッセージは保存されています。';
+
+  @override
+  String get feedbackConnectionFailed => '送信できませんでした。接続を確認してください。';
+
+  @override
+  String get feedbackRateLimited => '数分待ってからお試しください。';
+
+  @override
+  String get feedbackServerFailed => '送信できませんでした。後でもう一度お試しください。';
+
+  @override
+  String get feedbackEmailInvalid => 'メールアドレスを確認してください。';
+
+  @override
   String get settingsRedeemCodeTitle => 'コードを使用';
 
   @override

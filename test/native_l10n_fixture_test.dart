@@ -55,6 +55,16 @@ void main() {
       add('settingsRestorePurchasesTitle', const {}, l.settingsRestorePurchasesTitle);
       add('settingsRestorePurchasesSubtitle', const {}, l.settingsRestorePurchasesSubtitle);
       add('settingsRestoreHint', const {}, l.settingsRestoreHint);
+      add('feedbackMessagePlaceholder', const {}, l.feedbackMessagePlaceholder);
+      add('feedbackEmailLabel', const {}, l.feedbackEmailLabel);
+      add('feedbackPrivacyNote', const {}, l.feedbackPrivacyNote);
+      add('feedbackSendAction', const {}, l.feedbackSendAction);
+      add('feedbackSent', const {}, l.feedbackSent);
+      add('feedbackOffline', const {}, l.feedbackOffline);
+      add('feedbackConnectionFailed', const {}, l.feedbackConnectionFailed);
+      add('feedbackRateLimited', const {}, l.feedbackRateLimited);
+      add('feedbackServerFailed', const {}, l.feedbackServerFailed);
+      add('feedbackEmailInvalid', const {}, l.feedbackEmailInvalid);
       add('settingsRedeemCodeTitle', const {}, l.settingsRedeemCodeTitle);
       add('settingsRedeemCodeSubtitle', const {}, l.settingsRedeemCodeSubtitle);
       add('settingsRedeemCodeFailed', const {}, l.settingsRedeemCodeFailed);

@@ -106,6 +106,38 @@ class AppLocalizationsEs extends AppLocalizations {
       '¿Ya compraste Pro? Inicia sesión en el App Store con la cuenta de Apple que usaste y toca «Restaurar compras».';
 
   @override
+  String get feedbackMessagePlaceholder => 'Tu mensaje';
+
+  @override
+  String get feedbackEmailLabel => 'Tu correo (opcional, para responderte)';
+
+  @override
+  String get feedbackPrivacyNote =>
+      'Se envía al desarrollador por correo. No incluyas nada que prefieras mantener en privado.';
+
+  @override
+  String get feedbackSendAction => 'Enviar';
+
+  @override
+  String get feedbackSent => '¡Gracias! Tu mensaje se ha enviado.';
+
+  @override
+  String get feedbackOffline => 'No tienes conexión. Tu mensaje está guardado.';
+
+  @override
+  String get feedbackConnectionFailed =>
+      'No se pudo enviar. Revisa tu conexión.';
+
+  @override
+  String get feedbackRateLimited => 'Espera unos minutos.';
+
+  @override
+  String get feedbackServerFailed => 'No se pudo enviar. Inténtalo más tarde.';
+
+  @override
+  String get feedbackEmailInvalid => 'Revisa la dirección de correo.';
+
+  @override
   String get settingsRedeemCodeTitle => 'Canjear un código';
 
   @override

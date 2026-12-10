@@ -107,6 +107,40 @@ class AppLocalizationsFr extends AppLocalizations {
       'Vous avez déjà acheté Pro ? Connectez-vous à l\'App Store avec le compte Apple utilisé, puis touchez « Restaurer les achats ».';
 
   @override
+  String get feedbackMessagePlaceholder => 'Votre message';
+
+  @override
+  String get feedbackEmailLabel =>
+      'Votre e-mail (facultatif, pour une réponse)';
+
+  @override
+  String get feedbackPrivacyNote =>
+      'Envoyé au développeur par e-mail. N\'incluez rien que vous préférez garder privé.';
+
+  @override
+  String get feedbackSendAction => 'Envoyer';
+
+  @override
+  String get feedbackSent => 'Merci ! Votre message a été envoyé.';
+
+  @override
+  String get feedbackOffline =>
+      'Vous êtes hors ligne. Votre message est enregistré.';
+
+  @override
+  String get feedbackConnectionFailed =>
+      'Échec de l\'envoi. Vérifiez votre connexion.';
+
+  @override
+  String get feedbackRateLimited => 'Patientez quelques minutes.';
+
+  @override
+  String get feedbackServerFailed => 'Échec de l\'envoi. Réessayez plus tard.';
+
+  @override
+  String get feedbackEmailInvalid => 'Vérifiez l\'adresse e-mail.';
+
+  @override
   String get settingsRedeemCodeTitle => 'Utiliser un code';
 
   @override

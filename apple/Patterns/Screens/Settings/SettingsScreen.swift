@@ -164,6 +164,7 @@ struct SettingsScreen: View {
             case .paywall: PaywallSheet(entryPoint: .settings)
             case .privacy: PrivacySheet(onPolicy: openPrivacyPolicy)
             case .report: ExportReportSheet()
+            case .feedback: FeedbackSheet()
             }
         }
         .alert(prompt.map { title(for: $0, strings) } ?? "",
@@ -421,7 +422,6 @@ struct SettingsScreen: View {
     // MARK: Links
 
     private static let appStoreID = "6762611172"
-    private static let supportEmail = "aftaab@aftaab.dev"
 
     private func openStoreReview() {
         guard let url = URL(string: "https://apps.apple.com/app/id\(Self.appStoreID)?action=write-review") else { return }
@@ -431,19 +431,9 @@ struct SettingsScreen: View {
         }
     }
 
+    /// The in-app form; `backend/feedback` emails it to the developer.
     private func sendFeedback() {
-        var components = URLComponents()
-        components.scheme = "mailto"
-        components.path = Self.supportEmail
-        components.queryItems = [
-            URLQueryItem(name: "subject", value: "Patterns feedback"),
-            URLQueryItem(name: "body", value: "Hi,\n\nMy feedback about Patterns:\n\n"),
-        ]
-        guard let url = components.url else { return }
-        openURL(url) { opened in
-            if opened { model.events.feedbackStarted() }
-            else { navigation.showToast(model.strings.settingsEmailOpenFailed(email: Self.supportEmail), kind: .error) }
-        }
+        sheet = .feedback
     }
 
     private func openPrivacyPolicy() {
@@ -465,7 +455,7 @@ struct SettingsScreen: View {
 // MARK: - Sheets and prompts
 
 private enum SettingsSheet: String, Identifiable {
-    case paywall, privacy, report
+    case paywall, privacy, report, feedback
     var id: String { rawValue }
 }
 
