@@ -54,6 +54,7 @@ void main() {
       add('settingsUnlockProSubtitle', const {}, l.settingsUnlockProSubtitle);
       add('settingsRestorePurchasesTitle', const {}, l.settingsRestorePurchasesTitle);
       add('settingsRestorePurchasesSubtitle', const {}, l.settingsRestorePurchasesSubtitle);
+      add('settingsRestoreHint', const {}, l.settingsRestoreHint);
       add('settingsRedeemCodeTitle', const {}, l.settingsRedeemCodeTitle);
       add('settingsRedeemCodeSubtitle', const {}, l.settingsRedeemCodeSubtitle);
       add('settingsRedeemCodeFailed', const {}, l.settingsRedeemCodeFailed);

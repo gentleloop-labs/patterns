@@ -101,6 +101,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'Restore a previous Patterns Pro unlock';
 
   @override
+  String get settingsRestoreHint =>
+      'Bought Pro before? Sign in to the App Store with the Apple Account you used, then tap Restore purchases.';
+
+  @override
   String get settingsRedeemCodeTitle => 'Redeem a code';
 
   @override

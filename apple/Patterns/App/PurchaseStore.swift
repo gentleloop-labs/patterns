@@ -34,6 +34,11 @@ final class PurchaseStore {
     /// started, such as a redeemed offer code. Settings watches it to
     /// confirm a redemption.
     private(set) var backgroundUnlockCount = 0
+    /// True when this iPhone once showed Pro (the legacy flag) but the App
+    /// Store has no purchase for the signed-in Apple Account, as when Pro
+    /// was bought with another Apple Account. Settings then points to
+    /// Restore purchases.
+    private(set) var showsRestoreHint = false
 
     private let prefs: FlutterPreferences
     private let keychain: ProUnlockKeychain
@@ -119,6 +124,7 @@ final class PurchaseStore {
         } else if case .absent = keychain.read(), !trustsLegacyFlag, proUnlocked {
             // Only the editable UserDefaults flag said Pro.
             proUnlocked = false
+            showsRestoreHint = true
         }
     }
 
@@ -230,7 +236,12 @@ final class PurchaseStore {
     /// unchanged, so an unlock shown from the legacy flag is written to the
     /// Keychain once StoreKit confirms it.
     private func setUnlocked(_ unlocked: Bool) {
-        if unlocked { keychain.storeUnlocked() } else { keychain.remove() }
+        if unlocked {
+            keychain.storeUnlocked()
+            showsRestoreHint = false
+        } else {
+            keychain.remove()
+        }
         prefs.set(unlocked, for: PreferenceKey.proUnlocked)
         if unlocked != proUnlocked { proUnlocked = unlocked }
     }

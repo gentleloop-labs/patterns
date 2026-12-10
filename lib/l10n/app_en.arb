@@ -35,6 +35,7 @@
   "settingsUnlockProSubtitle": "One-time unlock for all self-help tools",
   "settingsRestorePurchasesTitle": "Restore purchases",
   "settingsRestorePurchasesSubtitle": "Restore a previous Patterns Pro unlock",
+  "settingsRestoreHint": "Bought Pro before? Sign in to the App Store with the Apple Account you used, then tap Restore purchases.",
   "settingsRedeemCodeTitle": "Redeem a code",
   "settingsRedeemCodeSubtitle": "Unlock Patterns Pro with an offer code",
   "settingsRedeemCodeFailed": "The code redemption screen could not open. Please try again.",
@@ -907,6 +908,9 @@
   },
   "@settingsRestorePurchasesSubtitle": {
     "description": "User-facing Patterns interface copy for settings restore purchases subtitle."
+  },
+  "@settingsRestoreHint": {
+    "description": "Settings hint under the Pro section, shown only when this iPhone once showed Pro but the App Store has no purchase for the signed-in Apple Account."
   },
   "@settingsRedeemCodeTitle": {
     "description": "Settings row title that opens the store's offer-code redemption sheet so a person can unlock Patterns Pro with a code they were given."

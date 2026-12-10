@@ -27,6 +27,7 @@
   "settingsUnlockProSubtitle": "一度の購入ですべてのセルフヘルプツールを利用できます",
   "settingsRestorePurchasesTitle": "購入を復元",
   "settingsRestorePurchasesSubtitle": "以前購入したPatterns Proを復元します",
+  "settingsRestoreHint": "Proを購入済みですか？購入時のAppleアカウントでApp Storeにサインインし、「購入を復元」をタップしてください。",
   "settingsRedeemCodeTitle": "コードを使用",
   "settingsRedeemCodeSubtitle": "オファーコードでPatterns Proのロックを解除します",
   "settingsRedeemCodeFailed": "コードの入力画面を開けませんでした。もう一度お試しください。",

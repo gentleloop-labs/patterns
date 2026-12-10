@@ -27,6 +27,7 @@
   "settingsUnlockProSubtitle": "Achat unique pour tous les outils d’auto-assistance",
   "settingsRestorePurchasesTitle": "Restaurer les achats",
   "settingsRestorePurchasesSubtitle": "Restaurer un déverrouillage antérieur de Patterns Pro",
+  "settingsRestoreHint": "Vous avez déjà acheté Pro ? Connectez-vous à l'App Store avec le compte Apple utilisé, puis touchez « Restaurer les achats ».",
   "settingsRedeemCodeTitle": "Utiliser un code",
   "settingsRedeemCodeSubtitle": "Débloquer Patterns Pro avec un code promotionnel",
   "settingsRedeemCodeFailed": "Impossible d’ouvrir l’écran d’utilisation du code. Veuillez réessayer.",

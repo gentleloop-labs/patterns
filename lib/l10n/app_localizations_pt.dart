@@ -102,6 +102,10 @@ class AppLocalizationsPt extends AppLocalizations {
       'Restaure uma compra anterior do Patterns Pro';
 
   @override
+  String get settingsRestoreHint =>
+      'Já comprou o Pro? Inicie sessão na App Store com a conta Apple que utilizou e toque em «Restaurar compras».';
+
+  @override
   String get settingsRedeemCodeTitle => 'Resgatar código';
 
   @override
@@ -4211,6 +4215,10 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   @override
   String get settingsRestorePurchasesSubtitle =>
       'Restaure uma compra anterior do Patterns Pro';
+
+  @override
+  String get settingsRestoreHint =>
+      'Já comprou o Pro? Entre na App Store com a conta Apple que você usou e toque em “Restaurar compras”.';
 
   @override
   String get settingsRedeemCodeTitle => 'Resgatar código';

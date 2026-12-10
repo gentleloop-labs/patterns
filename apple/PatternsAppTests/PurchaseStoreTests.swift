@@ -86,6 +86,7 @@ final class PurchaseStoreTests: XCTestCase {
         XCTAssertFalse(store.proUnlocked)
         XCTAssertEqual(keychain.state, .absent)
         XCTAssertEqual(prefs.bool(PreferenceKey.proUnlocked), true, "the legacy flag itself is left alone")
+        XCTAssertTrue(store.showsRestoreHint, "a buyer on another Apple Account is pointed to Restore")
     }
 
     /// An unreadable Keychain (before the first unlock after a restart) is
@@ -119,6 +120,7 @@ final class PurchaseStoreTests: XCTestCase {
         XCTAssertFalse(store.proUnlocked)
         await store.reconcile(force: true)
         XCTAssertFalse(store.proUnlocked)
+        XCTAssertFalse(store.showsRestoreHint, "never shown to people who never had Pro")
     }
 
     /// The real Keychain item round-trips, under a test-only service name.

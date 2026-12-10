@@ -92,7 +92,7 @@ struct SettingsScreen: View {
             }
             .listRowBackground(AppColors.card)
 
-            Section(strings.settingsProSection) {
+            Section {
                 if model.proUnlocked {
                     RowLabel(strings.settingsProActiveTitle, subtitle: strings.settingsProActiveSubtitle, icon: "checkmark.seal.fill")
                 } else {
@@ -109,6 +109,12 @@ struct SettingsScreen: View {
                 Button { Task { await restorePurchases() } } label: {
                     RowLabel(strings.settingsRestorePurchasesTitle, subtitle: strings.settingsRestorePurchasesSubtitle,
                              icon: "arrow.clockwise")
+                }
+            } header: {
+                Text(strings.settingsProSection)
+            } footer: {
+                if !model.proUnlocked && model.store.showsRestoreHint {
+                    Text(strings.settingsRestoreHint)
                 }
             }
             .listRowBackground(AppColors.card)

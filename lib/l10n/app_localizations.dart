@@ -269,6 +269,12 @@ abstract class AppLocalizations {
   /// **'Restore a previous Patterns Pro unlock'**
   String get settingsRestorePurchasesSubtitle;
 
+  /// Settings hint under the Pro section, shown only when this iPhone once showed Pro but the App Store has no purchase for the signed-in Apple Account.
+  ///
+  /// In en, this message translates to:
+  /// **'Bought Pro before? Sign in to the App Store with the Apple Account you used, then tap Restore purchases.'**
+  String get settingsRestoreHint;
+
   /// Settings row title that opens the store's offer-code redemption sheet so a person can unlock Patterns Pro with a code they were given.
   ///
   /// In en, this message translates to:

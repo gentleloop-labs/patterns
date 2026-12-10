@@ -58,6 +58,8 @@ extension Strings {
     var settingsRestorePurchasesTitle: String { string("settingsRestorePurchasesTitle") }
     /// Restore a previous Patterns Pro unlock
     var settingsRestorePurchasesSubtitle: String { string("settingsRestorePurchasesSubtitle") }
+    /// Bought Pro before? Sign in to the App Store with the Apple Account you used, then tap Restore purchases.
+    var settingsRestoreHint: String { string("settingsRestoreHint") }
     /// Redeem a code
     var settingsRedeemCodeTitle: String { string("settingsRedeemCodeTitle") }
     /// Unlock Patterns Pro with an offer code

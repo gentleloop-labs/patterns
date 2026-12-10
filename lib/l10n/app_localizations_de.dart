@@ -102,6 +102,10 @@ class AppLocalizationsDe extends AppLocalizations {
       'Eine frühere Patterns-Pro-Freischaltung wiederherstellen';
 
   @override
+  String get settingsRestoreHint =>
+      'Pro schon gekauft? Melde dich im App Store mit dem Apple Account an, mit dem du gekauft hast, und tippe dann auf „Käufe wiederherstellen“.';
+
+  @override
   String get settingsRedeemCodeTitle => 'Code einlösen';
 
   @override

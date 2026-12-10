@@ -102,6 +102,10 @@ class AppLocalizationsEs extends AppLocalizations {
       'Restaura un desbloqueo anterior de Patterns Pro';
 
   @override
+  String get settingsRestoreHint =>
+      '¿Ya compraste Pro? Inicia sesión en el App Store con la cuenta de Apple que usaste y toca «Restaurar compras».';
+
+  @override
   String get settingsRedeemCodeTitle => 'Canjear un código';
 
   @override

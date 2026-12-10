@@ -103,6 +103,10 @@ class AppLocalizationsFr extends AppLocalizations {
       'Restaurer un déverrouillage antérieur de Patterns Pro';
 
   @override
+  String get settingsRestoreHint =>
+      'Vous avez déjà acheté Pro ? Connectez-vous à l\'App Store avec le compte Apple utilisé, puis touchez « Restaurer les achats ».';
+
+  @override
   String get settingsRedeemCodeTitle => 'Utiliser un code';
 
   @override

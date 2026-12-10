@@ -27,6 +27,7 @@
   "settingsUnlockProSubtitle": "Einmalige Freischaltung aller Selbsthilfeübungen",
   "settingsRestorePurchasesTitle": "Käufe wiederherstellen",
   "settingsRestorePurchasesSubtitle": "Eine frühere Patterns-Pro-Freischaltung wiederherstellen",
+  "settingsRestoreHint": "Pro schon gekauft? Melde dich im App Store mit dem Apple Account an, mit dem du gekauft hast, und tippe dann auf „Käufe wiederherstellen“.",
   "settingsRedeemCodeTitle": "Code einlösen",
   "settingsRedeemCodeSubtitle": "Patterns Pro mit einem Angebotscode freischalten",
   "settingsRedeemCodeFailed": "Die Codeeinlösung konnte nicht geöffnet werden. Bitte versuchen Sie es erneut.",

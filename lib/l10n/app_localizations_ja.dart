@@ -93,6 +93,10 @@ class AppLocalizationsJa extends AppLocalizations {
   String get settingsRestorePurchasesSubtitle => '以前購入したPatterns Proを復元します';
 
   @override
+  String get settingsRestoreHint =>
+      'Proを購入済みですか？購入時のAppleアカウントでApp Storeにサインインし、「購入を復元」をタップしてください。';
+
+  @override
   String get settingsRedeemCodeTitle => 'コードを使用';
 
   @override
