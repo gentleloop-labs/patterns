@@ -805,6 +805,38 @@ class AppLocalizationsJa extends AppLocalizations {
   String get proPaywallLoadingLabel => 'Patterns Proを読み込み中';
 
   @override
+  String get proPaywallHeroTitle => 'すべてのツールを、一度の購入で';
+
+  @override
+  String proPaywallOneTimePrice(String price) {
+    return '$price・買い切り';
+  }
+
+  @override
+  String get proPaywallEveryToolTitle => 'すべてのProツール';
+
+  @override
+  String get proPaywallEveryToolBody => '曝露の階段、衝動サーフィン、プログラムなど。';
+
+  @override
+  String get proPaywallPayOnceTitle => '支払いは一度だけ';
+
+  @override
+  String get proPaywallPayOnceBody => 'サブスクリプションも自動更新もなく、追加の支払いもありません。';
+
+  @override
+  String get proPaywallNewPhoneTitle => '新しい端末では';
+
+  @override
+  String get proPaywallNewPhoneBodyApple => '同じAppleアカウントで、Proを無料で復元できます。';
+
+  @override
+  String get proPaywallNewPhoneBodyGoogle => '同じGoogleアカウントで、Proを無料で復元できます。';
+
+  @override
+  String get proPaywallSeeAllTools => 'すべてのProツールを見る';
+
+  @override
   String get proHeadlineSettings => '記録から一歩進み、セルフヘルプを練習する';
 
   @override

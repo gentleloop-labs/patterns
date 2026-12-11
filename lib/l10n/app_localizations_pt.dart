@@ -903,6 +903,43 @@ class AppLocalizationsPt extends AppLocalizations {
   String get proPaywallLoadingLabel => 'Carregando o Patterns Pro';
 
   @override
+  String get proPaywallHeroTitle =>
+      'Todas as ferramentas, desbloqueadas de uma vez';
+
+  @override
+  String proPaywallOneTimePrice(String price) {
+    return '$price · pagamento único';
+  }
+
+  @override
+  String get proPaywallEveryToolTitle => 'Todas as ferramentas Pro';
+
+  @override
+  String get proPaywallEveryToolBody =>
+      'Escadas de exposição, surfar a vontade, programas e mais.';
+
+  @override
+  String get proPaywallPayOnceTitle => 'Pague uma vez';
+
+  @override
+  String get proPaywallPayOnceBody =>
+      'Sem assinatura, sem renovação, nada mais a pagar.';
+
+  @override
+  String get proPaywallNewPhoneTitle => 'Em um celular novo';
+
+  @override
+  String get proPaywallNewPhoneBodyApple =>
+      'Restaure o Pro de graça com a mesma Conta Apple.';
+
+  @override
+  String get proPaywallNewPhoneBodyGoogle =>
+      'Restaure o Pro de graça com a mesma conta do Google.';
+
+  @override
+  String get proPaywallSeeAllTools => 'Ver todas as ferramentas Pro';
+
+  @override
   String get proHeadlineSettings =>
       'Ir além dos registros e praticar a recuperação';
 
@@ -5013,6 +5050,43 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get proPaywallLoadingLabel => 'Carregando o Patterns Pro';
+
+  @override
+  String get proPaywallHeroTitle =>
+      'Todas as ferramentas, desbloqueadas de uma vez';
+
+  @override
+  String proPaywallOneTimePrice(String price) {
+    return '$price · pagamento único';
+  }
+
+  @override
+  String get proPaywallEveryToolTitle => 'Todas as ferramentas Pro';
+
+  @override
+  String get proPaywallEveryToolBody =>
+      'Escadas de exposição, surfar a vontade, programas e mais.';
+
+  @override
+  String get proPaywallPayOnceTitle => 'Pague uma vez';
+
+  @override
+  String get proPaywallPayOnceBody =>
+      'Sem assinatura, sem renovação, nada mais a pagar.';
+
+  @override
+  String get proPaywallNewPhoneTitle => 'Em um celular novo';
+
+  @override
+  String get proPaywallNewPhoneBodyApple =>
+      'Restaure o Pro de graça com a mesma Conta Apple.';
+
+  @override
+  String get proPaywallNewPhoneBodyGoogle =>
+      'Restaure o Pro de graça com a mesma conta do Google.';
+
+  @override
+  String get proPaywallSeeAllTools => 'Ver todas as ferramentas Pro';
 
   @override
   String get proHeadlineSettings => 'Ir além dos registros e praticar';

@@ -1039,6 +1039,51 @@
   "@proPaywallLoadingLabel": {
     "description": "Patterns Pro purchase interface copy. Preserve purchase and restore meaning without pressure or treatment claims."
   },
+  "proPaywallHeroTitle": "Every tool, unlocked once",
+  "@proPaywallHeroTitle": {
+    "description": "Patterns Pro paywall. Pro is a one-time purchase, never a subscription. Calm, factual, no urgency, no em dashes."
+  },
+  "proPaywallOneTimePrice": "{price} · one time",
+  "@proPaywallOneTimePrice": {
+    "description": "Patterns Pro paywall. Pro is a one-time purchase, never a subscription. Calm, factual, no urgency, no em dashes.",
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "proPaywallEveryToolTitle": "Every Pro tool",
+  "@proPaywallEveryToolTitle": {
+    "description": "Patterns Pro paywall. Pro is a one-time purchase, never a subscription. Calm, factual, no urgency, no em dashes."
+  },
+  "proPaywallEveryToolBody": "Exposure ladders, urge surfing, programs and more.",
+  "@proPaywallEveryToolBody": {
+    "description": "Patterns Pro paywall. Pro is a one-time purchase, never a subscription. Calm, factual, no urgency, no em dashes."
+  },
+  "proPaywallPayOnceTitle": "Pay once",
+  "@proPaywallPayOnceTitle": {
+    "description": "Patterns Pro paywall. Pro is a one-time purchase, never a subscription. Calm, factual, no urgency, no em dashes."
+  },
+  "proPaywallPayOnceBody": "No subscription, no renewal, nothing more to pay.",
+  "@proPaywallPayOnceBody": {
+    "description": "Patterns Pro paywall. Pro is a one-time purchase, never a subscription. Calm, factual, no urgency, no em dashes."
+  },
+  "proPaywallNewPhoneTitle": "On a new phone",
+  "@proPaywallNewPhoneTitle": {
+    "description": "Patterns Pro paywall. Pro is a one-time purchase, never a subscription. Calm, factual, no urgency, no em dashes."
+  },
+  "proPaywallNewPhoneBodyApple": "Restore Pro for free with the same Apple Account.",
+  "@proPaywallNewPhoneBodyApple": {
+    "description": "Patterns Pro paywall. Pro is a one-time purchase, never a subscription. Calm, factual, no urgency, no em dashes."
+  },
+  "proPaywallNewPhoneBodyGoogle": "Restore Pro for free with the same Google account.",
+  "@proPaywallNewPhoneBodyGoogle": {
+    "description": "Patterns Pro paywall. Pro is a one-time purchase, never a subscription. Calm, factual, no urgency, no em dashes."
+  },
+  "proPaywallSeeAllTools": "See every Pro tool",
+  "@proPaywallSeeAllTools": {
+    "description": "Patterns Pro paywall. Pro is a one-time purchase, never a subscription. Calm, factual, no urgency, no em dashes."
+  },
   "proHeadlineSettings": "Move beyond tracking and practise",
   "@proHeadlineSettings": {
     "description": "Patterns Pro benefit copy. Keep it factual, gentle, and non-judgmental; do not promise treatment outcomes or use scores and streaks."

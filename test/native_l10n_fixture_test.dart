@@ -332,6 +332,16 @@ void main() {
       add('proPaywallUnlockedBody', const {}, l.proPaywallUnlockedBody);
       add('proPaywallContinueAction', const {}, l.proPaywallContinueAction);
       add('proPaywallLoadingLabel', const {}, l.proPaywallLoadingLabel);
+      add('proPaywallHeroTitle', const {}, l.proPaywallHeroTitle);
+      add('proPaywallOneTimePrice', {'price': "Sample"}, l.proPaywallOneTimePrice("Sample"));
+      add('proPaywallEveryToolTitle', const {}, l.proPaywallEveryToolTitle);
+      add('proPaywallEveryToolBody', const {}, l.proPaywallEveryToolBody);
+      add('proPaywallPayOnceTitle', const {}, l.proPaywallPayOnceTitle);
+      add('proPaywallPayOnceBody', const {}, l.proPaywallPayOnceBody);
+      add('proPaywallNewPhoneTitle', const {}, l.proPaywallNewPhoneTitle);
+      add('proPaywallNewPhoneBodyApple', const {}, l.proPaywallNewPhoneBodyApple);
+      add('proPaywallNewPhoneBodyGoogle', const {}, l.proPaywallNewPhoneBodyGoogle);
+      add('proPaywallSeeAllTools', const {}, l.proPaywallSeeAllTools);
       add('proHeadlineSettings', const {}, l.proHeadlineSettings);
       add('proHeadlineTodayNextStep', const {}, l.proHeadlineTodayNextStep);
       add('proHeadlineRecoveryMetrics', const {}, l.proHeadlineRecoveryMetrics);

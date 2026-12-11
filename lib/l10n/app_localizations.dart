@@ -1577,6 +1577,66 @@ abstract class AppLocalizations {
   /// **'Loading Patterns Pro'**
   String get proPaywallLoadingLabel;
 
+  /// Patterns Pro paywall. Pro is a one-time purchase, never a subscription. Calm, factual, no urgency, no em dashes.
+  ///
+  /// In en, this message translates to:
+  /// **'Every tool, unlocked once'**
+  String get proPaywallHeroTitle;
+
+  /// Patterns Pro paywall. Pro is a one-time purchase, never a subscription. Calm, factual, no urgency, no em dashes.
+  ///
+  /// In en, this message translates to:
+  /// **'{price} · one time'**
+  String proPaywallOneTimePrice(String price);
+
+  /// Patterns Pro paywall. Pro is a one-time purchase, never a subscription. Calm, factual, no urgency, no em dashes.
+  ///
+  /// In en, this message translates to:
+  /// **'Every Pro tool'**
+  String get proPaywallEveryToolTitle;
+
+  /// Patterns Pro paywall. Pro is a one-time purchase, never a subscription. Calm, factual, no urgency, no em dashes.
+  ///
+  /// In en, this message translates to:
+  /// **'Exposure ladders, urge surfing, programs and more.'**
+  String get proPaywallEveryToolBody;
+
+  /// Patterns Pro paywall. Pro is a one-time purchase, never a subscription. Calm, factual, no urgency, no em dashes.
+  ///
+  /// In en, this message translates to:
+  /// **'Pay once'**
+  String get proPaywallPayOnceTitle;
+
+  /// Patterns Pro paywall. Pro is a one-time purchase, never a subscription. Calm, factual, no urgency, no em dashes.
+  ///
+  /// In en, this message translates to:
+  /// **'No subscription, no renewal, nothing more to pay.'**
+  String get proPaywallPayOnceBody;
+
+  /// Patterns Pro paywall. Pro is a one-time purchase, never a subscription. Calm, factual, no urgency, no em dashes.
+  ///
+  /// In en, this message translates to:
+  /// **'On a new phone'**
+  String get proPaywallNewPhoneTitle;
+
+  /// Patterns Pro paywall. Pro is a one-time purchase, never a subscription. Calm, factual, no urgency, no em dashes.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore Pro for free with the same Apple Account.'**
+  String get proPaywallNewPhoneBodyApple;
+
+  /// Patterns Pro paywall. Pro is a one-time purchase, never a subscription. Calm, factual, no urgency, no em dashes.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore Pro for free with the same Google account.'**
+  String get proPaywallNewPhoneBodyGoogle;
+
+  /// Patterns Pro paywall. Pro is a one-time purchase, never a subscription. Calm, factual, no urgency, no em dashes.
+  ///
+  /// In en, this message translates to:
+  /// **'See every Pro tool'**
+  String get proPaywallSeeAllTools;
+
   /// Patterns Pro benefit copy. Keep it factual, gentle, and non-judgmental; do not promise treatment outcomes or use scores and streaks.
   ///
   /// In en, this message translates to:

@@ -16,48 +16,53 @@ struct PaywallSheet: View {
     @State private var loading = true
     @State private var purchaseInFlight = false
 
+    @State private var showsAllTools = false
+
     var body: some View {
         let strings = model.strings
         NavigationStack {
             ScrollView {
-                VStack(alignment: .leading, spacing: 0) {
-                    Image(systemName: "lock.open.fill")
-                        .font(.system(size: 34, weight: .semibold))
-                        .foregroundStyle(AppColors.accent)
-                        .frame(width: 72, height: 72)
-                        .background(AppColors.accent.opacity(0.14), in: .rect(cornerRadius: 18))
-                        .accessibilityHidden(true)
-                    Text(strings.proPaywallTitle)
-                        .textRole(.displaySmall, color: AppColors.textPrimary)
-                        .accessibilityAddTraits(.isHeader)
-                        .padding(.top, 16)
-                    Text(entryPoint.headline(strings))
-                        .font(.body)
-                        .foregroundStyle(AppColors.textSecondary)
-                        .padding(.top, 8)
-                    VStack(alignment: .leading, spacing: 12) {
-                        ForEach(entryPoint.benefits(strings), id: \.self) { point in
-                            Label {
-                                Text(point)
-                            } icon: {
-                                Image(systemName: "checkmark.circle.fill").foregroundStyle(AppColors.accent)
-                            }
+                VStack(spacing: 0) {
+                    PaywallHero()
+                    VStack(spacing: 6) {
+                        Text(strings.proPaywallHeroTitle)
+                            .font(.title2.weight(.bold))
+                            .foregroundStyle(AppColors.textPrimary)
+                            .accessibilityAddTraits(.isHeader)
+                        if let line = entryPoint.headline(strings) {
+                            Text(line)
+                                .font(.subheadline)
+                                .foregroundStyle(AppColors.textSecondary)
                         }
+                        priceLine(strings)
                     }
-                    .padding(.top, 22)
-                    Text(strings.proPaywallIncludedTools)
-                        .font(.footnote)
-                        .foregroundStyle(AppColors.textSecondary)
-                        .padding(.top, 18)
-                    // Someone who already bought Pro and reinstalled arrives
-                    // here looking at a price they have already paid. Say so
-                    // before the price, not in a quiet button underneath it.
-                    AlreadyPurchasedRow(disabled: purchaseInFlight) { Task { await restore() } }
-                        .padding(.top, 22)
+                    .multilineTextAlignment(.center)
+                    .frame(maxWidth: .infinity)
+                    .padding(.top, 20)
+                    VStack(alignment: .leading, spacing: 18) {
+                        PaywallFactRow(systemImage: "sparkles",
+                                       title: strings.proPaywallEveryToolTitle,
+                                       detail: strings.proPaywallEveryToolBody)
+                        PaywallFactRow(systemImage: "checkmark.seal",
+                                       title: strings.proPaywallPayOnceTitle,
+                                       detail: strings.proPaywallPayOnceBody)
+                        PaywallFactRow(systemImage: "arrow.clockwise",
+                                       title: strings.proPaywallNewPhoneTitle,
+                                       detail: strings.proPaywallNewPhoneBodyApple)
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.top, 26)
+                    Button { showsAllTools = true } label: {
+                        HStack(spacing: 4) {
+                            Text(strings.proPaywallSeeAllTools)
+                            Image(systemName: "chevron.right").font(.footnote.weight(.semibold))
+                        }
+                        .font(.subheadline.weight(.semibold))
+                    }
+                    .tint(AppColors.accent)
+                    .padding(.top, 24)
                 }
-                .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(.horizontal, 24)
-                .padding(.top, 8)
                 .padding(.bottom, 20)
             }
             .safeAreaInset(edge: .bottom) {
@@ -74,6 +79,7 @@ struct PaywallSheet: View {
                         .disabled(purchaseInFlight)
                 }
             }
+            .sheet(isPresented: $showsAllTools) { ProToolsSheet() }
         }
         .overlay(alignment: .top) { ToastHost() }
         .task { await loadProduct() }
@@ -82,6 +88,22 @@ struct PaywallSheet: View {
             // An Ask to Buy approval or a purchase finished on another
             // device can land while the sheet is open.
             if model.proUnlocked { finish(restored: false) }
+        }
+    }
+
+    /// "$19.99 · one time". A same-sized placeholder while the price loads,
+    /// so the page does not jump; nothing when it failed (the error shows
+    /// above the buttons).
+    @ViewBuilder private func priceLine(_ strings: Strings) -> some View {
+        if let product {
+            Text(strings.proPaywallOneTimePrice(price: product.displayPrice))
+                .font(.headline)
+                .foregroundStyle(AppColors.accent)
+        } else if loading {
+            Text(strings.proPaywallOneTimePrice(price: "$00.00"))
+                .font(.headline)
+                .redacted(reason: .placeholder)
+                .accessibilityHidden(true)
         }
     }
 
@@ -218,34 +240,111 @@ struct PaywallSheet: View {
     }
 }
 
-/// `_AlreadyPurchasedRow`: reassurance for a returning purchaser.
-private struct AlreadyPurchasedRow: View {
-    let disabled: Bool
-    let onRestore: () -> Void
+/// Doodle on faint gold rings, across the top of the paywall.
+private struct PaywallHero: View {
+    var body: some View {
+        ZStack {
+            Canvas { context, size in
+                let center = CGPoint(x: size.width * 0.62, y: size.height * 0.5)
+                for step in 0..<6 {
+                    let w = 70 + CGFloat(step) * 46, h = 52 + CGFloat(step) * 30
+                    let rect = CGRect(x: center.x - w / 2, y: center.y - h / 2, width: w, height: h)
+                    context.stroke(Path(roundedRect: rect, cornerRadius: h * 0.45),
+                                   with: .color(AppColors.accent.opacity(0.28 - Double(step) * 0.035)),
+                                   lineWidth: 1.2)
+                }
+            }
+            .accessibilityHidden(true)
+            MascotView(.holdingHeart, height: 96)
+        }
+        .frame(height: 170)
+        .frame(maxWidth: .infinity)
+        .background(AppColors.accent.opacity(0.07), in: .rect(cornerRadius: 24))
+        .clipShape(.rect(cornerRadius: 24))
+    }
+}
+
+/// One fact about paying once: a gold icon, a short title and one line.
+private struct PaywallFactRow: View {
+    let systemImage: String
+    let title: String
+    let detail: String
+
+    var body: some View {
+        HStack(alignment: .top, spacing: 14) {
+            Image(systemName: systemImage)
+                .font(.system(size: 17, weight: .semibold))
+                .foregroundStyle(AppColors.onAccent)
+                .frame(width: 40, height: 40)
+                .background(AppColors.accent, in: .circle)
+                .accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(title)
+                    .font(.body.weight(.semibold))
+                    .foregroundStyle(AppColors.textPrimary)
+                Text(detail)
+                    .font(.subheadline)
+                    .foregroundStyle(AppColors.textSecondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+        .accessibilityElement(children: .combine)
+    }
+}
+
+/// Every Pro tool, grouped by the Practice tab's ERP stages.
+private struct ProToolsSheet: View {
     @Environment(AppModel.self) private var model
+    @Environment(\.dismiss) private var dismiss
 
     var body: some View {
         let strings = model.strings
-        ViewThatFits(in: .horizontal) {
-            HStack(spacing: 8) {
-                Text(strings.proPaywallAlreadyPurchased)
-                    .foregroundStyle(AppColors.textSecondary)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                Button(strings.proPaywallRestoreShortAction, action: onRestore)
-                    .fontWeight(.semibold)
-                    .disabled(disabled)
+        NavigationStack {
+            List {
+                ForEach(RecoveryDestination.Stage.allCases, id: \.self) { stage in
+                    let tools = RecoveryDestination.tools(in: stage).filter(\.isPro)
+                    if !tools.isEmpty {
+                        Section {
+                            ForEach(tools, id: \.self) { tool in
+                                HStack(spacing: 14) {
+                                    Image(systemName: tool.systemImage)
+                                        .font(.title3)
+                                        .foregroundStyle(AppColors.accent)
+                                        .frame(width: 30)
+                                        .accessibilityHidden(true)
+                                    VStack(alignment: .leading, spacing: 2) {
+                                        Text(tool.title(strings)).font(.body.weight(.semibold))
+                                        Text(tool.subtitle(strings))
+                                            .font(.footnote)
+                                            .foregroundStyle(AppColors.textSecondary)
+                                    }
+                                }
+                                .padding(.vertical, 2)
+                                .accessibilityElement(children: .combine)
+                            }
+                        } header: {
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(strings.recoveryStageTitle(stage: stage.rawValue))
+                                    .font(.subheadline.weight(.semibold))
+                                    .foregroundStyle(AppColors.accent)
+                                    .accessibilityAddTraits(.isHeader)
+                                Text(strings.recoveryStageSubtitle(stage: stage.rawValue))
+                                    .font(.footnote)
+                                    .foregroundStyle(AppColors.textSecondary)
+                            }
+                            .textCase(nil)
+                        }
+                    }
+                }
             }
-            VStack(alignment: .leading, spacing: 6) {
-                Text(strings.proPaywallAlreadyPurchased)
-                    .foregroundStyle(AppColors.textSecondary)
-                Button(strings.proPaywallRestoreShortAction, action: onRestore)
-                    .fontWeight(.semibold)
-                    .disabled(disabled)
+            .navigationTitle(strings.proPaywallTitle)
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .confirmationAction) {
+                    Button(strings.closeAction) { dismiss() }
+                }
             }
         }
-        .font(.subheadline)
-        .padding(14)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(AppColors.card, in: .rect(cornerRadius: 12))
+        .presentationDetents([.large])
     }
 }

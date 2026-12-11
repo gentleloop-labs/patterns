@@ -571,6 +571,16 @@
   "proPaywallUnlockedBody": "Patterns Proをアンロックしました。すべてのセルフヘルプツールを利用できます。",
   "proPaywallContinueAction": "続ける",
   "proPaywallLoadingLabel": "Patterns Proを読み込み中",
+  "proPaywallHeroTitle": "すべてのツールを、一度の購入で",
+  "proPaywallOneTimePrice": "{price}・買い切り",
+  "proPaywallEveryToolTitle": "すべてのProツール",
+  "proPaywallEveryToolBody": "曝露の階段、衝動サーフィン、プログラムなど。",
+  "proPaywallPayOnceTitle": "支払いは一度だけ",
+  "proPaywallPayOnceBody": "サブスクリプションも自動更新もなく、追加の支払いもありません。",
+  "proPaywallNewPhoneTitle": "新しい端末では",
+  "proPaywallNewPhoneBodyApple": "同じAppleアカウントで、Proを無料で復元できます。",
+  "proPaywallNewPhoneBodyGoogle": "同じGoogleアカウントで、Proを無料で復元できます。",
+  "proPaywallSeeAllTools": "すべてのProツールを見る",
   "proHeadlineSettings": "記録から一歩進み、セルフヘルプを練習する",
   "proHeadlineTodayNextStep": "今日の練習を続ける",
   "proHeadlineRecoveryMetrics": "セルフヘルプ活動を確認する",
@@ -632,6 +642,22 @@
   "@proPaywallUnlockedBody": {},
   "@proPaywallContinueAction": {},
   "@proPaywallLoadingLabel": {},
+  "@proPaywallHeroTitle": {},
+  "@proPaywallOneTimePrice": {
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "@proPaywallEveryToolTitle": {},
+  "@proPaywallEveryToolBody": {},
+  "@proPaywallPayOnceTitle": {},
+  "@proPaywallPayOnceBody": {},
+  "@proPaywallNewPhoneTitle": {},
+  "@proPaywallNewPhoneBodyApple": {},
+  "@proPaywallNewPhoneBodyGoogle": {},
+  "@proPaywallSeeAllTools": {},
   "@proHeadlineSettings": {},
   "@proHeadlineTodayNextStep": {},
   "@proHeadlineRecoveryMetrics": {},

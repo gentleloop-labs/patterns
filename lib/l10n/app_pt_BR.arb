@@ -571,6 +571,16 @@
   "proPaywallUnlockedBody": "O Patterns Pro está desbloqueado. Todas as ferramentas de autoajuda estão disponíveis.",
   "proPaywallContinueAction": "Continuar",
   "proPaywallLoadingLabel": "Carregando o Patterns Pro",
+  "proPaywallHeroTitle": "Todas as ferramentas, desbloqueadas de uma vez",
+  "proPaywallOneTimePrice": "{price} · pagamento único",
+  "proPaywallEveryToolTitle": "Todas as ferramentas Pro",
+  "proPaywallEveryToolBody": "Escadas de exposição, surfar a vontade, programas e mais.",
+  "proPaywallPayOnceTitle": "Pague uma vez",
+  "proPaywallPayOnceBody": "Sem assinatura, sem renovação, nada mais a pagar.",
+  "proPaywallNewPhoneTitle": "Em um celular novo",
+  "proPaywallNewPhoneBodyApple": "Restaure o Pro de graça com a mesma Conta Apple.",
+  "proPaywallNewPhoneBodyGoogle": "Restaure o Pro de graça com a mesma conta do Google.",
+  "proPaywallSeeAllTools": "Ver todas as ferramentas Pro",
   "proHeadlineSettings": "Ir além dos registros e praticar",
   "proHeadlineTodayNextStep": "Continuar a prática de hoje",
   "proHeadlineRecoveryMetrics": "Revisar sua atividade de prática",
@@ -632,6 +642,22 @@
   "@proPaywallUnlockedBody": {},
   "@proPaywallContinueAction": {},
   "@proPaywallLoadingLabel": {},
+  "@proPaywallHeroTitle": {},
+  "@proPaywallOneTimePrice": {
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "@proPaywallEveryToolTitle": {},
+  "@proPaywallEveryToolBody": {},
+  "@proPaywallPayOnceTitle": {},
+  "@proPaywallPayOnceBody": {},
+  "@proPaywallNewPhoneTitle": {},
+  "@proPaywallNewPhoneBodyApple": {},
+  "@proPaywallNewPhoneBodyGoogle": {},
+  "@proPaywallSeeAllTools": {},
   "@proHeadlineSettings": {},
   "@proHeadlineTodayNextStep": {},
   "@proHeadlineRecoveryMetrics": {},

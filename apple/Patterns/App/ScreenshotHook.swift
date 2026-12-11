@@ -30,6 +30,9 @@ enum ScreenshotHook {
         case let r where r.hasPrefix("journal:"): navigation.push(.journalEntry(day: String(r.dropFirst(8))))
         case "settings": navigation.push(.settings)
         case "paywall": navigation.presentPaywall(.settings)
+        case let r where r.hasPrefix("paywall:"):
+            guard let entry = ProEntryPoint(rawValue: String(r.dropFirst(8))) else { return false }
+            navigation.presentPaywall(entry)
         default: return false
         }
         return true

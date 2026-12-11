@@ -902,6 +902,42 @@ class AppLocalizationsEn extends AppLocalizations {
   String get proPaywallLoadingLabel => 'Loading Patterns Pro';
 
   @override
+  String get proPaywallHeroTitle => 'Every tool, unlocked once';
+
+  @override
+  String proPaywallOneTimePrice(String price) {
+    return '$price · one time';
+  }
+
+  @override
+  String get proPaywallEveryToolTitle => 'Every Pro tool';
+
+  @override
+  String get proPaywallEveryToolBody =>
+      'Exposure ladders, urge surfing, programs and more.';
+
+  @override
+  String get proPaywallPayOnceTitle => 'Pay once';
+
+  @override
+  String get proPaywallPayOnceBody =>
+      'No subscription, no renewal, nothing more to pay.';
+
+  @override
+  String get proPaywallNewPhoneTitle => 'On a new phone';
+
+  @override
+  String get proPaywallNewPhoneBodyApple =>
+      'Restore Pro for free with the same Apple Account.';
+
+  @override
+  String get proPaywallNewPhoneBodyGoogle =>
+      'Restore Pro for free with the same Google account.';
+
+  @override
+  String get proPaywallSeeAllTools => 'See every Pro tool';
+
+  @override
   String get proHeadlineSettings => 'Move beyond tracking and practise';
 
   @override

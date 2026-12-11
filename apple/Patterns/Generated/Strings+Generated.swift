@@ -494,6 +494,26 @@ extension Strings {
     var proPaywallContinueAction: String { string("proPaywallContinueAction") }
     /// Loading Patterns Pro
     var proPaywallLoadingLabel: String { string("proPaywallLoadingLabel") }
+    /// Every tool, unlocked once
+    var proPaywallHeroTitle: String { string("proPaywallHeroTitle") }
+    /// {price} · one time
+    func proPaywallOneTimePrice(price: String) -> String { string("proPaywallOneTimePrice", ["price": .string(price)]) }
+    /// Every Pro tool
+    var proPaywallEveryToolTitle: String { string("proPaywallEveryToolTitle") }
+    /// Exposure ladders, urge surfing, programs and more.
+    var proPaywallEveryToolBody: String { string("proPaywallEveryToolBody") }
+    /// Pay once
+    var proPaywallPayOnceTitle: String { string("proPaywallPayOnceTitle") }
+    /// No subscription, no renewal, nothing more to pay.
+    var proPaywallPayOnceBody: String { string("proPaywallPayOnceBody") }
+    /// On a new phone
+    var proPaywallNewPhoneTitle: String { string("proPaywallNewPhoneTitle") }
+    /// Restore Pro for free with the same Apple Account.
+    var proPaywallNewPhoneBodyApple: String { string("proPaywallNewPhoneBodyApple") }
+    /// Restore Pro for free with the same Google account.
+    var proPaywallNewPhoneBodyGoogle: String { string("proPaywallNewPhoneBodyGoogle") }
+    /// See every Pro tool
+    var proPaywallSeeAllTools: String { string("proPaywallSeeAllTools") }
     /// Move beyond tracking and practise
     var proHeadlineSettings: String { string("proHeadlineSettings") }
     /// Build on today’s practice
