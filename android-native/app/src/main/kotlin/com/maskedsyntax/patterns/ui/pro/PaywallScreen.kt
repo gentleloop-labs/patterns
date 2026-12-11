@@ -1,8 +1,9 @@
 package com.maskedsyntax.patterns.ui.pro
 
+import com.maskedsyntax.patterns.ui.components.DoodleMascot
+import com.maskedsyntax.patterns.ui.components.DoodlePose
 import androidx.activity.compose.LocalActivity
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -15,7 +16,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
@@ -179,22 +179,15 @@ fun PaywallScreen(container: AppContainer, source: ProEntryPoint, onClose: () ->
                     Icon(painterResource(R.drawable.ic_close), contentDescription = l10n("closeAction"))
                 }
                 Spacer(Modifier.size(8.dp))
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Box(
-                        Modifier.size(44.dp).background(colors.primary.copy(alpha = 0.14f), CircleShape),
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        Icon(painterResource(R.drawable.ic_sparkle), null, tint = colors.primary, modifier = Modifier.size(22.dp))
-                    }
-                    Spacer(Modifier.size(12.dp))
-                    Text(
-                        l10n("proPaywallTitle"),
-                        style = MaterialTheme.typography.headlineSmall,
-                        fontWeight = FontWeight.Bold,
-                        color = colors.onSurface,
-                        modifier = Modifier.semantics { heading() },
-                    )
-                }
+                DoodleMascot(DoodlePose.Heart, 80.dp)
+                Spacer(Modifier.size(16.dp))
+                Text(
+                    l10n("proPaywallTitle"),
+                    style = MaterialTheme.typography.headlineSmall,
+                    fontWeight = FontWeight.Bold,
+                    color = colors.onSurface,
+                    modifier = Modifier.semantics { heading() },
+                )
                 Spacer(Modifier.size(12.dp))
                 Text(l10n(source.headlineKey()), style = MaterialTheme.typography.bodyLarge, color = colors.onSurfaceVariant)
                 Spacer(Modifier.size(16.dp))
