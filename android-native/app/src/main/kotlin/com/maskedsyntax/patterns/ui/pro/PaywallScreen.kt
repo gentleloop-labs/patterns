@@ -1,8 +1,10 @@
 package com.maskedsyntax.patterns.ui.pro
 
+import com.maskedsyntax.patterns.ui.onboarding.conversation.icon
+import com.maskedsyntax.patterns.ui.onboarding.conversation.IconBadge
+import androidx.compose.material3.HorizontalDivider
 import com.maskedsyntax.patterns.ui.onboarding.conversation.toolLine
 import com.maskedsyntax.patterns.ui.onboarding.conversation.toolName
-import com.maskedsyntax.patterns.ui.onboarding.conversation.proSource
 import com.maskedsyntax.patterns.data.onboarding.PatternsTool
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.foundation.layout.offset
@@ -170,11 +172,6 @@ fun PaywallScreen(container: AppContainer, source: ProEntryPoint, onClose: () ->
     }
 
     val colors = MaterialTheme.colorScheme
-    // The tool that was tapped comes first, then everything else Pro unlocks.
-    val tools = remember(source) {
-        val first = PatternsTool.proTools.filter { it.proSource == source }
-        first + (PatternsTool.proTools - first.toSet())
-    }
     Scaffold(
         containerColor = colors.background,
         bottomBar = {
@@ -263,17 +260,8 @@ fun PaywallScreen(container: AppContainer, source: ProEntryPoint, onClose: () ->
                     modifier = Modifier.fillMaxWidth().semantics { heading() },
                 )
                 Spacer(Modifier.size(12.dp))
-                Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-                    for (tool in tools) {
-                        Row(Modifier.semantics(mergeDescendants = true) {}) {
-                            Icon(painterResource(R.drawable.ic_check), null, tint = colors.primary, modifier = Modifier.padding(top = 2.dp).size(18.dp))
-                            Spacer(Modifier.size(12.dp))
-                            Column {
-                                Text(toolName(tool), style = MaterialTheme.typography.titleSmall, color = colors.onSurface)
-                                Text(toolLine(tool), style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
-                            }
-                        }
-                    }
+                Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(18.dp)) {
+                    for ((stage, stageTools) in ProStages) ProStageCard(stage, stageTools)
                 }
                 Spacer(Modifier.size(16.dp))
                 Text(
@@ -294,6 +282,54 @@ fun PaywallScreen(container: AppContainer, source: ProEntryPoint, onClose: () ->
             text = { Text(l10n(if (restored) "proPaywallRestoredBody" else "proPaywallUnlockedBody")) },
             confirmButton = { TextButton(onClick = onClose) { Text(l10n("proPaywallContinueAction")) } },
         )
+    }
+}
+
+/** Every Pro tool, grouped by the Practice tab's ERP stages, in the order a user goes. */
+private val ProStages: List<Pair<String, List<PatternsTool>>> = listOf(
+    "assess" to listOf(PatternsTool.PracticeActivity),
+    "plan" to listOf(
+        PatternsTool.ExposureHierarchy, PatternsTool.ExposureMaterials, PatternsTool.StructuredPrograms,
+        PatternsTool.ActionPlanner, PatternsTool.ImplementationIntentions,
+    ),
+    "practice" to listOf(PatternsTool.UrgeSurfing, PatternsTool.ResponsePrevention, PatternsTool.UncertaintyTraining),
+    "review" to listOf(PatternsTool.BehavioralExperiments, PatternsTool.ReflectionJournal),
+)
+
+/** A stage's name and purpose, then its tools in one card, each with its Practice-tab icon. */
+@Composable
+private fun ProStageCard(stage: String, tools: List<PatternsTool>) {
+    val colors = MaterialTheme.colorScheme
+    Column(Modifier.fillMaxWidth()) {
+        Row(verticalAlignment = Alignment.Bottom, modifier = Modifier.padding(start = 4.dp, bottom = 8.dp)) {
+            Text(
+                l10n("recoveryStageTitle", "stage" to stage),
+                style = MaterialTheme.typography.labelLarge,
+                fontWeight = FontWeight.SemiBold,
+                color = colors.primary,
+                modifier = Modifier.semantics { heading() },
+            )
+            Spacer(Modifier.size(8.dp))
+            Text(l10n("recoveryStageSubtitle", "stage" to stage), style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
+        }
+        Surface(shape = RoundedCornerShape(18.dp), color = colors.surfaceContainerLow, modifier = Modifier.fillMaxWidth()) {
+            Column {
+                tools.forEachIndexed { index, tool ->
+                    if (index > 0) HorizontalDivider(Modifier.padding(start = 68.dp), color = colors.outlineVariant.copy(alpha = 0.5f))
+                    Row(
+                        Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp).semantics(mergeDescendants = true) {},
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        IconBadge(tool.icon, size = 40)
+                        Spacer(Modifier.size(12.dp))
+                        Column {
+                            Text(toolName(tool), style = MaterialTheme.typography.titleSmall, color = colors.onSurface)
+                            Text(toolLine(tool), style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
+                        }
+                    }
+                }
+            }
+        }
     }
 }
 
