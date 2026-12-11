@@ -1,9 +1,15 @@
 package com.maskedsyntax.patterns.ui.pro
 
+import com.maskedsyntax.patterns.ui.onboarding.conversation.toolLine
+import com.maskedsyntax.patterns.ui.onboarding.conversation.toolName
+import com.maskedsyntax.patterns.ui.onboarding.conversation.proSource
+import com.maskedsyntax.patterns.data.onboarding.PatternsTool
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.navigationBarsPadding
 import com.maskedsyntax.patterns.ui.components.DoodleMascot
 import com.maskedsyntax.patterns.ui.components.DoodlePose
 import androidx.activity.compose.LocalActivity
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -40,7 +46,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.contentDescription
@@ -165,7 +170,56 @@ fun PaywallScreen(container: AppContainer, source: ProEntryPoint, onClose: () ->
     }
 
     val colors = MaterialTheme.colorScheme
-    Scaffold(containerColor = colors.background) { padding ->
+    // The tool that was tapped comes first, then everything else Pro unlocks.
+    val tools = remember(source) {
+        val first = PatternsTool.proTools.filter { it.proSource == source }
+        first + (PatternsTool.proTools - first.toSet())
+    }
+    Scaffold(
+        containerColor = colors.background,
+        bottomBar = {
+            Surface(color = colors.background, tonalElevation = 0.dp) {
+                Column(
+                    Modifier
+                        .fillMaxWidth()
+                        .navigationBarsPadding()
+                        .padding(horizontal = screenMargin(), vertical = 12.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                ) {
+                    Column(Modifier.widthIn(max = ContentMaxWidth).fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
+                        message?.let {
+                            Text(
+                                it,
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = colors.onSurface,
+                                textAlign = TextAlign.Center,
+                                modifier = Modifier.padding(bottom = 10.dp).semantics { liveRegion = LiveRegionMode.Polite },
+                            )
+                        }
+                        when (val state = product) {
+                            is Product.Error -> OutlinedButton(onClick = { attempt++ }, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)) {
+                                Text(l10n("proPaywallTryAgainAction"))
+                            }
+                            else -> Button(
+                                onClick = ::buy,
+                                enabled = state is Product.Ready && !busy && activity != null,
+                                modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp),
+                            ) {
+                                when {
+                                    busy -> CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp, color = colors.onPrimary)
+                                    state is Product.Ready -> Text(l10n("proPaywallUnlockWithPrice", "price" to state.price))
+                                    else -> Text(pw("loading"))
+                                }
+                            }
+                        }
+                        TextButton(onClick = ::restore, enabled = !busy, modifier = Modifier.heightIn(min = 48.dp)) {
+                            Text(pw("restore"))
+                        }
+                    }
+                }
+            }
+        },
+    ) { padding ->
         Box(Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.TopCenter) {
             Column(
                 Modifier
@@ -173,73 +227,61 @@ fun PaywallScreen(container: AppContainer, source: ProEntryPoint, onClose: () ->
                     .fillMaxWidth()
                     .verticalScroll(rememberScrollState())
                     .padding(horizontal = screenMargin())
-                    .padding(bottom = 24.dp),
+                    .padding(bottom = 16.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
             ) {
-                IconButton(onClick = onClose, modifier = Modifier.padding(top = 4.dp).padding(start = 0.dp)) {
-                    Icon(painterResource(R.drawable.ic_close), contentDescription = l10n("closeAction"))
+                Box(Modifier.fillMaxWidth()) {
+                    IconButton(onClick = onClose, modifier = Modifier.padding(top = 4.dp).offset(x = (-12).dp)) {
+                        Icon(painterResource(R.drawable.ic_close), contentDescription = l10n("closeAction"))
+                    }
                 }
-                Spacer(Modifier.size(8.dp))
-                DoodleMascot(DoodlePose.Heart, 80.dp)
+                DoodleMascot(DoodlePose.Heart, 88.dp)
                 Spacer(Modifier.size(16.dp))
                 Text(
                     l10n("proPaywallTitle"),
-                    style = MaterialTheme.typography.headlineSmall,
+                    style = MaterialTheme.typography.headlineMedium,
                     fontWeight = FontWeight.Bold,
                     color = colors.onSurface,
+                    textAlign = TextAlign.Center,
                     modifier = Modifier.semantics { heading() },
                 )
+                Spacer(Modifier.size(6.dp))
+                Text(
+                    l10n(source.headlineKey()),
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = colors.onSurfaceVariant,
+                    textAlign = TextAlign.Center,
+                )
+                Spacer(Modifier.size(20.dp))
+                PriceCard(product)
+                Spacer(Modifier.size(24.dp))
+                Text(
+                    pw("everything"),
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.SemiBold,
+                    color = colors.onSurface,
+                    modifier = Modifier.fillMaxWidth().semantics { heading() },
+                )
                 Spacer(Modifier.size(12.dp))
-                Text(l10n(source.headlineKey()), style = MaterialTheme.typography.bodyLarge, color = colors.onSurfaceVariant)
-                Spacer(Modifier.size(16.dp))
-                AlreadyPurchased(enabled = !busy, onRestore = ::restore)
-                Spacer(Modifier.size(20.dp))
-                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    for (key in source.benefitKeys()) {
-                        Row {
+                Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+                    for (tool in tools) {
+                        Row(Modifier.semantics(mergeDescendants = true) {}) {
                             Icon(painterResource(R.drawable.ic_check), null, tint = colors.primary, modifier = Modifier.padding(top = 2.dp).size(18.dp))
-                            Spacer(Modifier.size(10.dp))
-                            Text(l10n(key), style = MaterialTheme.typography.bodyMedium, color = colors.onSurface)
+                            Spacer(Modifier.size(12.dp))
+                            Column {
+                                Text(toolName(tool), style = MaterialTheme.typography.titleSmall, color = colors.onSurface)
+                                Text(toolLine(tool), style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
+                            }
                         }
                     }
                 }
-                Spacer(Modifier.size(14.dp))
-                Text(l10n("proPaywallIncludedTools"), style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
-                Spacer(Modifier.size(20.dp))
-                when (val state = product) {
-                    Product.Loading -> {
-                        val label = l10n("proPaywallLoadingLabel")
-                        Box(Modifier.fillMaxWidth().padding(vertical = 16.dp).semantics { contentDescription = label; liveRegion = LiveRegionMode.Polite }, contentAlignment = Alignment.Center) {
-                            CircularProgressIndicator()
-                        }
-                    }
-                    is Product.Error -> {
-                        Text(l10n(state.key), style = MaterialTheme.typography.bodyMedium, color = colors.onSurfaceVariant)
-                        Spacer(Modifier.size(14.dp))
-                        OutlinedButton(onClick = { attempt++ }, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
-                            Text(l10n("proPaywallTryAgainAction"))
-                        }
-                    }
-                    is Product.Ready -> Button(
-                        onClick = ::buy,
-                        enabled = !busy && activity != null,
-                        modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp),
-                    ) {
-                        if (busy) {
-                            CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp, color = colors.onPrimary)
-                        } else {
-                            Text(l10n("proPaywallUnlockWithPrice", "price" to state.price))
-                        }
-                    }
-                }
-                message?.let {
-                    Spacer(Modifier.size(14.dp))
-                    Text(
-                        it,
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = colors.onSurface,
-                        modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
-                    )
-                }
+                Spacer(Modifier.size(16.dp))
+                Text(
+                    pw("freeStaysFree"),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = colors.onSurfaceVariant,
+                    modifier = Modifier.fillMaxWidth(),
+                )
             }
         }
     }
@@ -255,39 +297,47 @@ fun PaywallScreen(container: AppContainer, source: ProEntryPoint, onClose: () ->
     }
 }
 
-/**
- * Someone who bought Pro and reinstalled sees a price they've already paid; say so before the
- * price (`_AlreadyPurchasedRow`). Stacks at large text.
- */
 @Composable
-private fun AlreadyPurchased(enabled: Boolean, onRestore: () -> Unit) {
-    val large = LocalDensity.current.fontScale > 1.3f
+private fun pw(key: String) = l10n("onboardingPaywallText", "key" to key)
+
+/** The price, large, and what kind of purchase it is. */
+@Composable
+private fun PriceCard(product: Product) {
+    val colors = MaterialTheme.colorScheme
     Surface(
-        shape = RoundedCornerShape(14.dp),
-        color = MaterialTheme.colorScheme.surface,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+        shape = RoundedCornerShape(20.dp),
+        color = colors.primaryContainer.copy(alpha = 0.45f),
         modifier = Modifier.fillMaxWidth(),
     ) {
-        val text = @Composable { modifier: Modifier ->
+        Column(
+            Modifier.padding(horizontal = 16.dp, vertical = 18.dp).semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite },
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            when (product) {
+                Product.Loading -> {
+                    val label = l10n("proPaywallLoadingLabel")
+                    CircularProgressIndicator(Modifier.size(28.dp).semantics { contentDescription = label }, strokeWidth = 3.dp)
+                }
+                is Product.Ready -> Text(
+                    product.price,
+                    style = MaterialTheme.typography.displaySmall,
+                    fontWeight = FontWeight.Bold,
+                    color = colors.onSurface,
+                )
+                is Product.Error -> Text(
+                    l10n(product.key),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = colors.onSurface,
+                    textAlign = TextAlign.Center,
+                )
+            }
+            Spacer(Modifier.size(6.dp))
             Text(
-                l10n("proPaywallAlreadyPurchased"),
+                pw("oneTime"),
                 style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = modifier,
+                color = colors.onSurfaceVariant,
+                textAlign = TextAlign.Center,
             )
-        }
-        val button = @Composable { TextButton(onClick = onRestore, enabled = enabled) { Text(l10n("proPaywallRestoreShortAction")) } }
-        if (large) {
-            Column(Modifier.padding(horizontal = 12.dp, vertical = 10.dp)) {
-                text(Modifier)
-                Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.CenterEnd) { button() }
-            }
-        } else {
-            Row(Modifier.padding(start = 12.dp, end = 4.dp, top = 6.dp, bottom = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-                text(Modifier.weight(1f))
-                Spacer(Modifier.size(8.dp))
-                button()
-            }
         }
     }
 }
