@@ -8,10 +8,8 @@ import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.layout.statusBarsPadding
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.background
 import androidx.annotation.DrawableRes
 import com.maskedsyntax.patterns.ui.onboarding.conversation.icon
@@ -82,6 +80,10 @@ import kotlinx.coroutines.launch
 import com.maskedsyntax.patterns.ui.theme.screenMargin
 
 /** `ProEntryPoint.headline` and `benefits`: what the paywall says depends on where it opened. */
+/** The headline for a tool's paywall; null when it opened somewhere general. */
+private fun ProEntryPoint.toolHeadlineKey(): String? =
+    if (this == ProEntryPoint.Settings || this == ProEntryPoint.Onboarding) null else headlineKey()
+
 private fun ProEntryPoint.headlineKey(): String = when (this) {
     ProEntryPoint.TodayNextStep -> "proHeadlineTodayNextStep"
     ProEntryPoint.RecoveryMetrics -> "proHeadlineRecoveryMetrics"
@@ -96,21 +98,6 @@ private fun ProEntryPoint.headlineKey(): String = when (this) {
     ProEntryPoint.BehavioralExperiments -> "proHeadlineBehavioralExperiments"
     ProEntryPoint.ReflectionJournal -> "proHeadlineReflectionJournal"
     ProEntryPoint.Settings, ProEntryPoint.Onboarding -> "proHeadlineSettings"
-}
-
-private fun ProEntryPoint.benefitKeys(): List<String> = when (this) {
-    ProEntryPoint.RecoveryMetrics -> listOf("proBenefitMetricsActivity", "proBenefitMetricsNonjudgmental", "proBenefitMetricsPatterns")
-    ProEntryPoint.ExposureHierarchy, ProEntryPoint.ExposureMaterials ->
-        listOf("proBenefitExposureLadder", "proBenefitExposureMaterials", "proBenefitExposureRepeatable")
-    ProEntryPoint.StructuredPrograms -> listOf("proBenefitProgramsStructure", "proBenefitProgramsTasks", "proBenefitProgramsReview")
-    ProEntryPoint.ActionPlanner, ProEntryPoint.ImplementationIntentions ->
-        listOf("proBenefitPlanningAhead", "proBenefitPlanningIfThen", "proBenefitPlanningReturn")
-    ProEntryPoint.UrgeSurfing, ProEntryPoint.ResponsePrevention, ProEntryPoint.UncertaintyTraining ->
-        listOf("proBenefitInMomentTools", "proBenefitInMomentPrivacy", "proBenefitInMomentRepetition")
-    ProEntryPoint.BehavioralExperiments, ProEntryPoint.ReflectionJournal ->
-        listOf("proBenefitReflectionCompare", "proBenefitReflectionCapture", "proBenefitReflectionPatterns")
-    ProEntryPoint.Settings, ProEntryPoint.TodayNextStep, ProEntryPoint.Onboarding ->
-        listOf("proBenefitGeneralPlans", "proBenefitGeneralResponsePrevention", "proBenefitGeneralReview")
 }
 
 private sealed interface Product {
@@ -220,15 +207,16 @@ fun PaywallScreen(container: AppContainer, source: ProEntryPoint, onClose: () ->
                                 enabled = state is Product.Ready && !busy && activity != null,
                                 modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp),
                             ) {
-                                when {
-                                    busy -> CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp, color = colors.onPrimary)
-                                    state is Product.Ready -> Text(l10n("proPaywallUnlockWithPrice", "price" to state.price))
-                                    else -> Text(pw("loading"))
+                                if (state is Product.Ready && !busy) {
+                                    Text(l10n("proPaywallUnlockWithPrice", "price" to state.price))
+                                } else {
+                                    // Loading the price, or a purchase in progress.
+                                    CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp, color = colors.onSurfaceVariant)
                                 }
                             }
                         }
                         TextButton(onClick = ::restore, enabled = !busy, modifier = Modifier.heightIn(min = 48.dp)) {
-                            Text(pw("restore"))
+                            Text(l10n("proPaywallRestorePurchasesAction"))
                         }
                     }
                 }
@@ -241,7 +229,7 @@ fun PaywallScreen(container: AppContainer, source: ProEntryPoint, onClose: () ->
                     .fillMaxWidth()
                     .background(colors.primaryContainer.copy(alpha = 0.6f))
                     .statusBarsPadding()
-                    .height(188.dp)
+                    .height(180.dp)
                     .clipToBounds(),
             ) {
                 ContourArt(
@@ -263,22 +251,35 @@ fun PaywallScreen(container: AppContainer, source: ProEntryPoint, onClose: () ->
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
                 Text(
-                    tl("headline"),
+                    l10n("proPaywallHeroTitle"),
                     style = MaterialTheme.typography.headlineSmall,
                     fontWeight = FontWeight.Bold,
                     color = colors.onSurface,
                     textAlign = TextAlign.Center,
                     modifier = Modifier.semantics { heading() },
                 )
+                // Where it opened from, when that was a tool; nothing for Settings or onboarding.
+                source.toolHeadlineKey()?.let {
+                    Spacer(Modifier.size(4.dp))
+                    Text(
+                        l10n(it),
+                        style = MaterialTheme.typography.bodyLarge,
+                        color = colors.onSurfaceVariant,
+                        textAlign = TextAlign.Center,
+                        maxLines = 2,
+                    )
+                }
                 Spacer(Modifier.size(6.dp))
                 PriceLine(product)
-                Spacer(Modifier.size(28.dp))
-                TimelineStep(R.drawable.ic_sparkle, tl("todayTitle"), tl("todayBody"), last = false)
-                TimelineStep(R.drawable.ic_calendar, tl("laterTitle"), tl("laterBody"), last = false)
-                TimelineStep(R.drawable.ic_replay, tl("phoneTitle"), tl("phoneBody"), last = true)
+                Spacer(Modifier.size(24.dp))
+                Column(verticalArrangement = Arrangement.spacedBy(18.dp)) {
+                    ProRow(R.drawable.ic_sparkle, l10n("proPaywallEveryToolTitle"), l10n("proPaywallEveryToolBody"))
+                    ProRow(R.drawable.ic_check_circle, l10n("proPaywallPayOnceTitle"), l10n("proPaywallPayOnceBody"))
+                    ProRow(R.drawable.ic_replay, l10n("proPaywallNewPhoneTitle"), l10n("proPaywallNewPhoneBodyGoogle"))
+                }
                 Spacer(Modifier.size(12.dp))
                 TextButton(onClick = { showAll = true }, modifier = Modifier.heightIn(min = 48.dp)) {
-                    Text(tl("seeAll"))
+                    Text(l10n("proPaywallSeeAllTools"))
                     Spacer(Modifier.size(4.dp))
                     Icon(painterResource(R.drawable.ic_chevron_right), null, modifier = Modifier.size(18.dp))
                 }
@@ -374,41 +375,51 @@ private fun ProStageCard(stage: String, tools: List<PatternsTool>) {
 @Composable
 private fun pw(key: String) = l10n("onboardingPaywallText", "key" to key)
 
-@Composable
-private fun tl(key: String) = l10n("proPaywallTimelineText", "key" to key)
 
-/** "₹500.00 · one time", or the loading or error text in its place. */
+/**
+ * "₹500.00 · one time" in gold. While the price loads, a pale bar holds the same line height so
+ * the page doesn't move; if it can't load, the store's error text takes its place.
+ */
 @Composable
 private fun PriceLine(product: Product) {
     val colors = MaterialTheme.colorScheme
-    val (text, color) = when (product) {
-        Product.Loading -> pw("loading") to colors.onSurfaceVariant
-        is Product.Ready -> l10n("proPaywallOneTimePrice", "price" to product.price) to colors.primary
-        is Product.Error -> l10n(product.key) to colors.onSurfaceVariant
+    val style = MaterialTheme.typography.titleMedium
+    when (product) {
+        Product.Loading -> {
+            val label = l10n("proPaywallLoadingLabel")
+            Box(contentAlignment = Alignment.Center, modifier = Modifier.semantics { contentDescription = label }) {
+                Text(" ", style = style)
+                Box(Modifier.size(width = 148.dp, height = 14.dp).clip(RoundedCornerShape(7.dp)).background(colors.onSurface.copy(alpha = 0.08f)))
+            }
+        }
+        is Product.Ready -> Text(
+            l10n("proPaywallOneTimePrice", "price" to product.price),
+            style = style,
+            fontWeight = FontWeight.SemiBold,
+            color = colors.primary,
+            textAlign = TextAlign.Center,
+            modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+        )
+        is Product.Error -> Text(
+            l10n(product.key),
+            style = MaterialTheme.typography.bodyMedium,
+            color = colors.onSurfaceVariant,
+            textAlign = TextAlign.Center,
+            modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+        )
     }
-    Text(
-        text,
-        style = if (product is Product.Ready) MaterialTheme.typography.titleMedium else MaterialTheme.typography.bodyMedium,
-        fontWeight = if (product is Product.Ready) FontWeight.SemiBold else FontWeight.Normal,
-        color = color,
-        textAlign = TextAlign.Center,
-        modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
-    )
 }
 
-/** One step of "what paying once means": a gold dot with an icon, joined to the next by a line. */
+/** A gold circle icon, a bold title and one grey line; read by screen readers as one item. */
 @Composable
-private fun TimelineStep(@DrawableRes icon: Int, title: String, body: String, last: Boolean) {
+private fun ProRow(@DrawableRes icon: Int, title: String, body: String) {
     val colors = MaterialTheme.colorScheme
-    Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min).semantics(mergeDescendants = true) {}) {
-        Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            Box(Modifier.size(36.dp).clip(CircleShape).background(colors.primary), contentAlignment = Alignment.Center) {
-                Icon(painterResource(icon), null, tint = colors.onPrimary, modifier = Modifier.size(18.dp))
-            }
-            if (!last) Box(Modifier.width(2.dp).weight(1f).background(colors.primary.copy(alpha = 0.3f)))
+    Row(Modifier.fillMaxWidth().semantics(mergeDescendants = true) {}) {
+        Box(Modifier.size(36.dp).clip(CircleShape).background(colors.primary), contentAlignment = Alignment.Center) {
+            Icon(painterResource(icon), null, tint = colors.onPrimary, modifier = Modifier.size(18.dp))
         }
         Spacer(Modifier.size(14.dp))
-        Column(Modifier.padding(top = 6.dp, bottom = if (last) 0.dp else 22.dp)) {
+        Column(Modifier.padding(top = 1.dp)) {
             Text(title, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold, color = colors.onSurface)
             Spacer(Modifier.size(2.dp))
             Text(body, style = MaterialTheme.typography.bodyMedium, color = colors.onSurfaceVariant)

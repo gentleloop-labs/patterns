@@ -1202,6 +1202,14 @@
   "onboardingPreviewLabel": "{tool}の例", "@onboardingPreviewLabel": {"placeholders": {"tool": {"type": "String"}}},
   "onboardingPaywallBuy": "{price}でProを解除", "@onboardingPaywallBuy": {"placeholders": {"price": {"type": "String"}}},
   "onboardingPreviewText": "{key, select, delayTask{鍵をもう一度確認する前に待つ} delayTimer{5分待つ} delayNote{衝動に気づきましょう。まだ行動しなくて大丈夫です。} erpPlan{送ったメールをそのままにする} erpStep1{読み返したい衝動に気づく} erpStep2{確認せずに2分待つ} erpStep3{衝動の強さを評価する} hierarchyTitle{共用の場所に触れる} hierarchyStep1{ドアノブに触れる} hierarchyStep2{公共の蛇口を使う} hierarchyStep3{手を洗い直さずに軽食を食べる} preventionUrge{安心させてほしいと頼みたい衝動} preventionInstead{代わりにしたこと：気づいて、そのまま夕食を続けた} preventionChip{反応を控えた} uncertaintyPrompt{コンロは消えているかもしれないし、そうでないかもしれない。} uncertaintyAction{「かもしれない」をそのままにする} reflectionExpected{予想していたこと} reflectionExpectedText{一晩じゅう不安が続くと思っていた。} reflectionHappened{実際に起きたこと} reflectionHappenedText{不安はピークに達し、20分ほどで和らいだ。} programWeek{1週目} programTitle{ERPを始める} programItem1{悪循環のしくみを知る} programItem2{最初の段階表をつくる} programItem3{短い練習を試す} activityDays{練習した日} activitySessions{セッション} activityWeek{今週} other{}}", "@onboardingPreviewText": {"placeholders": {"key": {"type": "String"}}},
-  "proPaywallTimelineText": "{key, select, headline{すべてのツールを、一度の購入で} todayTitle{今日} todayBody{すべてのProツールが使えるようになります：曝露の階段、衝動サーフィン、プログラムなど。} laterTitle{その後の毎月} laterBody{支払いはありません。サブスクリプションも自動更新もありません。} phoneTitle{新しい端末では} phoneBody{同じアカウントで、Proを無料で復元できます。} seeAll{すべてのProツールを見る} other{}}",
-  "proPaywallOneTimePrice": "{price}・買い切り"
+  "proPaywallOneTimePrice": "{price}・買い切り",
+  "proPaywallHeroTitle": "すべてのツールを、一度の購入で",
+  "proPaywallEveryToolTitle": "すべてのProツール",
+  "proPaywallEveryToolBody": "曝露の階段、衝動サーフィン、プログラムなど。",
+  "proPaywallPayOnceTitle": "支払いは一度だけ",
+  "proPaywallPayOnceBody": "サブスクリプションも自動更新もなく、追加の支払いもありません。",
+  "proPaywallNewPhoneTitle": "新しい端末では",
+  "proPaywallNewPhoneBodyApple": "同じApple Accountで、Proを無料で復元できます。",
+  "proPaywallNewPhoneBodyGoogle": "同じGoogleアカウントで、Proを無料で復元できます。",
+  "proPaywallSeeAllTools": "すべてのProツールを見る"
 }
