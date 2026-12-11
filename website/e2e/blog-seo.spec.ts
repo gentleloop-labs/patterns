@@ -194,6 +194,21 @@ const newArticles = [
     slug: 'what-patterns-can-show-beyond-one-difficult-day',
     title: 'What Patterns Can Show You Beyond One Difficult Day',
     contextualLink: '/blog/track-ocd-progress-without-every-thought'
+  },
+  {
+    slug: 'when-a-routine-becomes-an-ocd-rule',
+    title: 'When a Helpful Routine Starts Feeling Like an OCD Rule',
+    contextualLink: '/blog/just-right-ocd'
+  },
+  {
+    slug: 'ocd-feeling-behind-everyone-else',
+    title: 'When OCD Makes You Feel Behind Everyone Else',
+    contextualLink: '/blog/why-ocd-makes-simple-tasks-take-so-long'
+  },
+  {
+    slug: 'ocd-and-texting',
+    title: 'OCD and Texting: When One Message Takes Too Long',
+    contextualLink: '/blog/mental-review-ocd'
   }
 ];
 
