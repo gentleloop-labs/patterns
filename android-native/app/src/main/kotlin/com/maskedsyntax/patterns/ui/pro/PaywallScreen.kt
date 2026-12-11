@@ -1,5 +1,19 @@
 package com.maskedsyntax.patterns.ui.pro
 
+import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.material3.ExperimentalMaterial3Api
+import com.maskedsyntax.patterns.ui.components.ContourArt
+import androidx.compose.material3.rememberModalBottomSheetState
+import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.background
+import androidx.annotation.DrawableRes
 import com.maskedsyntax.patterns.ui.onboarding.conversation.icon
 import com.maskedsyntax.patterns.ui.onboarding.conversation.IconBadge
 import androidx.compose.material3.HorizontalDivider
@@ -109,6 +123,7 @@ private sealed interface Product {
  * Flutter's `PaywallSheet` on mobile: the entry point's headline and benefits, "Already
  * bought Pro?" with Restore above the price, then the store's price. Closing is always one tap.
  */
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun PaywallScreen(container: AppContainer, source: ProEntryPoint, onClose: () -> Unit) {
     val gateway = container.purchases
@@ -172,8 +187,11 @@ fun PaywallScreen(container: AppContainer, source: ProEntryPoint, onClose: () ->
     }
 
     val colors = MaterialTheme.colorScheme
+    var showAll by rememberSaveable { mutableStateOf(false) }
     Scaffold(
         containerColor = colors.background,
+        // The gold band runs under the status bar; the bottom bar pads for the navigation bar.
+        contentWindowInsets = WindowInsets(0),
         bottomBar = {
             Surface(color = colors.background, tonalElevation = 0.dp) {
                 Column(
@@ -217,59 +235,79 @@ fun PaywallScreen(container: AppContainer, source: ProEntryPoint, onClose: () ->
             }
         },
     ) { padding ->
-        Box(Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.TopCenter) {
+        Column(Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState())) {
+            Box(
+                Modifier
+                    .fillMaxWidth()
+                    .background(colors.primaryContainer.copy(alpha = 0.6f))
+                    .statusBarsPadding()
+                    .height(188.dp)
+                    .clipToBounds(),
+            ) {
+                ContourArt(
+                    colors.primary.copy(alpha = 0.16f),
+                    Modifier.align(Alignment.Center).offset(x = 96.dp, y = 8.dp).size(240.dp),
+                )
+                IconButton(onClick = onClose, modifier = Modifier.align(Alignment.TopStart).padding(start = 4.dp, top = 4.dp)) {
+                    Icon(painterResource(R.drawable.ic_close), contentDescription = l10n("closeAction"))
+                }
+                DoodleMascot(DoodlePose.Heart, 96.dp, Modifier.align(Alignment.BottomCenter).padding(bottom = 18.dp))
+            }
             Column(
                 Modifier
+                    .align(Alignment.CenterHorizontally)
                     .widthIn(max = ContentMaxWidth)
                     .fillMaxWidth()
-                    .verticalScroll(rememberScrollState())
                     .padding(horizontal = screenMargin())
-                    .padding(bottom = 16.dp),
+                    .padding(top = 24.dp, bottom = 8.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
-                Box(Modifier.fillMaxWidth()) {
-                    IconButton(onClick = onClose, modifier = Modifier.padding(top = 4.dp).offset(x = (-12).dp)) {
-                        Icon(painterResource(R.drawable.ic_close), contentDescription = l10n("closeAction"))
-                    }
-                }
-                DoodleMascot(DoodlePose.Heart, 88.dp)
-                Spacer(Modifier.size(16.dp))
                 Text(
-                    l10n("proPaywallTitle"),
-                    style = MaterialTheme.typography.headlineMedium,
+                    tl("headline"),
+                    style = MaterialTheme.typography.headlineSmall,
                     fontWeight = FontWeight.Bold,
                     color = colors.onSurface,
                     textAlign = TextAlign.Center,
                     modifier = Modifier.semantics { heading() },
                 )
                 Spacer(Modifier.size(6.dp))
-                Text(
-                    l10n(source.headlineKey()),
-                    style = MaterialTheme.typography.bodyLarge,
-                    color = colors.onSurfaceVariant,
-                    textAlign = TextAlign.Center,
-                )
-                Spacer(Modifier.size(20.dp))
-                PriceCard(product)
-                Spacer(Modifier.size(24.dp))
+                PriceLine(product)
+                Spacer(Modifier.size(28.dp))
+                TimelineStep(R.drawable.ic_sparkle, tl("todayTitle"), tl("todayBody"), last = false)
+                TimelineStep(R.drawable.ic_calendar, tl("laterTitle"), tl("laterBody"), last = false)
+                TimelineStep(R.drawable.ic_replay, tl("phoneTitle"), tl("phoneBody"), last = true)
+                Spacer(Modifier.size(12.dp))
+                TextButton(onClick = { showAll = true }, modifier = Modifier.heightIn(min = 48.dp)) {
+                    Text(tl("seeAll"))
+                    Spacer(Modifier.size(4.dp))
+                    Icon(painterResource(R.drawable.ic_chevron_right), null, modifier = Modifier.size(18.dp))
+                }
+            }
+        }
+    }
+
+    if (showAll) {
+        ModalBottomSheet(
+            onDismissRequest = { showAll = false },
+            sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
+            containerColor = colors.background,
+        ) {
+            Column(
+                Modifier
+                    .verticalScroll(rememberScrollState())
+                    .padding(horizontal = screenMargin())
+                    .padding(bottom = 24.dp),
+                verticalArrangement = Arrangement.spacedBy(18.dp),
+            ) {
                 Text(
                     pw("everything"),
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.SemiBold,
+                    style = MaterialTheme.typography.titleLarge,
+                    fontWeight = FontWeight.Bold,
                     color = colors.onSurface,
-                    modifier = Modifier.fillMaxWidth().semantics { heading() },
+                    modifier = Modifier.semantics { heading() },
                 )
-                Spacer(Modifier.size(12.dp))
-                Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(18.dp)) {
-                    for ((stage, stageTools) in ProStages) ProStageCard(stage, stageTools)
-                }
-                Spacer(Modifier.size(16.dp))
-                Text(
-                    pw("freeStaysFree"),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = colors.onSurfaceVariant,
-                    modifier = Modifier.fillMaxWidth(),
-                )
+                for ((stage, stageTools) in ProStages) ProStageCard(stage, stageTools)
+                Text(pw("freeStaysFree"), style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
             }
         }
     }
@@ -336,44 +374,44 @@ private fun ProStageCard(stage: String, tools: List<PatternsTool>) {
 @Composable
 private fun pw(key: String) = l10n("onboardingPaywallText", "key" to key)
 
-/** The price, large, and what kind of purchase it is. */
 @Composable
-private fun PriceCard(product: Product) {
+private fun tl(key: String) = l10n("proPaywallTimelineText", "key" to key)
+
+/** "₹500.00 · one time", or the loading or error text in its place. */
+@Composable
+private fun PriceLine(product: Product) {
     val colors = MaterialTheme.colorScheme
-    Surface(
-        shape = RoundedCornerShape(20.dp),
-        color = colors.primaryContainer.copy(alpha = 0.45f),
-        modifier = Modifier.fillMaxWidth(),
-    ) {
-        Column(
-            Modifier.padding(horizontal = 16.dp, vertical = 18.dp).semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite },
-            horizontalAlignment = Alignment.CenterHorizontally,
-        ) {
-            when (product) {
-                Product.Loading -> {
-                    val label = l10n("proPaywallLoadingLabel")
-                    CircularProgressIndicator(Modifier.size(28.dp).semantics { contentDescription = label }, strokeWidth = 3.dp)
-                }
-                is Product.Ready -> Text(
-                    product.price,
-                    style = MaterialTheme.typography.displaySmall,
-                    fontWeight = FontWeight.Bold,
-                    color = colors.onSurface,
-                )
-                is Product.Error -> Text(
-                    l10n(product.key),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = colors.onSurface,
-                    textAlign = TextAlign.Center,
-                )
+    val (text, color) = when (product) {
+        Product.Loading -> pw("loading") to colors.onSurfaceVariant
+        is Product.Ready -> l10n("proPaywallOneTimePrice", "price" to product.price) to colors.primary
+        is Product.Error -> l10n(product.key) to colors.onSurfaceVariant
+    }
+    Text(
+        text,
+        style = if (product is Product.Ready) MaterialTheme.typography.titleMedium else MaterialTheme.typography.bodyMedium,
+        fontWeight = if (product is Product.Ready) FontWeight.SemiBold else FontWeight.Normal,
+        color = color,
+        textAlign = TextAlign.Center,
+        modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+    )
+}
+
+/** One step of "what paying once means": a gold dot with an icon, joined to the next by a line. */
+@Composable
+private fun TimelineStep(@DrawableRes icon: Int, title: String, body: String, last: Boolean) {
+    val colors = MaterialTheme.colorScheme
+    Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min).semantics(mergeDescendants = true) {}) {
+        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            Box(Modifier.size(36.dp).clip(CircleShape).background(colors.primary), contentAlignment = Alignment.Center) {
+                Icon(painterResource(icon), null, tint = colors.onPrimary, modifier = Modifier.size(18.dp))
             }
-            Spacer(Modifier.size(6.dp))
-            Text(
-                pw("oneTime"),
-                style = MaterialTheme.typography.bodyMedium,
-                color = colors.onSurfaceVariant,
-                textAlign = TextAlign.Center,
-            )
+            if (!last) Box(Modifier.width(2.dp).weight(1f).background(colors.primary.copy(alpha = 0.3f)))
+        }
+        Spacer(Modifier.size(14.dp))
+        Column(Modifier.padding(top = 6.dp, bottom = if (last) 0.dp else 22.dp)) {
+            Text(title, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold, color = colors.onSurface)
+            Spacer(Modifier.size(2.dp))
+            Text(body, style = MaterialTheme.typography.bodyMedium, color = colors.onSurfaceVariant)
         }
     }
 }
