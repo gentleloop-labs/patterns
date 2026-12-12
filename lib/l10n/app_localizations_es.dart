@@ -679,7 +679,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get onboardingPrivacy =>
-      'Tus datos relacionados con el TOC permanecen en este dispositivo. Sin cuenta. Sin sincronización en la nube.';
+      'Tus datos relacionados con el TOC se guardan en tu dispositivo. Sin cuenta. Nada se sincroniza con nuestros servidores.';
 
   @override
   String get getStartedAction => 'Comenzar';
@@ -802,7 +802,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get whatsNewNotificationNote =>
-      'Tus entradas se conservan tal como las escribiste. El idioma y los análisis sin presión permanecen en este dispositivo y no se incluyen en analíticas ni copias de seguridad.';
+      'Tus entradas se conservan tal como las escribiste. El idioma y los análisis sin presión permanecen en este dispositivo y no se incluyen en analíticas ni en copias de seguridad exportadas.';
 
   @override
   String get formatBold => 'Negrita';
@@ -839,7 +839,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get privacyLocalContent =>
-      'Las entradas del diario, los eventos relacionados con el TOC, los niveles de malestar, las reflexiones y las preferencias se guardan localmente en este dispositivo.';
+      'Las entradas del diario, los eventos relacionados con el TOC, los niveles de malestar, las reflexiones y las preferencias se guardan localmente en este dispositivo. Si la copia de seguridad de tu teléfono (Google o iCloud) está activada, puede incluirlos. Esas copias las gestiona Google o Apple, no Patterns.';
 
   @override
   String get privacyPurchases =>

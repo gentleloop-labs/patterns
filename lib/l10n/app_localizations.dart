@@ -1202,7 +1202,7 @@ abstract class AppLocalizations {
   /// Onboarding copy for onboarding privacy. Use warm, direct self-help language without reassurance, diagnosis, treatment claims, or pressure.
   ///
   /// In en, this message translates to:
-  /// **'Your OCD data stays on this device. No account. No cloud sync.'**
+  /// **'Your OCD data is stored on your device. No account. Nothing syncs to our servers.'**
   String get onboardingPrivacy;
 
   /// Accessible action label for get started action.
@@ -1418,7 +1418,7 @@ abstract class AppLocalizations {
   /// Patterns 1.10 in-app announcement copy for whats new notification note. Mention only implemented behavior and preserve the local-data and review gates.
   ///
   /// In en, this message translates to:
-  /// **'Your entries stay as written. Language and Calm Insights choices stay on this device and are not included in analytics or backups.'**
+  /// **'Your entries stay as written. Language and Calm Insights choices stay on this device and are not included in analytics or exported backups.'**
   String get whatsNewNotificationNote;
 
   /// Accessibility label for the journal editor bold formatting toggle.
@@ -1478,7 +1478,7 @@ abstract class AppLocalizations {
   /// Explains which personal content and preferences remain local.
   ///
   /// In en, this message translates to:
-  /// **'Journal entries, OCD events, distress ratings, reflections, and app preferences are stored locally on this device.'**
+  /// **'Journal entries, OCD events, distress ratings, reflections, and app preferences are stored locally on this device. If your phone’s backup (Google or iCloud) is on, it may include them. Those backups are handled by Google or Apple, not Patterns.'**
   String get privacyLocalContent;
 
   /// Explains the privacy boundary for StoreKit or platform-store purchases.

@@ -368,7 +368,7 @@ extension Strings {
     var onboardingHeadline: String { string("onboardingHeadline") }
     /// Log the intrusive thought, delay the compulsion, and practise responding differently, one small step at a t...
     var onboardingIntroduction: String { string("onboardingIntroduction") }
-    /// Your OCD data stays on this device. No account. No cloud sync.
+    /// Your OCD data is stored on your device. No account. Nothing syncs to our servers.
     var onboardingPrivacy: String { string("onboardingPrivacy") }
     /// Get started
     var getStartedAction: String { string("getStartedAction") }

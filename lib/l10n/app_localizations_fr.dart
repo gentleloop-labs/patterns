@@ -682,7 +682,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get onboardingPrivacy =>
-      'Vos données liées au TOC restent sur cet appareil. Aucun compte. Aucune synchronisation cloud.';
+      'Vos données liées au TOC sont stockées sur votre appareil. Aucun compte. Rien n’est synchronisé avec nos serveurs.';
 
   @override
   String get getStartedAction => 'Commencer';
@@ -809,7 +809,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get whatsNewNotificationNote =>
-      'Vos entrées restent inchangées. La langue et les Analyses sans pression restent sur cet appareil et ne figurent ni dans les analyses ni dans les sauvegardes.';
+      'Vos entrées restent inchangées. La langue et les Analyses sans pression restent sur cet appareil et ne figurent ni dans les analyses ni dans les sauvegardes exportées.';
 
   @override
   String get formatBold => 'Gras';
@@ -846,7 +846,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get privacyLocalContent =>
-      'Les entrées de journal, les événements liés au TOC, les niveaux de détresse, les réflexions et les préférences sont stockés localement sur cet appareil.';
+      'Les entrées de journal, les événements liés au TOC, les niveaux de détresse, les réflexions et les préférences sont stockés localement sur cet appareil. Si la sauvegarde de votre téléphone (Google ou iCloud) est activée, elle peut les inclure. Ces sauvegardes sont gérées par Google ou Apple, pas par Patterns.';
 
   @override
   String get privacyPurchases =>

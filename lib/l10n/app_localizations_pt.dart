@@ -679,7 +679,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get onboardingPrivacy =>
-      'Seus dados de TOC ficam neste dispositivo. Sem conta. Sem sincronização na nuvem.';
+      'Seus dados de TOC ficam armazenados no seu dispositivo. Sem conta. Nada é sincronizado com nossos servidores.';
 
   @override
   String get getStartedAction => 'Começar';
@@ -802,7 +802,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get whatsNewNotificationNote =>
-      'Seus registros permanecem como foram escritos. Idioma e Análises tranquilas ficam neste dispositivo e não são incluídos em análises nem backups.';
+      'Seus registros permanecem como foram escritos. Idioma e Análises tranquilas ficam neste dispositivo e não são incluídos em análises nem em backups exportados.';
 
   @override
   String get formatBold => 'Negrito';
@@ -839,7 +839,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get privacyLocalContent =>
-      'Registros do diário, eventos de TOC, níveis de desconforto, reflexões e preferências ficam armazenados localmente neste dispositivo.';
+      'Registros do diário, eventos de TOC, níveis de desconforto, reflexões e preferências ficam armazenados localmente neste dispositivo. Se o backup do seu celular (Google ou iCloud) estiver ativado, ele pode incluí-los. Esses backups são gerenciados pelo Google ou pela Apple, não pelo Patterns.';
 
   @override
   String get privacyPurchases =>
@@ -4864,7 +4864,7 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get onboardingPrivacy =>
-      'Seus dados de TOC ficam neste dispositivo. Sem conta. Sem sincronização na nuvem.';
+      'Seus dados de TOC ficam armazenados no seu dispositivo. Sem conta. Nada é sincronizado com nossos servidores.';
 
   @override
   String get getStartedAction => 'Começar';
@@ -4988,7 +4988,7 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get whatsNewNotificationNote =>
-      'Seus registros permanecem como foram escritos. Idioma e Análises tranquilas ficam neste dispositivo e não são incluídos em análises nem backups.';
+      'Seus registros permanecem como foram escritos. Idioma e Análises tranquilas ficam neste dispositivo e não são incluídos em análises nem em backups exportados.';
 
   @override
   String get formatBold => 'Negrito';
@@ -5025,7 +5025,7 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get privacyLocalContent =>
-      'Registros do diário, eventos de TOC, níveis de desconforto, reflexões e preferências ficam armazenados localmente neste dispositivo.';
+      'Registros do diário, eventos de TOC, níveis de desconforto, reflexões e preferências ficam armazenados localmente neste dispositivo. Se o backup do seu celular (Google ou iCloud) estiver ativado, ele pode incluí-los. Esses backups são gerenciados pelo Google ou pela Apple, não pelo Patterns.';
 
   @override
   String get privacyPurchases =>

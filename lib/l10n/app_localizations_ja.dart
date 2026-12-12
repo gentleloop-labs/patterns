@@ -594,7 +594,8 @@ class AppLocalizationsJa extends AppLocalizations {
   String get onboardingIntroduction => '侵入思考を記録し、強迫行為を遅らせ、少しずつ別の対応を練習します。';
 
   @override
-  String get onboardingPrivacy => '強迫症に関するデータはこの端末内に保存されます。アカウントもクラウド同期もありません。';
+  String get onboardingPrivacy =>
+      '強迫症に関するデータはお使いの端末に保存されます。アカウントは不要で、当社のサーバーと同期されることもありません。';
 
   @override
   String get getStartedAction => '始める';
@@ -711,7 +712,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get whatsNewNotificationNote =>
-      '入力内容はそのまま保持されます。言語と穏やかな分析の設定は端末内だけに保存され、分析やバックアップには含まれません。';
+      '入力内容はそのまま保持されます。言語と穏やかな分析の設定は端末内だけに保存され、分析やエクスポートしたバックアップには含まれません。';
 
   @override
   String get formatBold => '太字';
@@ -745,7 +746,8 @@ class AppLocalizationsJa extends AppLocalizations {
   String get privacySafetyTitle => 'プライバシーと安全';
 
   @override
-  String get privacyLocalContent => '日記、強迫症の記録、苦痛度、振り返り、アプリ設定はこの端末内に保存されます。';
+  String get privacyLocalContent =>
+      '日記、強迫症の記録、苦痛度、振り返り、アプリ設定はこの端末内に保存されます。端末のバックアップ（GoogleまたはiCloud）がオンの場合は、これらが含まれることがあります。このバックアップはPatternsではなく、GoogleまたはAppleが管理します。';
 
   @override
   String get privacyPurchases =>

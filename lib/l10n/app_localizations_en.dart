@@ -676,7 +676,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get onboardingPrivacy =>
-      'Your OCD data stays on this device. No account. No cloud sync.';
+      'Your OCD data is stored on your device. No account. Nothing syncs to our servers.';
 
   @override
   String get getStartedAction => 'Get started';
@@ -801,7 +801,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get whatsNewNotificationNote =>
-      'Your entries stay as written. Language and Calm Insights choices stay on this device and are not included in analytics or backups.';
+      'Your entries stay as written. Language and Calm Insights choices stay on this device and are not included in analytics or exported backups.';
 
   @override
   String get formatBold => 'Bold';
@@ -838,7 +838,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get privacyLocalContent =>
-      'Journal entries, OCD events, distress ratings, reflections, and app preferences are stored locally on this device.';
+      'Journal entries, OCD events, distress ratings, reflections, and app preferences are stored locally on this device. If your phone’s backup (Google or iCloud) is on, it may include them. Those backups are handled by Google or Apple, not Patterns.';
 
   @override
   String get privacyPurchases =>

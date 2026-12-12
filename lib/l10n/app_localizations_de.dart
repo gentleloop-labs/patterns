@@ -680,7 +680,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get onboardingPrivacy =>
-      'Ihre Daten zur Zwangsstörung bleiben auf diesem Gerät. Kein Konto. Keine Cloud-Synchronisierung.';
+      'Ihre Daten zur Zwangsstörung werden auf Ihrem Gerät gespeichert. Kein Konto. Nichts wird mit unseren Servern synchronisiert.';
 
   @override
   String get getStartedAction => 'Loslegen';
@@ -807,7 +807,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get whatsNewNotificationNote =>
-      'Ihre Einträge bleiben unverändert. Sprache und Sachliche Einblicke bleiben auf diesem Gerät und werden weder in Analysen noch in Sicherungen aufgenommen.';
+      'Ihre Einträge bleiben unverändert. Sprache und Sachliche Einblicke bleiben auf diesem Gerät und werden weder in Analysen noch in exportierte Sicherungen aufgenommen.';
 
   @override
   String get formatBold => 'Fett';
@@ -844,7 +844,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get privacyLocalContent =>
-      'Tagebucheinträge, Zwangsmomente, Belastungswerte, Reflexionen und App-Einstellungen werden lokal auf diesem Gerät gespeichert.';
+      'Tagebucheinträge, Zwangsmomente, Belastungswerte, Reflexionen und App-Einstellungen werden lokal auf diesem Gerät gespeichert. Wenn die Sicherung Ihres Telefons (Google oder iCloud) aktiviert ist, kann sie diese Daten enthalten. Diese Sicherungen verwaltet Google oder Apple, nicht Patterns.';
 
   @override
   String get privacyPurchases =>
