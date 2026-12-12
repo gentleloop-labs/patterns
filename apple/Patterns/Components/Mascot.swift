@@ -1,9 +1,9 @@
 import SwiftUI
 
-/// The Doodle poses shipped so far. Only the paywall's pose is in this
-/// release; the rest arrive with the full Doodle branding.
+/// The nine Doodle poses, cut from the approved pose sheets by
+/// `apple/scripts/extract-mascots.swift`.
 enum MascotPose: String, CaseIterable, Sendable {
-    case holdingHeart
+    case neutral, waving, walking, journaling, waiting, thinking, holdingHeart, celebrating, resting
 
     /// `Mascot<Pose>` in the asset catalog. Each image set holds the charcoal
     /// Doodle as Any and the cream Doodle as Dark.

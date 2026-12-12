@@ -110,8 +110,17 @@ struct JournalScreen: View {
                     ContentUnavailableView(strings.journalNoMatchesTitle, systemImage: "magnifyingglass",
                                            description: Text(strings.journalNoMatchesBody(query: query)))
                 } else {
-                    ContentUnavailableView(strings.journalEmptyTitle, systemImage: "book",
-                                           description: Text(strings.journalEmptyBody))
+                    ContentUnavailableView {
+                        // The mascot stays its own (hidden) element, so the
+                        // title is measured on the plain background.
+                        VStack(spacing: 12) {
+                            MascotView(.journaling, height: 120)
+                            Text(strings.journalEmptyTitle)
+                                .font(.title2.bold())
+                        }
+                    } description: {
+                        Text(strings.journalEmptyBody)
+                    }
                         .padding(.top, 160)
                 }
             }
