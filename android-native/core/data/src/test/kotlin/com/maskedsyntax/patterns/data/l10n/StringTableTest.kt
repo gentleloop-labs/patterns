@@ -15,6 +15,13 @@ import java.io.File
 /** Every message in every language against what Flutter rendered (apple/Fixtures/flutter/l10n.json). */
 class StringTableTest {
 
+    /**
+     * Messages reworded on purpose after the Flutter recording (the 2026-12 privacy wording about
+     * phone backups). Flutter never rendered the new text, so they're left out of the comparison;
+     * [everyArbMessageParses] still checks them.
+     */
+    private val rewordedSinceFlutter = setOf("onboardingPrivacy", "privacyLocalContent", "whatsNewNotificationNote")
+
     private val arbDir = File(System.getProperty("arbDir"))
     private fun table(locale: String) = StringTable.load(locale) { File(arbDir, it).inputStream() }
 
@@ -28,6 +35,7 @@ class StringTableTest {
             val o = c.jsonObject
             val locale = o.getValue("locale").jsonPrimitive.content
             val key = o.getValue("key").jsonPrimitive.content
+            if (key in rewordedSinceFlutter) continue
             val args = (o.getValue("args") as JsonObject).mapValues { (_, v) ->
                 val p = v.jsonPrimitive
                 if (p.isString) p.content else p.long
@@ -59,7 +67,7 @@ class StringTableTest {
 
     @Test fun everyLanguageHasEveryEnglishKey() {
         val english = table("en").keys
-        assertEquals(735, english.size)
+        assertEquals(745, english.size)
         for (locale in LocaleResolver.SUPPORTED) assertEquals(locale, english, table(locale).keys)
     }
 

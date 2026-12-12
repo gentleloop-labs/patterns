@@ -62,6 +62,10 @@ android {
     testOptions.unitTests.all {
         it.systemProperty("fixturesDir", rootProject.file("../apple/Fixtures/flutter").absolutePath)
         it.systemProperty("arbDir", rootProject.file("../lib/l10n").absolutePath)
+        // The tests read these folders through system properties, which Gradle can't see; declare
+        // them so a changed translation or fixture reruns the tests instead of reusing old results.
+        it.inputs.files(rootProject.fileTree("../lib/l10n") { include("*.arb") }).withPropertyName("arbFiles")
+        it.inputs.dir(rootProject.file("../apple/Fixtures/flutter")).withPropertyName("flutterFixtures")
         // scripts/compat-check.sh: -PwriteAndroidOut writes files for Flutter to read back.
         it.systemProperty("androidOutDir", rootProject.file("../apple/Fixtures/android-out").absolutePath)
         it.systemProperty("writeAndroidOut", providers.gradleProperty("writeAndroidOut").isPresent.toString())
