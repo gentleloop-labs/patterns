@@ -34,7 +34,8 @@ private struct PromiseView: View {
         let strings = model.strings
         ScrollView {
             VStack(spacing: 0) {
-                MascotView(.waving, height: 172)
+                // 405px art stays sharp up to about 135pt on @3x screens.
+                MascotView(.waving, height: 120)
                     .padding(.top, 36)
                 Text(strings.onboardingHeadline)
                     .font(.custom(AppFont.display, size: 34, relativeTo: .largeTitle).weight(.semibold))

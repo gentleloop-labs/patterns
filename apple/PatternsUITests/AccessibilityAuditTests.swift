@@ -94,11 +94,16 @@ final class AccessibilityAuditTests: XCTestCase {
         //   headers and segmented controls cap their size by design (the
         //   bars offer the Large Content Viewer instead).
         // - Findings the audit cannot tie to an element.
+        // - The system keyboard and its suggestion bar (unlabelled cells
+        //   that iOS draws, not Patterns).
         let window = app.windows.firstMatch.frame
         let tabBar = app.tabBars.firstMatch
         let bottomEdge = tabBar.exists ? tabBar.frame.minY - 110 : window.maxY - 170
         let navBar = app.navigationBars.firstMatch
         let topEdge = navBar.exists ? navBar.frame.maxY : window.minY
+        let keyboard = app.keyboards.firstMatch
+        // The suggestion bar sits just above the keys.
+        let keyboardTop = keyboard.exists ? keyboard.frame.minY - 50 : .greatestFiniteMagnitude
         do {
             try app.performAccessibilityAudit(for: .all) { [self] issue in
                 let element = issue.element
@@ -106,7 +111,7 @@ final class AccessibilityAuditTests: XCTestCase {
                 let rect = element?.frame
                 let frame = rect.map { "\(Int($0.minX)),\(Int($0.minY)) \(Int($0.width))x\(Int($0.height))" } ?? "-"
                 let line = "\(pass)|\(screen)|\(Self.name(issue.auditType))|\(issue.compactDescription)|\(label)|\(frame)"
-                var note = rect == nil
+                var note = rect == nil || rect.map { $0.minY >= keyboardTop } == true
                 if let r = rect, issue.auditType == .contrast || issue.auditType == .textClipped {
                     note = note || r.maxY > bottomEdge || r.minY < topEdge
                         || r.minX < window.minX + 8 || r.maxX > window.maxX - 8

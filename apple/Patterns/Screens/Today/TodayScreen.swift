@@ -9,6 +9,7 @@ import SwiftUI
 struct TodayScreen: View {
     @Environment(AppModel.self) private var model
     @Environment(AppNavigation.self) private var navigation
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     @State private var snapshot: Loadable<ActivitySnapshot> = .loading
     /// Bumped when the Pro card is hidden, so the body re-reads the pref.
@@ -57,13 +58,30 @@ struct TodayScreen: View {
 
     // MARK: Layouts
 
-    /// The encouragement line sits above the first card, under the title.
+    /// The encouragement line sits above the first card, under the title,
+    /// with Doodle beside it in a pose for the time of day. With accessibility
+    /// text sizes the line needs the whole width, so Doodle steps aside.
     private var encouragement: some View {
-        Text(model.strings.todayEncouragement)
-            .font(.subheadline)
-            .foregroundStyle(AppColors.textSecondary)
-            .textCase(nil)
-            .padding(.leading, -4)
+        HStack(alignment: .center, spacing: 12) {
+            Text(model.strings.todayEncouragement)
+                .font(.subheadline)
+                .foregroundStyle(AppColors.textSecondary)
+                .frame(maxWidth: .infinity, alignment: .leading)
+            if !typeSize.isAccessibilitySize {
+                let pose = greetingPose
+                // The figure, not its transparent canvas, ends on the card's edge.
+                MascotView(pose, height: 84).padding(.trailing, -pose.sideInset(height: 84) - 4)
+            }
+        }
+        .textCase(nil)
+        .padding(.leading, -4)
+    }
+
+    private var greetingPose: MascotPose {
+        let hour = Calendar.current.component(.hour, from: Date())
+        if hour < 12 { return .waving }
+        if hour < 17 { return .neutral }
+        return .resting
     }
 
     @ViewBuilder

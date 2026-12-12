@@ -8,6 +8,26 @@ enum MascotPose: String, CaseIterable, Sendable {
     /// `Mascot<Pose>` in the asset catalog. Each image set holds the charcoal
     /// Doodle as Any and the cream Doodle as Dark.
     var assetName: String { "Mascot" + rawValue.prefix(1).uppercased() + rawValue.dropFirst() }
+
+    /// Empty space on each side of the figure, as a share of the image width
+    /// (the smaller of the light and dark versions; both sides match).
+    var sideSpace: CGFloat {
+        switch self {
+        case .neutral: 0.119
+        case .waving: 0.068
+        case .walking: 0.099
+        case .journaling: 0.105
+        case .waiting: 0.102
+        case .thinking: 0.107
+        case .holdingHeart: 0.107
+        case .celebrating: 0.042
+        case .resting: 0.102
+        }
+    }
+
+    /// How far the visible figure sits inside the image's edge at `height`.
+    /// Pull an edge-aligned Doodle out by this so the figure meets the keyline.
+    func sideInset(height: CGFloat) -> CGFloat { height * MascotView.aspectRatio * sideSpace }
 }
 
 /// The background a mascot sits on, when it differs from the app's

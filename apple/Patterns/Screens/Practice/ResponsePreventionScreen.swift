@@ -53,9 +53,7 @@ struct ResponsePreventionScreen: View {
                     Text(text("loadError")).foregroundStyle(AppColors.textSecondary)
                 case let .loaded(items) where items.isEmpty:
                     VStack(alignment: .leading, spacing: 6) {
-                        Image(systemName: "shield").font(.title2).foregroundStyle(AppColors.accent).accessibilityHidden(true)
-                        Text(text("emptyTitle")).font(.headline).accessibilityAddTraits(.isHeader)
-                        Text(text("emptyBody")).font(.subheadline).foregroundStyle(AppColors.textSecondary)
+                        ToolEmptyHeader(pose: .holdingHeart, title: text("emptyTitle"), message: text("emptyBody"))
                         Button(text("emptyAction")) { logging = true }
                             .buttonStyle(.accentProminent)
                             .buttonBorderShape(.capsule)

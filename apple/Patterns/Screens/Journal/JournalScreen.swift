@@ -114,7 +114,7 @@ struct JournalScreen: View {
                         // The mascot stays its own (hidden) element, so the
                         // title is measured on the plain background.
                         VStack(spacing: 12) {
-                            MascotView(.journaling, height: 120)
+                            MascotView(.journaling, height: 96)
                             Text(strings.journalEmptyTitle)
                                 .font(.title2.bold())
                         }
