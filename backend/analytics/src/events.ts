@@ -23,6 +23,12 @@ export const EVENT_NAMES = [
   "restore_completed",
   "restore_not_found",
   "restore_failed",
+  "onboarding_step_viewed",
+  "onboarding_step_completed",
+  "onboarding_skipped",
+  "onboarding_immediate_access",
+  "onboarding_resumed",
+  "first_tool_launched",
 ] as const;
 
 export type EventName = (typeof EVENT_NAMES)[number];
@@ -56,7 +62,15 @@ export const PRO_CONTEXTS = new Set([
   "uncertainty_training",
   "behavioral_experiments",
   "reflection_journal",
+  "onboarding",
 ]);
+
+/** Logical onboarding steps; the only context onboarding step events may carry. */
+export const ONBOARDING_STEP_CONTEXTS = new Set(
+  Array.from({ length: 11 }, (_, i) => `step_${i + 1}`),
+);
+
+export const CONSENT_CONTEXTS = new Set(["onboarding"]);
 
 const CONTEXTS_BY_EVENT: Readonly<Record<string, ReadonlySet<string>>> = {
   activation_completed: ACTIVATION_CONTEXTS,
@@ -71,6 +85,10 @@ const CONTEXTS_BY_EVENT: Readonly<Record<string, ReadonlySet<string>>> = {
   restore_completed: PRO_CONTEXTS,
   restore_not_found: PRO_CONTEXTS,
   restore_failed: PRO_CONTEXTS,
+  onboarding_step_viewed: ONBOARDING_STEP_CONTEXTS,
+  onboarding_step_completed: ONBOARDING_STEP_CONTEXTS,
+  onboarding_resumed: ONBOARDING_STEP_CONTEXTS,
+  analytics_consent_granted: CONSENT_CONTEXTS,
 };
 
 export function isAllowedContext(name: EventName, context: string): boolean {

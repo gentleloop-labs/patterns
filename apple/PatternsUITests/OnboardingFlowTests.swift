@@ -187,4 +187,25 @@ final class OnboardingFlowTests: XCTestCase {
         sleep(1)
         shot("37 toolkit large")
     }
+
+    /// With sharing turned on at the privacy step, the queue is read after
+    /// this test (see `scripts`): nothing from before consent, step numbers only.
+    /// The endpoint goes nowhere, so events stay queued on the device.
+    func testAnalyticsAfterConsent() throws {
+        app.launchEnvironment["PATTERNS_ANALYTICS_DEV_ENDPOINT"] = "http://127.0.0.1:9"
+        try requireFreshInstall()
+        tap("Get started")
+        tap("I want to practise ERP."); tap("Continue")
+        tap("Skip the questions")
+        tap("Continue")
+        let share = app.switches.firstMatch
+        XCTAssertTrue(share.waitForExistence(timeout: 5))
+        share.tap()
+        tap("Continue")
+        tap("Not now")
+        tap("Go to my space")
+        XCTAssertTrue(app.tabBars.firstMatch.waitForExistence(timeout: 8))
+        sleep(2)
+        app.terminate()
+    }
 }

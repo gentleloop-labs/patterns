@@ -66,6 +66,7 @@ struct ConversationOnboarding: View {
         }
         .background(AppColors.surface.ignoresSafeArea())
         .onAppear(perform: load)
+        .onChange(of: screen) { model.events.onboardingStepViewed(path.stepOf(screen)) }
     }
 
     private var transition: AnyTransition {
@@ -125,10 +126,16 @@ struct ConversationOnboarding: View {
         analytics = model.prefs.string(PreferenceKey.analyticsConsentDecision) == "granted"
         screen = path.resume(progress.screen)
         model.events.onboardingStarted()
+        // A resumed screen is a change from the welcome, which `onChange`
+        // logs as viewed; the welcome itself is logged here.
+        if screen != .welcome { model.events.onboardingResumed(atStep: path.stepOf(screen)) }
+        else { model.events.onboardingStepViewed(1) }
     }
 
     private func go(_ to: OnboardingScreen, in updated: OnboardingPath? = nil) {
         let p = updated ?? path
+        let fromStep = p.stepOf(screen)
+        if p.stepOf(to) > fromStep { model.events.onboardingStepCompleted(fromStep) }
         forward = (p.screens.firstIndex(of: to) ?? 0) >= (p.screens.firstIndex(of: screen) ?? 0)
         progress.screen = to
         withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.3)) { screen = to }
@@ -150,6 +157,7 @@ struct ConversationOnboarding: View {
     }
 
     private func skipAll() {
+        model.events.onboardingSkipped(atStep: path.stepOf(screen))
         skipped = true
         progress.skippedPersonalisation = true
         let updated = OnboardingPath(answers: answers, skippedPersonalisation: true, paywallAvailable: paywallAvailable)
@@ -157,10 +165,20 @@ struct ConversationOnboarding: View {
     }
 
     private func saveConsent() {
-        model.setUsageAnalytics(analytics)
+        model.setUsageAnalyticsFromOnboarding(analytics, skippedPersonalisation: skipped)
     }
 
     private func finish(_ exit: OnboardingExit) {
+        switch exit {
+        case .home, .tool:
+            model.events.onboardingStepCompleted(path.totalSteps)
+            model.events.onboardingCompletedInConversation()
+            if case .tool = exit { model.events.firstToolLaunched() }
+        case .immediateAccess:
+            model.events.onboardingImmediateAccess()
+        case .importData, .support:
+            break
+        }
         // Immediate access completes only once a choice is made there; Back returns here.
         if exit != .immediateAccess { progress.completed = true }
         progress.screen = nil

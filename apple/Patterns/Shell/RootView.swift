@@ -62,7 +62,6 @@ extension RootView {
         switch exit {
         case .home:
             model.completeOnboarding(path: .explore)
-            model.events.onboardingCompleted(path: .explore)
         case .immediateAccess:
             immediateAccess = true
         case .importData:
@@ -78,11 +77,9 @@ extension RootView {
             if let path = tool.firstRunPath {
                 navigation.pendingFirstRun = path
                 model.completeOnboarding(path: path)
-                model.events.onboardingCompleted(path: path)
             } else {
                 navigation.pendingTool = tool
                 model.completeOnboarding(path: .explore)
-                model.events.onboardingCompleted(path: .explore)
             }
         }
     }

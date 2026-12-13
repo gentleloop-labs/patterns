@@ -39,9 +39,13 @@ struct UsageAnalyticsTests {
             "compulsion_delay_completed", "insights_opened", "paywall_viewed", "purchase_started",
             "purchase_completed", "analytics_consent_granted", "activation_completed", "pro_feature_tapped",
             "product_load_result", "purchase_canceled", "purchase_failed", "restore_started", "restore_completed",
-            "restore_not_found", "restore_failed",
+            "restore_not_found", "restore_failed", "onboarding_step_viewed", "onboarding_step_completed",
+            "onboarding_skipped", "onboarding_immediate_access", "onboarding_resumed", "first_tool_launched",
         ])
-        #expect(UsageAnalyticsContext.allCases.count == 21)
+        #expect(UsageAnalyticsContext.allCases.count == 32)
+        #expect(UsageAnalyticsContext.step(1) == .step1)
+        #expect(UsageAnalyticsContext.step(11) == .step11)
+        #expect(UsageAnalyticsContext.step(12) == nil)
         #expect(UsageAnalyticsContext.onboarding.rawValue == "onboarding")
         #expect(UsageAnalyticsContext.implementationIntentions.rawValue == "implementation_intentions")
     }
@@ -230,5 +234,26 @@ struct LocalTelemetryTests {
     ])
     func slug(_ input: String, _ expected: String) {
         #expect(LocalTelemetry.slug(input) == expected)
+    }
+
+    /// The worker rejects names it doesn't know; every name the app can send
+    /// must be in its list (`backend/analytics/src/events.ts`), or the event
+    /// would be dropped server-side without anyone noticing.
+    @Test("every event and context is one the worker accepts")
+    func workerAcceptsEverything() throws {
+        let url = Fixtures.appleDir.deletingLastPathComponent().appendingPathComponent("backend/analytics/src/events.ts")
+        let source = try String(contentsOf: url, encoding: .utf8)
+        let quoted = Set(source.matches(of: /"([a-z0-9_]+)"/).map { String($0.output.1) })
+        for event in UsageAnalyticsEvent.allCases { #expect(quoted.contains(event.rawValue), "worker lacks \(event.rawValue)") }
+        // The worker builds `step_1`...`step_N` from `Array.from({ length: N }, ...)`.
+        let steps = source.firstMatch(of: /length: (\d+) \}, \(_, i\) => `step_\$\{i \+ 1\}`/).flatMap { Int($0.output.1) } ?? 0
+        #expect(steps == 11)
+        for context in UsageAnalyticsContext.allCases {
+            if let n = context.rawValue.firstMatch(of: /^step_(\d+)$/).flatMap({ Int($0.output.1) }) {
+                #expect((1...steps).contains(n), "worker lacks \(context.rawValue)")
+            } else {
+                #expect(quoted.contains(context.rawValue), "worker lacks \(context.rawValue)")
+            }
+        }
     }
 }
