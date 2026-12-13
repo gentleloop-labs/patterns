@@ -656,6 +656,9 @@ private struct NextStepRow: View {
             Text(copy.subtitle)
                 .font(.body)
                 .foregroundStyle(AppColors.textPrimary.opacity(0.78))
+                // Clear of the mark too: a one-line title leaves the
+                // subtitle beside it.
+                .padding(.trailing, art ? 96 : 0)
                 .fixedSize(horizontal: false, vertical: true)
             Button(copy.cta, action: action)
                 .buttonStyle(.accentProminent)
