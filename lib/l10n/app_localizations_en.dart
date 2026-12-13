@@ -4130,4 +4130,304 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get journalSaveError =>
       'Your entry could not be saved. Please try again.';
+
+  @override
+  String onboardingText(String key) {
+    String _temp0 = intl.Intl.selectLogic(key, {
+      'welcomeHeadline': 'Make more room for life beyond OCD.',
+      'welcomeBody':
+          'A private space to practise ERP, navigate uncertainty, understand your patterns and work towards what matters to you.',
+      'immediateAccess': 'Need immediate access to tools?',
+      'privacyLine':
+          'Your OCD data is stored on your device. No account needed.',
+      'continue': 'Continue',
+      'skip': 'Skip',
+      'skipQuestions': 'Skip the questions',
+      'multiHint': 'Choose as many as you like.',
+      'whyHeadline': 'Built with an understanding of OCD.',
+      'whyBody1':
+          'I live with OCD myself, and I know how exhausting it can be when so much of your day revolves around thoughts, doubts and compulsions.',
+      'whyBody2':
+          'I built Patterns to create the kind of space I wanted for myself: somewhere private to practise ERP, understand my experiences and make more room for the things that matter.',
+      'whyBody3':
+          'I hope Patterns can be a meaningful companion in your journey, too.',
+      'whySignature': 'Aftaab, Creator of Patterns',
+      'privacyHeadline': 'Your space stays yours.',
+      'privacyNoAccount': 'No account required.',
+      'privacyLocal':
+          'Your journal, OCD records and practice are stored on this device.',
+      'privacyAnswers':
+          'Your answers to these questions are stored on this device and never sent to us.',
+      'privacyNoSync':
+          'There is no cloud sync to our servers. Your phone’s own backup (Google or iCloud) may include Patterns, like your other apps.',
+      'privacyControl':
+          'You can export, change or delete your information at any time in Settings.',
+      'analyticsTitle': 'Help improve Patterns',
+      'analyticsBody':
+          'If you turn this on, Patterns sends anonymous usage events, such as which tools were opened, to help us see what works. Your journal, OCD records and answers here are never included. You can turn it off at any time in Settings.',
+      'safetyBody':
+          'Patterns is a self-help companion. It is not a replacement for professional care or emergency services. If you are in immediate danger, contact local emergency services.',
+      'safetyAction': 'Support for a hard moment',
+      'toolkitHeadline': 'Your journey starts here.',
+      'toolkitBody':
+          'Based on what you’ve shared, here are a few places you could start.',
+      'toolkitStandardBody': 'Here are a few places you could start.',
+      'goToSpace': 'Go to my space',
+      'proTag': 'Pro',
+      'freeTag': 'Free',
+      'exampleTag': 'Example',
+      'inviteTitle': 'Make Patterns yours',
+      'inviteBody':
+          'Answer a few short questions to discover tools that suit your goals.',
+      'inviteAction': 'Personalise my experience',
+      'preferencesTitle': 'Your preferences',
+      'preferencesSubtitle': 'Your answers from the introduction',
+      'preferencesIntro':
+          'These answers shape what Patterns suggests. They are stored on this device, are never sent to us, and never change what you can use.',
+      'notAnswered': 'Not answered',
+      'valuesRemindersTitle': 'Remind me what matters',
+      'valuesRemindersBody':
+          'Now and then, show what you’d like more room for on Today and before an exercise.',
+      'resetTitle': 'Reset personalisation',
+      'resetBody':
+          'Delete your answers. Your journal, records and purchases are not affected.',
+      'resetConfirm': 'Reset',
+      'resetDone': 'Your personalisation was reset.',
+      'suggestedTitle': 'Suggested for you',
+      'journalLine': 'Write things down and reflect on your practice.',
+      'other': '',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String onboardingQuestionText(String key) {
+    String _temp0 = intl.Intl.selectLogic(key, {
+      'bringsYouTitle': 'What brings you to Patterns?',
+      'bringsYouHint': 'Let’s find a good place for you to start.',
+      'erpFamiliarityTitle':
+          'Are you familiar with Exposure and Response Prevention (ERP)?',
+      'erpFamiliarityHint': 'Choose the one closest to you.',
+      'diagnosisTitle': 'Have you been diagnosed with OCD?',
+      'diagnosisHint': 'This question is optional.',
+      'themesTitle': 'Where does OCD tend to show up for you?',
+      'themesHint': 'You can select more than one, or skip this question.',
+      'valuesTitle': 'What would you like more room for in your life?',
+      'valuesHint': 'Think about the things that matter to you.',
+      'other': '',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String onboardingOptionText(String key) {
+    String _temp0 = intl.Intl.selectLogic(key, {
+      'bringsYou_compulsions': 'I want to manage my compulsions.',
+      'bringsYou_understand': 'I want to understand my OCD better.',
+      'bringsYou_erp': 'I want to practise ERP.',
+      'bringsYou_uncertainty':
+          'I want to become more comfortable with uncertainty.',
+      'bringsYou_track': 'I want to track my thoughts and experiences.',
+      'bringsYou_exploring': 'I’m just exploring.',
+      'erpFamiliarity_practise': 'Yes, I already practise it.',
+      'erpFamiliarity_heard': 'I’ve heard of it but haven’t practised it much.',
+      'erpFamiliarity_new': 'No, I’m completely new to it.',
+      'erpFamiliarity_unsure': 'I’m not sure.',
+      'diagnosis_diagnosed': 'Yes, professionally diagnosed.',
+      'diagnosis_suspect': 'No, but I suspect I have OCD.',
+      'diagnosis_unsure': 'I’m not sure.',
+      'diagnosis_private': 'Prefer not to say.',
+      'themes_contamination': 'Contamination fears',
+      'themes_checking': 'Checking',
+      'themes_intrusive': 'Intrusive thoughts',
+      'themes_rumination': 'Rumination and mental compulsions',
+      'themes_relationship': 'Relationship-related obsessions',
+      'themes_harm': 'Harm-related fears',
+      'themes_symmetry': 'Perfectionism and symmetry',
+      'themes_moral': 'Moral or religious obsessions',
+      'themes_other': 'Other experiences',
+      'themes_unsure': 'I’m not sure',
+      'themes_private': 'Prefer not to say',
+      'values_people': 'Spending time with people I love',
+      'values_hobbies': 'Enjoying my hobbies',
+      'values_present': 'Being more present',
+      'values_newExperiences': 'Exploring new experiences',
+      'values_work': 'Focusing on work or studies',
+      'values_littleThings': 'Enjoying the little things',
+      'values_other': 'Something else',
+      'values_skip': 'I’d rather skip this',
+      'other': '',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String onboardingResponseText(String key) {
+    String _temp0 = intl.Intl.selectLogic(key, {
+      'brings_compulsionsTitle': 'Space between an urge and a response',
+      'brings_compulsionsBody':
+          'Patterns gives you tools to create space between an urge and your response. You can try Compulsion Delay for free, or use Response Prevention with Pro.',
+      'brings_understandTitle': 'Understanding can be a useful start',
+      'brings_understandBody':
+          'The OCD Tracker helps you notice patterns as they happen, and the Y-BOCS self-check tracks symptom severity over time. The self-check is not a diagnosis.',
+      'brings_erpTitle': 'Practice, one step at a time',
+      'brings_erpBody':
+          'Guided ERP walks you through a practice from start to finish. With Pro, you can also organise your exposures and reflect on what you noticed.',
+      'brings_uncertaintyTitle': 'Making room for maybe',
+      'brings_uncertaintyBody':
+          'Patterns gives you space to notice and reflect on uncertainty. With Pro, you can also try dedicated Uncertainty Training exercises.',
+      'brings_trackTitle': 'A place for what you notice',
+      'brings_trackBody':
+          'You can record your experiences in the Journal and the OCD Tracker, with structured reflection tools available in Pro.',
+      'brings_exploringTitle': 'Take your time',
+      'brings_exploringBody':
+          'There’s no particular way you need to use Patterns. We’ll introduce a few of the tools along the way.',
+      'erp_practiseTitle': 'Let’s build on what you know',
+      'erp_practiseBody':
+          'Guided ERP is ready whenever you are. Pro adds tools to organise your exposure hierarchy, practise response prevention and review your activity.',
+      'erp_heardTitle': 'A gentle place to begin',
+      'erp_heardBody':
+          'You can start with Guided ERP and the short introduction on each tool, then explore more structured practice as the tools become familiar.',
+      'erp_newTitle': 'What ERP involves',
+      'erp_newBody':
+          'ERP involves gradually facing fears while practising not doing the compulsion. Guided ERP can help you explore this approach, one short practice at a time.',
+      'erp_unsureTitle': 'Look around first',
+      'erp_unsureBody':
+          'Each tool opens with a short introduction, and Guided ERP includes ready-made practices. You can explore before deciding what you would like to try.',
+      'diagnosis_diagnosedTitle': 'Your experience is your own',
+      'diagnosis_diagnosedBody':
+          'Everyone’s experience with OCD is different. Patterns gives you a space to record your experiences and support your practice at your own pace.',
+      'diagnosis_suspectTitle': 'Exploring what you notice',
+      'diagnosis_suspectBody':
+          'Patterns includes a Y-BOCS self-check to help you explore and track symptom severity. It isn’t a diagnosis. A qualified mental health professional can help determine whether you have OCD.',
+      'diagnosis_unsureTitle': 'No diagnosis needed to begin',
+      'diagnosis_unsureBody':
+          'You can explore Patterns without a diagnosis. The tools are here whenever you want to learn more about your experiences.',
+      'diagnosis_privateTitle': 'Yours to share',
+      'diagnosis_privateBody':
+          'What you choose to share is up to you. Everything in Patterns works without this answer.',
+      'themes_someTitle': 'OCD can show up in many different ways.',
+      'themes_someBody':
+          'Patterns is designed to support different experiences, including ones that can be difficult to put into words.',
+      'themes_unsureTitle': 'Still working it out',
+      'themes_unsureBody':
+          'OCD can be hard to pin down. Noticing what comes up over time, in the Journal or the OCD Tracker, can help you describe it in your own words.',
+      'themes_privateTitle': 'Kept to yourself',
+      'themes_privateBody':
+          'You don’t need to name anything here. Patterns works the same either way.',
+      'values_chosenTitle': 'There’s more to you than OCD.',
+      'values_chosenBody':
+          'The things you care about matter. As you use Patterns, we can gently remind you of what you’d like to make more room for. You can turn this off in Settings.',
+      'values_skippedTitle': 'Whenever you like',
+      'values_skippedBody':
+          'You can add what matters to you later in Settings, or leave it blank. Patterns works the same either way.',
+      'other': '',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String onboardingValueShort(String value) {
+    String _temp0 = intl.Intl.selectLogic(value, {
+      'people': 'time with people you love',
+      'hobbies': 'your hobbies',
+      'present': 'being present',
+      'newExperiences': 'new experiences',
+      'work': 'your work or studies',
+      'littleThings': 'the little things',
+      'other': '',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String onboardingValuesLine(String value) {
+    return 'You’re making room for $value.';
+  }
+
+  @override
+  String onboardingToolName(String tool) {
+    String _temp0 = intl.Intl.selectLogic(tool, {
+      'journal': 'Journal',
+      'ocdTracker': 'OCD Tracker',
+      'other': '',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String onboardingPaywallText(String key) {
+    String _temp0 = intl.Intl.selectLogic(key, {
+      'standardHeadline': 'Explore everything Patterns offers.',
+      'standardBody':
+          'Patterns Pro unlocks every tool with one purchase. The free tools stay free, with or without Pro.',
+      'oneTime': 'One-time purchase. Lifetime access. No subscription.',
+      'everything': 'Everything in Pro',
+      'restore': 'Restore purchase',
+      'notNow': 'Not now',
+      'loading': 'Loading the price…',
+      'unavailable':
+          'Purchases aren’t available right now. You can unlock Pro later in Settings.',
+      'pending':
+          'Your purchase is waiting for approval. Pro unlocks as soon as it goes through.',
+      'failed':
+          'The purchase didn’t go through. You haven’t been charged. Please try again.',
+      'freeStaysFree': 'The free tools stay free, with or without Pro.',
+      'other': '',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String onboardingStepProgress(int current, int total) {
+    return 'Step $current of $total';
+  }
+
+  @override
+  String onboardingPreviewLabel(String tool) {
+    return 'Example of $tool';
+  }
+
+  @override
+  String onboardingPaywallBuy(String price) {
+    return 'Unlock Pro for $price';
+  }
+
+  @override
+  String onboardingPreviewText(String key) {
+    String _temp0 = intl.Intl.selectLogic(key, {
+      'delayTask': 'Waiting before checking the lock again',
+      'delayTimer': 'Wait 5 minutes',
+      'delayNote': 'Notice the urge. You don’t have to act on it yet.',
+      'erpPlan': 'Leave the email sent',
+      'erpStep1': 'Notice the urge to re-read it',
+      'erpStep2': 'Wait two minutes without checking',
+      'erpStep3': 'Rate how strong the urge feels',
+      'hierarchyTitle': 'Touching shared surfaces',
+      'hierarchyStep1': 'Touch a door handle',
+      'hierarchyStep2': 'Use a public tap',
+      'hierarchyStep3': 'Eat a snack without washing again',
+      'preventionUrge': 'Urge to ask for reassurance',
+      'preventionInstead':
+          'What I did instead: noticed it and carried on with dinner',
+      'preventionChip': 'Response held',
+      'uncertaintyPrompt': 'Maybe the stove is off, maybe it isn’t.',
+      'uncertaintyAction': 'Let the maybe stay',
+      'reflectionExpected': 'What I expected',
+      'reflectionExpectedText': 'I would feel anxious all evening.',
+      'reflectionHappened': 'What happened',
+      'reflectionHappenedText':
+          'It peaked, then faded after about twenty minutes.',
+      'programWeek': 'Week 1',
+      'programTitle': 'Getting started with ERP',
+      'programItem1': 'Learn how the cycle works',
+      'programItem2': 'Build your first ladder',
+      'programItem3': 'Try a short practice',
+      'activityDays': 'Practice days',
+      'activitySessions': 'Sessions',
+      'activityWeek': 'This week',
+      'other': '',
+    });
+    return '$_temp0';
+  }
 }

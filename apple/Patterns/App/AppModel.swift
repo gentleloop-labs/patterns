@@ -156,6 +156,9 @@ final class AppModel {
         prefs.set(true, for: PreferenceKey.hasStarted)
         prefs.set(path.rawValue, for: PreferenceKey.firstRunPath)
         prefs.set(AppRelease.currentID, for: PreferenceKey.lastSeenReleaseId)
+        // Finishing first run by any route finishes onboarding, so the new
+        // questions never appear after the fact.
+        OnboardingProgress(prefs).completed = true
         hasStarted = true
         hasSeenCurrentRelease = true
     }

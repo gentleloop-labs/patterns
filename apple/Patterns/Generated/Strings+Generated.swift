@@ -1470,4 +1470,28 @@ extension Strings {
     func settingsEmailOpenFailed(email: String) -> String { string("settingsEmailOpenFailed", ["email": .string(email)]) }
     /// Your entry could not be saved. Please try again.
     var journalSaveError: String { string("journalSaveError") }
+    /// {key, select, welcomeHeadline{Make more room for life beyond OCD.} welcomeBody{A private space to practise ...
+    func onboardingText(key: String) -> String { string("onboardingText", ["key": .string(key)]) }
+    /// {key, select, bringsYouTitle{What brings you to Patterns?} bringsYouHint{Let’s find a good place for you to...
+    func onboardingQuestionText(key: String) -> String { string("onboardingQuestionText", ["key": .string(key)]) }
+    /// {key, select, bringsYou_compulsions{I want to manage my compulsions.} bringsYou_understand{I want to unders...
+    func onboardingOptionText(key: String) -> String { string("onboardingOptionText", ["key": .string(key)]) }
+    /// {key, select, brings_compulsionsTitle{Space between an urge and a response} brings_compulsionsBody{Patterns...
+    func onboardingResponseText(key: String) -> String { string("onboardingResponseText", ["key": .string(key)]) }
+    /// {value, select, people{time with people you love} hobbies{your hobbies} present{being present} newExperienc...
+    func onboardingValueShort(value: String) -> String { string("onboardingValueShort", ["value": .string(value)]) }
+    /// You’re making room for {value}.
+    func onboardingValuesLine(value: String) -> String { string("onboardingValuesLine", ["value": .string(value)]) }
+    /// {tool, select, journal{Journal} ocdTracker{OCD Tracker} other{}}
+    func onboardingToolName(tool: String) -> String { string("onboardingToolName", ["tool": .string(tool)]) }
+    /// {key, select, standardHeadline{Explore everything Patterns offers.} standardBody{Patterns Pro unlocks every...
+    func onboardingPaywallText(key: String) -> String { string("onboardingPaywallText", ["key": .string(key)]) }
+    /// Step {current} of {total}
+    func onboardingStepProgress(current: Int, total: Int) -> String { string("onboardingStepProgress", ["current": .int(current), "total": .int(total)]) }
+    /// Example of {tool}
+    func onboardingPreviewLabel(tool: String) -> String { string("onboardingPreviewLabel", ["tool": .string(tool)]) }
+    /// Unlock Pro for {price}
+    func onboardingPaywallBuy(price: String) -> String { string("onboardingPaywallBuy", ["price": .string(price)]) }
+    /// {key, select, delayTask{Waiting before checking the lock again} delayTimer{Wait 5 minutes} delayNote{Notice...
+    func onboardingPreviewText(key: String) -> String { string("onboardingPreviewText", ["key": .string(key)]) }
 }
