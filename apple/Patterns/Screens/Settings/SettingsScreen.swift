@@ -133,6 +133,9 @@ struct SettingsScreen: View {
                 Button {
                     // Next launch, as in Flutter: the current session carries on.
                     model.prefs.set(false, for: PreferenceKey.hasStarted)
+                    // The conversation starts again from its welcome, questions
+                    // included even if they were skipped; answers are kept (as Android).
+                    OnboardingProgress(model.prefs).restart()
                     navigation.showToast(strings.settingsText(key: "welcomeScheduled"), kind: .info)
                 } label: {
                     RowLabel(strings.settingsShowWelcomeTitle, subtitle: strings.settingsShowWelcomeSubtitle, icon: "sparkles")

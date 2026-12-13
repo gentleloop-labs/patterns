@@ -188,6 +188,28 @@ final class OnboardingFlowTests: XCTestCase {
         shot("37 toolkit large")
     }
 
+    /// Skipping the questions, then Settings › Show the welcome screens, must
+    /// offer the questions again (it once resumed past them).
+    func testShowWelcomeAfterSkipAsksTheQuestionsAgain() throws {
+        try requireFreshInstall()
+        tap("Get started")
+        tap("Skip the questions")
+        tap("Continue")
+        tap("Continue")
+        tap("Not now")
+        tap("Go to my space")
+        XCTAssertTrue(app.tabBars.firstMatch.waitForExistence(timeout: 8))
+        tap("Settings")
+        tapStarting("Show the welcome screens")
+        sleep(1)
+        app.terminate()
+        app.launch()
+        tap("Get started")
+        XCTAssertTrue(app.buttons["I want to practise ERP."].waitForExistence(timeout: 5),
+                      "the first question should follow the welcome")
+        shot("first question after Show welcome")
+    }
+
     /// With sharing turned on at the privacy step, the queue is read after
     /// this test (see `scripts`): nothing from before consent, step numbers only.
     /// The endpoint goes nowhere, so events stay queued on the device.
