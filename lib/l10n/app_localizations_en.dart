@@ -4194,6 +4194,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'resetConfirm': 'Reset',
       'resetDone': 'Your personalisation was reset.',
       'suggestedTitle': 'Suggested for you',
+      'trackerLine': 'Log OCD moments in the Track tab.',
       'journalLine': 'Write things down and reflect on your practice.',
       'other': '',
     });
