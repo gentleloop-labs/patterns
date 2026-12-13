@@ -34,6 +34,18 @@ final class OnboardingFlowTests: XCTestCase {
         button.tap()
     }
 
+    /// A button whose label starts with `prefix` (rows that also carry a subtitle).
+    private func tapStarting(_ prefix: String, file: StaticString = #filePath, line: UInt = #line) {
+        let button = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", prefix)).firstMatch
+        for _ in 0..<5 where !(button.exists && button.isHittable) { app.swipeUp(velocity: .slow) }
+        XCTAssertTrue(button.waitForExistence(timeout: 5), "no button starting \(prefix)", file: file, line: line)
+        button.tap()
+    }
+
+    private func text(_ label: String) -> XCUIElement {
+        app.staticTexts.matching(NSPredicate(format: "label == %@", label)).firstMatch
+    }
+
     private func continueOn(_ name: String) {
         sleep(1)
         shot(name)
@@ -80,10 +92,87 @@ final class OnboardingFlowTests: XCTestCase {
         XCTAssertTrue(app.tabBars.firstMatch.waitForExistence(timeout: 8), "the home should open")
         sleep(1)
         shot("15 home")
+        // New to ERP: Today suggests Guided ERP, from the answers.
+        XCTAssertTrue(text("Guided ERP").waitForExistence(timeout: 3), "Today should suggest Guided ERP")
+
+        // Settings › Your preferences shows, edits and resets the answers.
+        app.buttons["Settings"].firstMatch.tap()
+        tapStarting("Your preferences")
+        XCTAssertTrue(text("No, but I suspect I have OCD.").waitForExistence(timeout: 3))
+        sleep(1)
+        shot("16 your preferences")
+        tapStarting("Have you been diagnosed with OCD?")
+        tap("Yes, professionally diagnosed.")
+        sleep(1)
+        shot("17 edit preference")
+        tap("Done")
+        XCTAssertTrue(text("Yes, professionally diagnosed.").waitForExistence(timeout: 3), "the edited answer should show")
+        tapStarting("Reset personalisation")
+        let confirm = app.buttons.matching(NSPredicate(format: "label == 'Reset'")).firstMatch
+        XCTAssertTrue(confirm.waitForExistence(timeout: 3))
+        confirm.tap()
+        XCTAssertTrue(text("Not answered").waitForExistence(timeout: 3), "reset should clear the answers")
+        sleep(2)
+        shot("18 after reset")
 
         // Onboarding never comes back.
         app.terminate()
         app.launch()
         XCTAssertTrue(app.tabBars.firstMatch.waitForExistence(timeout: 8))
+    }
+
+    /// Immediate access, then "Make Patterns yours" from Today.
+    func testImmediateAccessThenPersonalise() throws {
+        try requireFreshInstall()
+        tap("Need immediate access to tools?")
+        sleep(1)
+        shot("21 immediate access")
+        tapStarting("I'm just exploring")
+        XCTAssertTrue(app.tabBars.firstMatch.waitForExistence(timeout: 8))
+        XCTAssertTrue(text("Make Patterns yours").waitForExistence(timeout: 3), "Today should invite personalisation")
+        sleep(1)
+        shot("22 today with invite")
+
+        tap("Personalise my experience")
+        tap("I want to manage my compulsions."); continueOn("23 personalise question")
+        continueOn("24 personalise response")
+        tap("I’m not sure."); tap("Continue")
+        tap("Continue")
+        tap("Skip")
+        tap("Skip")
+        tap("I’d rather skip this"); tap("Continue")
+        sleep(1)
+        shot("25 last response")
+        tap("Continue")
+
+        // Back on Today: the invite is gone and the suggestion follows the answers.
+        XCTAssertTrue(app.tabBars.firstMatch.waitForExistence(timeout: 5))
+        XCTAssertTrue(text("Compulsion Delay").waitForExistence(timeout: 3), "Today should suggest Compulsion Delay")
+        XCTAssertFalse(text("Make Patterns yours").exists)
+        sleep(1)
+        shot("26 today personalised")
+    }
+
+    /// Light mode and the largest accessibility text: the pages stay readable.
+    func testLightLargeText() throws {
+        app.launchArguments += ["-flutter.appearance", "light",
+                                "-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXL"]
+        try requireFreshInstall()
+        shot("31 welcome large")
+        tap("Get started")
+        sleep(1)
+        shot("32 question large")
+        tap("I want to practise ERP."); tap("Continue")
+        sleep(1)
+        shot("33 response large")
+        app.swipeUp()
+        shot("34 response preview large")
+        tap("Skip the questions")
+        continueOn("35 why large")
+        sleep(1)
+        shot("36 privacy large")
+        tap("Continue")
+        sleep(1)
+        shot("37 toolkit large")
     }
 }

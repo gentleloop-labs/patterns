@@ -42,6 +42,10 @@ struct SettingsScreen: View {
                     Label(strings.languageTitle, systemImage: "character.bubble")
                 }
                 .pickerStyle(.navigationLink)
+                NavigationLink(value: Route.yourPreferences) {
+                    RowLabel(strings.onboardingText(key: "preferencesTitle"),
+                             subtitle: strings.onboardingText(key: "preferencesSubtitle"), icon: "sparkles")
+                }
                 Toggle(isOn: Binding(get: { model.calmInsightsEnabled }, set: { model.setCalmInsights($0) })) {
                     RowLabel(strings.calmInsightsTitle, subtitle: strings.calmInsightsSubtitle, icon: "leaf")
                 }

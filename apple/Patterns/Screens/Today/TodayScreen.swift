@@ -14,6 +14,10 @@ struct TodayScreen: View {
     @State private var snapshot: Loadable<ActivitySnapshot> = .loading
     /// Bumped when the Pro card is hidden, so the body re-reads the pref.
     @State private var proCardRevision = 0
+    /// Bumped whenever Today appears (after Make Patterns yours or Your
+    /// preferences, say) and when the invite is hidden, so the body re-reads
+    /// the onboarding answers.
+    @State private var personalRevision = 0
 
     var body: some View {
         let strings = model.strings
@@ -47,6 +51,49 @@ struct TodayScreen: View {
             }
         }
         .liveQuery(model.database, into: $snapshot) { db in try ActivitySnapshot.fetch(db) }
+        .onAppear { personalRevision += 1 }
+    }
+
+    // MARK: Personalisation
+
+    /// The onboarding answers, re-read whenever Today appears.
+    private var answers: OnboardingAnswers {
+        _ = personalRevision
+        return HealthProfileStore(model.prefs).answers()
+    }
+
+    /// A value for the greeting line on about one day in three, or nil.
+    private func valuesLine(_ data: ActivitySnapshot) -> String? {
+        _ = personalRevision
+        let health = HealthProfileStore(model.prefs)
+        let today = Date()
+        let value = ValuesReminder.forToday(
+            health.shownValues(), enabled: health.valuesRemindersEnabled, epochDay: ValuesReminder.epochDay(today),
+            highDistressToday: ValuesReminder.highDistressOn(data, date: today)
+        )
+        return value.map { model.strings.onboardingValuesLine(value: model.strings.onboardingValueShort(value: $0)) }
+    }
+
+    /// "Make Patterns yours": for people with no onboarding answers
+    /// (immediate access, or installs from before the conversation), until
+    /// hidden. Not for people who chose to skip the questions.
+    private var showInvite: Bool {
+        _ = personalRevision
+        let progress = OnboardingProgress(model.prefs)
+        return !progress.inviteDismissed && !progress.skippedPersonalisation && HealthProfileStore(model.prefs).isEmpty
+    }
+
+    @ViewBuilder
+    private var inviteSection: some View {
+        if showInvite {
+            Section {
+                InviteRow(onOpen: { navigation.push(.personalise) }, onHide: {
+                    OnboardingProgress(model.prefs).inviteDismissed = true
+                    personalRevision += 1
+                })
+            }
+            .listRowBackground(AppColors.card)
+        }
     }
 
     private func greeting(_ strings: Strings) -> String {
@@ -61,9 +108,9 @@ struct TodayScreen: View {
     /// The encouragement line sits above the first card, under the title,
     /// with Doodle beside it in a pose for the time of day. With accessibility
     /// text sizes the line needs the whole width, so Doodle steps aside.
-    private var encouragement: some View {
+    private func encouragement(_ data: ActivitySnapshot) -> some View {
         HStack(alignment: .center, spacing: 12) {
-            Text(model.strings.todayEncouragement)
+            Text(valuesLine(data) ?? model.strings.todayEncouragement)
                 .font(.subheadline)
                 .foregroundStyle(AppColors.textSecondary)
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -97,7 +144,7 @@ struct TodayScreen: View {
                 }
             }
         } header: {
-            encouragement
+            encouragement(data)
         }
         .listRowBackground(AppColors.card)
 
@@ -114,6 +161,22 @@ struct TodayScreen: View {
             }
         }
         .listRowBackground(AppColors.card)
+
+        inviteSection
+
+        let suggested = OnboardingRecommendations.suggestions(answers, pro: model.proUnlocked)
+        if !suggested.isEmpty {
+            Section(strings.onboardingText(key: "suggestedTitle")) {
+                ForEach(suggested, id: \.self) { tool in
+                    let locked = tool.isPro && !model.proUnlocked
+                    ActionRow(systemImage: tool.systemImage, title: tool.name(strings),
+                              subtitle: tool.line(strings), locked: locked) {
+                        navigation.open(tool, proUnlocked: model.proUnlocked)
+                    }
+                }
+            }
+            .listRowBackground(AppColors.card)
+        }
 
         Section {
             ContinuePracticeRow(recentDelay: data.latestDelay) {
@@ -158,9 +221,11 @@ struct TodayScreen: View {
         Section {
             NextStepRow(copy: primary.copy, action: primary.action)
         } header: {
-            encouragement
+            encouragement(data)
         }
         .listRowBackground(AppColors.card)
+
+        inviteSection
 
         Section(strings.todayChooseActivity) {
             ActionRow(systemImage: "square.and.pencil", title: strings.todayWriteSomethingTitle,
@@ -190,7 +255,16 @@ struct TodayScreen: View {
     /// The first-run suggestion echoes what the user picked on the welcome
     /// screen.
     private func firstRunPrimary(_ strings: Strings) -> (copy: NextStepCopy, action: () -> Void) {
-        switch model.prefs.string(PreferenceKey.firstRunPath).flatMap(FirstRunPath.init(rawValue:)) {
+        let path = model.prefs.string(PreferenceKey.firstRunPath).flatMap(FirstRunPath.init(rawValue:))
+        // After the conversation (or Make Patterns yours), the answers choose
+        // the suggestion; it is always a free tool.
+        let answers = self.answers
+        if path == nil || path == .explore, answers.values.contains(where: { !$0.isEmpty }) {
+            let tool = OnboardingRecommendations.hero(answers)
+            return (NextStepCopy(title: tool.name(strings), subtitle: tool.line(strings), cta: strings.todayOpenAction),
+                    { navigation.open(tool, proUnlocked: model.proUnlocked) })
+        }
+        return switch path {
         case .journal:
             (NextStepCopy(title: strings.todayFirstJournalTitle, subtitle: strings.todayFirstJournalBody,
                           cta: strings.journalNewEntryAction),
@@ -259,6 +333,8 @@ private struct ActionRow: View {
     let systemImage: String
     let title: String
     let subtitle: String
+    /// A Pro tool without Pro: shows the lock, and opens the paywall.
+    var locked = false
     let action: () -> Void
 
     var body: some View {
@@ -279,6 +355,12 @@ private struct ActionRow: View {
                 }
                 .multilineTextAlignment(.leading)
                 .frame(maxWidth: .infinity, alignment: .leading)
+                if locked {
+                    Image(systemName: "lock.fill")
+                        .font(.footnote)
+                        .foregroundStyle(AppColors.textSecondary)
+                        .accessibilityLabel(Text("Pro"))
+                }
                 Image(systemName: "chevron.right")
                     .font(.footnote.weight(.semibold))
                     .foregroundStyle(Color(.tertiaryLabel))
@@ -289,6 +371,41 @@ private struct ActionRow: View {
         }
         .accessibilityElement(children: .combine)
         .accessibilityHint(subtitle)
+    }
+}
+
+/// "Make Patterns yours": opens the onboarding questions; hidden for good once closed.
+private struct InviteRow: View {
+    let onOpen: () -> Void
+    let onHide: () -> Void
+    @Environment(AppModel.self) private var model
+
+    var body: some View {
+        let s = model.strings
+        VStack(alignment: .leading, spacing: 6) {
+            HStack(alignment: .firstTextBaseline) {
+                Text(s.onboardingText(key: "inviteTitle"))
+                    .font(.headline)
+                    .accessibilityAddTraits(.isHeader)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                Button(s.closeAction, systemImage: "xmark", action: onHide)
+                    .labelStyle(.iconOnly)
+                    .font(.footnote.weight(.semibold))
+                    .foregroundStyle(AppColors.textSecondary)
+                    .frame(minWidth: 44, minHeight: 44)
+                    .buttonStyle(.borderless)
+            }
+            Text(s.onboardingText(key: "inviteBody"))
+                .font(.subheadline)
+                .foregroundStyle(AppColors.textSecondary)
+                .fixedSize(horizontal: false, vertical: true)
+            Button(s.onboardingText(key: "inviteAction"), action: onOpen)
+                .font(.body.weight(.semibold))
+                .foregroundStyle(AppColors.accent)
+                .buttonStyle(.borderless)
+                .padding(.top, 4)
+        }
+        .padding(.vertical, 4)
     }
 }
 

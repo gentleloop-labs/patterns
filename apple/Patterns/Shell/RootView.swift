@@ -187,6 +187,9 @@ struct MainShell: View {
         case let .recoveryTool(tool): PlaceholderScreen(title: tool.title(model.strings))
         case let .firstRunActivity(path): firstRunActivity(path)
         case let .firstRunResult(path): FirstRunResultScreen(kind: path)
+        case .personalise: PersonaliseScreen()
+        case .yourPreferences: YourPreferencesScreen()
+        case let .editPreference(id): EditPreferenceScreen(id: id)
         }
     }
 
@@ -221,9 +224,7 @@ struct MainShell: View {
         }
         if let tool = navigation.pendingTool {
             navigation.pendingTool = nil
-            if let entry = tool.proEntryPoint, !navigation.requirePro(model.proUnlocked, entry) { return }
-            if tool == .guidedErp { model.events.erpOpened() }
-            navigation.push(tool.route)
+            navigation.open(tool, proUnlocked: model.proUnlocked)
             return
         }
         // Eligibility is captured once per launch, so an action recorded

@@ -134,6 +134,8 @@ struct OnboardingTopBar: View {
                 if let onSkipAll {
                     Button(strings.ot("skipQuestions"), action: onSkipAll)
                         .font(.body.weight(.semibold))
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.6)
                 }
             }
             ProgressView(value: Double(step), total: Double(total))
@@ -148,28 +150,41 @@ struct OnboardingTopBar: View {
 }
 
 /// One onboarding page: scrolling content within a readable width, with its
-/// buttons pinned to the bottom so Continue never scrolls out of sight.
+/// buttons pinned to the bottom so Continue never scrolls out of sight. With
+/// accessibility text sizes or little height (landscape) pinned buttons would
+/// crowd out the words, so they follow the content instead, as on Android.
 struct OnboardingPage<Content: View, Actions: View>: View {
     @ViewBuilder var content: Content
     @ViewBuilder var actions: Actions
+    @Environment(\.dynamicTypeSize) private var typeSize
+    @Environment(\.verticalSizeClass) private var verticalSizeClass
+
+    private var inline: Bool { typeSize.isAccessibilitySize || verticalSizeClass == .compact }
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 0) { content }
-                .padding(.horizontal, 24)
-                .padding(.bottom, 16)
-                .frame(maxWidth: 560, alignment: .leading)
-                .frame(maxWidth: .infinity)
+            VStack(alignment: .leading, spacing: 0) {
+                content
+                if inline {
+                    VStack(spacing: 4) { actions }.padding(.top, 28)
+                }
+            }
+            .padding(.horizontal, 24)
+            .padding(.bottom, 16)
+            .frame(maxWidth: 560, alignment: .leading)
+            .frame(maxWidth: .infinity)
         }
         .scrollBounceBehavior(.basedOnSize)
         .safeAreaInset(edge: .bottom) {
-            VStack(spacing: 4) { actions }
-                .padding(.horizontal, 24)
-                .padding(.top, 8)
-                .padding(.bottom, 8)
-                .frame(maxWidth: 560)
-                .frame(maxWidth: .infinity)
-                .background(AppColors.surface)
+            if !inline {
+                VStack(spacing: 4) { actions }
+                    .padding(.horizontal, 24)
+                    .padding(.top, 8)
+                    .padding(.bottom, 8)
+                    .frame(maxWidth: 560)
+                    .frame(maxWidth: .infinity)
+                    .background(AppColors.surface)
+            }
         }
     }
 }

@@ -15,6 +15,7 @@
 		09C0CF369FF2F53BB338B27B /* WhatsNewScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = 852B066D8EA46ACFCBD49EC2 /* WhatsNewScreen.swift */; };
 		0C0777966ADB8EAD62D68B95 /* UrgeSurfScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = E139512B476BC27347B51B79 /* UrgeSurfScreen.swift */; };
 		0F487C2D3E57348061E4AF32 /* app_de.arb in Resources */ = {isa = PBXBuildFile; fileRef = 718527C36668C04E04E515D7 /* app_de.arb */; };
+		14B231369E5E6C63E6E3A468 /* Personalise.swift in Sources */ = {isa = PBXBuildFile; fileRef = B43D28EFE380B0D5A8E40944 /* Personalise.swift */; };
 		17C1EED9F41E391E7AE0CC15 /* OcdEventFlow.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3ABEB3027917461578D4D4C5 /* OcdEventFlow.swift */; };
 		192B428835DFA1B669F9F458 /* KeyboardVisibilityTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1E920951CC7B953C073C2F2E /* KeyboardVisibilityTests.swift */; };
 		1C13A642C299CF87BAE5D83B /* AppModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 955878D92E42BFE33692EE4F /* AppModel.swift */; };
@@ -183,6 +184,7 @@
 		A54C15B9184654102BEBDF20 /* StringsBundleTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StringsBundleTests.swift; sourceTree = "<group>"; };
 		AE36014D42BDD96B61BC861A /* AppBootstrap.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppBootstrap.swift; sourceTree = "<group>"; };
 		B39B5046B23593A2AC04D8EE /* OcdTrackerScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OcdTrackerScreen.swift; sourceTree = "<group>"; };
+		B43D28EFE380B0D5A8E40944 /* Personalise.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Personalise.swift; sourceTree = "<group>"; };
 		B4CE0871D7D8A67865649224 /* SettingsScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsScreen.swift; sourceTree = "<group>"; };
 		B6D7640F2D7FB221EC7A288D /* ja */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = ja; path = ja.lproj/InfoPlist.strings; sourceTree = "<group>"; };
 		B7A078C60A88D8D7A31A6C2D /* RichTextEditor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RichTextEditor.swift; sourceTree = "<group>"; };
@@ -450,6 +452,7 @@
 			children = (
 				F1F6DA2F63993E9AA61BA78A /* ConversationOnboarding.swift */,
 				1E6B1F6F323697CD064E2FE7 /* OnboardingParts.swift */,
+				B43D28EFE380B0D5A8E40944 /* Personalise.swift */,
 				CA759D095688231E50C0543D /* ToolPreviews.swift */,
 			);
 			path = Conversation;
@@ -743,6 +746,7 @@
 				48B16FCA10C91366DA25BFFB /* Overlays.swift in Sources */,
 				C37740F53E1E5A513AF832B7 /* PatternsApp.swift in Sources */,
 				F31165EB84E4ABE286BA42F2 /* PaywallSheet.swift in Sources */,
+				14B231369E5E6C63E6E3A468 /* Personalise.swift in Sources */,
 				F1C06D7FA9C6B2103FF7D362 /* PrivacyGate.swift in Sources */,
 				AB45CA1CBB395B693680E0F1 /* ProEntryPoint.swift in Sources */,
 				845EDC0D2AE9DFA3D7FDAF75 /* PurchaseStore.swift in Sources */,

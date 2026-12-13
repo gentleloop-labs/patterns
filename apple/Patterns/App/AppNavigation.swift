@@ -52,6 +52,11 @@ enum Route: Hashable {
     case firstRunActivity(FirstRunPath)
     /// `FirstRunResultScreen`.
     case firstRunResult(FirstRunPath)
+    /// "Make Patterns yours": the onboarding questions on their own.
+    case personalise
+    /// Settings › Your preferences, and one answer edited from there.
+    case yourPreferences
+    case editPreference(QuestionID)
 }
 
 /// What `showQuietCompletion` says after an activity is saved.
