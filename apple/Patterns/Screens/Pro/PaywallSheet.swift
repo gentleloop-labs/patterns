@@ -240,26 +240,23 @@ struct PaywallSheet: View {
     }
 }
 
-/// Doodle on faint gold rings, across the top of the paywall.
+/// Doodle on the gold band across the top of the paywall, with the contour
+/// mark set off to one side, as Android's paywall.
 private struct PaywallHero: View {
     var body: some View {
         ZStack {
-            Canvas { context, size in
-                let center = CGPoint(x: size.width * 0.62, y: size.height * 0.5)
-                for step in 0..<6 {
-                    let w = 70 + CGFloat(step) * 46, h = 52 + CGFloat(step) * 30
-                    let rect = CGRect(x: center.x - w / 2, y: center.y - h / 2, width: w, height: h)
-                    context.stroke(Path(roundedRect: rect, cornerRadius: h * 0.45),
-                                   with: .color(AppColors.accent.opacity(0.28 - Double(step) * 0.035)),
-                                   lineWidth: 1.2)
-                }
-            }
-            .accessibilityHidden(true)
+            ContourArt()
+                .stroke(AppColors.accent.opacity(0.22), lineWidth: 1.2)
+                .frame(width: 240, height: 240)
+                .offset(x: 96, y: 8)
+                .accessibilityHidden(true)
             MascotView(.holdingHeart, height: 96)
+                .frame(maxHeight: .infinity, alignment: .bottom)
+                .padding(.bottom, 18)
         }
         .frame(height: 170)
         .frame(maxWidth: .infinity)
-        .background(AppColors.accent.opacity(0.07), in: .rect(cornerRadius: 24))
+        .background(AppColors.accentContainer.opacity(0.9))
         .clipShape(.rect(cornerRadius: 24))
     }
 }

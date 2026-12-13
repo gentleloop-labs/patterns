@@ -641,22 +641,41 @@ private struct NextStepRow: View {
     let copy: NextStepCopy
     let action: () -> Void
 
+    @Environment(\.dynamicTypeSize) private var typeSize
+
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
+        // As Android's NextStepCard: a warm gold card with the contour mark
+        // in its corner (left out at large text, where the title needs the room).
+        let art = !typeSize.isAccessibilitySize
+        VStack(alignment: .leading, spacing: 6) {
             Text(copy.title)
-                .font(.title3.weight(.semibold))
+                .font(.title2.weight(.semibold))
+                .foregroundStyle(AppColors.textPrimary)
+                .padding(.trailing, art ? 96 : 0)
+                .fixedSize(horizontal: false, vertical: true)
             Text(copy.subtitle)
-                .font(.subheadline)
-                .foregroundStyle(AppColors.textSecondary)
+                .font(.body)
+                .foregroundStyle(AppColors.textPrimary.opacity(0.78))
+                .fixedSize(horizontal: false, vertical: true)
             Button(copy.cta, action: action)
                 .buttonStyle(.accentProminent)
                 .buttonBorderShape(.capsule)
-                .padding(.top, 10)
+                .padding(.top, 12)
                 // The whole row is the button for VoiceOver.
                 .accessibilityHidden(true)
         }
-        .padding(.vertical, 8)
+        .padding(.vertical, 12)
         .frame(maxWidth: .infinity, alignment: .leading)
+        .overlay(alignment: .topTrailing) {
+            if art {
+                ContourArt()
+                    .stroke(AppColors.accent.opacity(0.7), lineWidth: 1.2)
+                    .frame(width: 88, height: 64)
+                    .padding(.top, 12)
+                    .accessibilityHidden(true)
+            }
+        }
+        .listRowBackground(AppColors.accentContainer)
         .contentShape(.rect)
         .onTapGesture(perform: action)
         .accessibilityElement(children: .ignore)

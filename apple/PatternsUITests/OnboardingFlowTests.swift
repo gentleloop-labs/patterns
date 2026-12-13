@@ -264,4 +264,23 @@ final class OnboardingFlowTests: XCTestCase {
         app.navigationBars.buttons.element(boundBy: 0).tap()
         look(2)
     }
+
+    /// Today's suggestion card and a Pro tool's paywall, in the appearance
+    /// from TEST_RUNNER_PATTERNS_LOOK (light or dark), on an app already past
+    /// onboarding. For design review; skipped otherwise.
+    func testLookTodayAndPaywall() throws {
+        guard let look = ProcessInfo.processInfo.environment["PATTERNS_LOOK"] else {
+            throw XCTSkip("Design review shots; set TEST_RUNNER_PATTERNS_LOOK=light or dark")
+        }
+        app.launchArguments += ["-flutter.appearance", look, "-flutter.mobileSelectedTab", "home"]
+        app.launch()
+        guard app.tabBars.firstMatch.waitForExistence(timeout: 8) else { throw XCTSkip("Not past onboarding") }
+        sleep(2)
+        shot("look \(look) today")
+        app.tabBars.buttons["Practice"].tap()
+        sleep(1)
+        tapStarting("Exposure Hierarchy")
+        sleep(3)
+        shot("look \(look) paywall")
+    }
 }

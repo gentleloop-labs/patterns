@@ -18,6 +18,10 @@ enum AppColors {
     static let obsessionChip = adaptive(light: 0x5B4B8A, dark: 0x41356A)
     static let compulsionChip = adaptive(light: 0x8A5A18, dark: 0x9A5F12)
 
+    /// The warm gold card behind the day's main suggestion (Android's
+    /// `primaryContainer`).
+    static let accentContainer = adaptive(light: 0xF8E7AC, dark: 0x2B261C)
+
     /// Text and icons drawn on top of `accent` (filled buttons).
     static let onAccent = adaptive(light: 0xFFFFFF, dark: 0x17130A)
 
