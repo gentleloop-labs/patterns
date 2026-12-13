@@ -85,6 +85,7 @@
 		D8A4A87605B9FC79C6F2E151 /* OcdTrackerScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = B39B5046B23593A2AC04D8EE /* OcdTrackerScreen.swift */; };
 		DCDA9970BEFA74882DFA0F69 /* StringsBundleTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A54C15B9184654102BEBDF20 /* StringsBundleTests.swift */; };
 		DFD619E01BB2C6B56ECE96A4 /* ExposureReflectionScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = CD937ACC154DD12AD9768555 /* ExposureReflectionScreen.swift */; };
+		DFED47942F728F2FC93971CA /* OnboardingPaywallPage.swift in Sources */ = {isa = PBXBuildFile; fileRef = E1BD1E6371C8ED6053C0B985 /* OnboardingPaywallPage.swift */; };
 		E035214458DF441C5D29102A /* app_es.arb in Resources */ = {isa = PBXBuildFile; fileRef = 3F99A266EC3DD37C6BEBAC47 /* app_es.arb */; };
 		E052D083D8FB179B955E3641 /* AppBootstrap.swift in Sources */ = {isa = PBXBuildFile; fileRef = AE36014D42BDD96B61BC861A /* AppBootstrap.swift */; };
 		E6DF390A3684A1D1F0156A16 /* BootstrapFailureView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 209719E14F36231CCC89044E /* BootstrapFailureView.swift */; };
@@ -207,6 +208,7 @@
 		DE80BF419E9D72E822A74A0E /* TodayScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TodayScreen.swift; sourceTree = "<group>"; };
 		DF99028C6DCFA95CD6B2D3A6 /* YbocsScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = YbocsScreen.swift; sourceTree = "<group>"; };
 		E139512B476BC27347B51B79 /* UrgeSurfScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UrgeSurfScreen.swift; sourceTree = "<group>"; };
+		E1BD1E6371C8ED6053C0B985 /* OnboardingPaywallPage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnboardingPaywallPage.swift; sourceTree = "<group>"; };
 		E1E327DF8BD2BB727D709BC1 /* BehavioralExperimentsScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BehavioralExperimentsScreen.swift; sourceTree = "<group>"; };
 		E3956FFE7D99CE38E5DDFE59 /* Patterns.storekit */ = {isa = PBXFileReference; path = Patterns.storekit; sourceTree = "<group>"; };
 		E449D1EBCDDED6F326504993 /* MascotViewTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MascotViewTests.swift; sourceTree = "<group>"; };
@@ -452,6 +454,7 @@
 			children = (
 				F1F6DA2F63993E9AA61BA78A /* ConversationOnboarding.swift */,
 				1E6B1F6F323697CD064E2FE7 /* OnboardingParts.swift */,
+				E1BD1E6371C8ED6053C0B985 /* OnboardingPaywallPage.swift */,
 				B43D28EFE380B0D5A8E40944 /* Personalise.swift */,
 				CA759D095688231E50C0543D /* ToolPreviews.swift */,
 			);
@@ -743,6 +746,7 @@
 				17C1EED9F41E391E7AE0CC15 /* OcdEventFlow.swift in Sources */,
 				D8A4A87605B9FC79C6F2E151 /* OcdTrackerScreen.swift in Sources */,
 				1D53B257442154CC0942AE8F /* OnboardingParts.swift in Sources */,
+				DFED47942F728F2FC93971CA /* OnboardingPaywallPage.swift in Sources */,
 				48B16FCA10C91366DA25BFFB /* Overlays.swift in Sources */,
 				C37740F53E1E5A513AF832B7 /* PatternsApp.swift in Sources */,
 				F31165EB84E4ABE286BA42F2 /* PaywallSheet.swift in Sources */,

@@ -237,6 +237,7 @@ extension ProEntryPoint {
         case .uncertaintyTraining: .uncertaintyTraining
         case .behavioralExperiments: .behavioralExperiments
         case .reflectionJournal: .reflectionJournal
+        case .onboarding: .onboarding
         }
     }
 }

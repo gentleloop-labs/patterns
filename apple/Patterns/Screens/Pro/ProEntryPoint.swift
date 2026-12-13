@@ -15,6 +15,8 @@ enum ProEntryPoint: String, Identifiable {
     case uncertaintyTraining = "uncertainty_training"
     case behavioralExperiments = "behavioral_experiments"
     case reflectionJournal = "reflection_journal"
+    /// The Pro step of the conversational onboarding.
+    case onboarding
 
     var wireName: String { rawValue }
     var id: String { rawValue }
@@ -35,7 +37,7 @@ enum ProEntryPoint: String, Identifiable {
         case .uncertaintyTraining: strings.proHeadlineUncertaintyTraining
         case .behavioralExperiments: strings.proHeadlineBehavioralExperiments
         case .reflectionJournal: strings.proHeadlineReflectionJournal
-        case .settings: nil
+        case .settings, .onboarding: nil
         }
     }
 }

@@ -1,4 +1,5 @@
 import PatternsCore
+import StoreKit
 import SwiftUI
 
 /// How the conversation ends, for the root to act on.
@@ -33,9 +34,9 @@ struct ConversationOnboarding: View {
     @State private var analytics = false
     @State private var loaded = false
 
-    /// The onboarding paywall arrives with its own phase; until then the step
-    /// is left out, as Android did before billing.
-    private var paywallAvailable: Bool { false }
+    /// The Pro step shows only when purchases can be made and Pro isn't
+    /// owned; decided once, so a purchase on that step doesn't reshape the path.
+    @State private var paywallAvailable = false
 
     private var progress: OnboardingProgress { OnboardingProgress(model.prefs) }
     private var health: HealthProfileStore { HealthProfileStore(model.prefs) }
@@ -98,8 +99,7 @@ struct ConversationOnboarding: View {
                         onSupport: { saveConsent(); finish(.support) },
                         onContinue: { saveConsent(); next() })
         case .paywall:
-            // Not reachable until the onboarding paywall lands (see `paywallAvailable`).
-            EmptyView()
+            OnboardingPaywallPage(onDone: { next() })
         case .toolkit:
             ToolkitPage(tools: OnboardingRecommendations.toolkit(skipped ? [:] : answers, pro: model.proUnlocked),
                         personalised: !skipped,
@@ -116,6 +116,12 @@ struct ConversationOnboarding: View {
         loaded = true
         answers = health.answers()
         skipped = progress.skippedPersonalisation
+        paywallAvailable = AppStore.canMakePayments && !model.proUnlocked
+        #if DEBUG
+        // UI tests can't make payments; this shows the step (in its
+        // "purchases aren't available" state) so it can be checked.
+        if ProcessInfo.processInfo.arguments.contains("-forceOnboardingPaywall") { paywallAvailable = true }
+        #endif
         analytics = model.prefs.string(PreferenceKey.analyticsConsentDecision) == "granted"
         screen = path.resume(progress.screen)
         model.events.onboardingStarted()

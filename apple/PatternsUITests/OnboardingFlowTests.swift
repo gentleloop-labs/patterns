@@ -14,7 +14,9 @@ final class OnboardingFlowTests: XCTestCase {
         // The flow is long, and scrolling to lower options is slow in UI tests.
         executionTimeAllowance = 600
         app = XCUIApplication()
-        app.launchArguments = ["-AppleLanguages", "(en)", "-AppleLocale", "en_US", "-flutter.appLockEnabled", "<false/>"]
+        app.launchArguments = ["-AppleLanguages", "(en)", "-AppleLocale", "en_US", "-flutter.appLockEnabled", "<false/>",
+                               // The simulator can't make payments; show the Pro step anyway.
+                               "-forceOnboardingPaywall"]
     }
 
     private func shot(_ name: String) {
@@ -28,7 +30,7 @@ final class OnboardingFlowTests: XCTestCase {
         let button = app.buttons[label].firstMatch
         if !button.waitForExistence(timeout: 5) || !button.isHittable {
             // Long pages: the option may be below the fold.
-            for _ in 0..<4 where !button.isHittable { app.swipeUp(velocity: .slow) }
+            for _ in 0..<10 where !button.isHittable { app.swipeUp() }
         }
         XCTAssertTrue(button.exists, "no button \(label)", file: file, line: line)
         button.tap()
@@ -77,14 +79,21 @@ final class OnboardingFlowTests: XCTestCase {
         continueOn("11 values response")
         continueOn("12 why")
         continueOn("13 privacy")
+        // The Pro step: the same for everyone, with Not now as easy as buying.
+        XCTAssertTrue(app.buttons["Not now"].waitForExistence(timeout: 5), "the Pro step should follow privacy")
+        sleep(2)
+        shot("13b pro step")
+        app.swipeUp()
+        sleep(1)
+        shot("13c pro step lower")
+        tap("Not now")
         sleep(1)
         shot("14 toolkit")
 
-        // Back keeps the answers: the toolkit returns to privacy, and so on.
+        // Back keeps the answers: the toolkit returns to the Pro step, and so on.
         app.buttons["Back"].tap()
-        XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label CONTAINS[c] 'stays'")).firstMatch.waitForExistence(timeout: 3)
-                      || app.switches.firstMatch.exists, "Back from the toolkit should show privacy")
-        tap("Continue")
+        XCTAssertTrue(app.buttons["Not now"].waitForExistence(timeout: 3), "Back from the toolkit should show the Pro step")
+        tap("Not now")
 
         // New to ERP and suspecting OCD: Guided ERP first, the self-check offered.
         XCTAssertTrue(app.buttons["Guided ERP"].waitForExistence(timeout: 3))
@@ -172,6 +181,9 @@ final class OnboardingFlowTests: XCTestCase {
         sleep(1)
         shot("36 privacy large")
         tap("Continue")
+        sleep(1)
+        shot("36b pro step large")
+        tap("Not now")
         sleep(1)
         shot("37 toolkit large")
     }

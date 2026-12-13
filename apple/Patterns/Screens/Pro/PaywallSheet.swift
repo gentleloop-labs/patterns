@@ -337,6 +337,15 @@ private struct ProToolsSheet: View {
                     }
                 }
             }
+            .safeAreaInset(edge: .bottom) {
+                Text(strings.onboardingPaywallText(key: "freeStaysFree"))
+                    .font(.footnote)
+                    .foregroundStyle(AppColors.textSecondary)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.horizontal, 20)
+                    .padding(.vertical, 10)
+                    .background(.bar)
+            }
             .navigationTitle(strings.proPaywallTitle)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

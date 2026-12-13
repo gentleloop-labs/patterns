@@ -56,6 +56,8 @@ public enum UsageAnalyticsContext: String, CaseIterable, Sendable {
     case uncertaintyTraining = "uncertainty_training"
     case behavioralExperiments = "behavioral_experiments"
     case reflectionJournal = "reflection_journal"
+    /// The Pro step in the conversational onboarding (and consent given there).
+    case onboarding
 }
 
 /// `QueuedAnalyticsEvent`: one queued event, stored as the exact JSON text

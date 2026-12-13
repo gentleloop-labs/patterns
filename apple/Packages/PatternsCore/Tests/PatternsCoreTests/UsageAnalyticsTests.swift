@@ -41,7 +41,8 @@ struct UsageAnalyticsTests {
             "product_load_result", "purchase_canceled", "purchase_failed", "restore_started", "restore_completed",
             "restore_not_found", "restore_failed",
         ])
-        #expect(UsageAnalyticsContext.allCases.count == 20)
+        #expect(UsageAnalyticsContext.allCases.count == 21)
+        #expect(UsageAnalyticsContext.onboarding.rawValue == "onboarding")
         #expect(UsageAnalyticsContext.implementationIntentions.rawValue == "implementation_intentions")
     }
 
