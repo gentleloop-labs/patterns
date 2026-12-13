@@ -210,6 +210,49 @@ final class OnboardingFlowTests: XCTestCase {
         shot("first question after Show welcome")
     }
 
+    /// Settings › Tester (TestFlight, Xcode and Debug builds) shows the Pro
+    /// step once more even though Pro is unlocked.
+    func testTesterShowsProStepWhenProOwned() throws {
+        app.launchArguments = app.launchArguments.filter { $0 != "-forceOnboardingPaywall" }
+            + ["-flutter.proUnlocked", "<true/>"]
+        try requireFreshInstall()
+        tap("Get started")
+        tap("Skip the questions")
+        tap("Continue")
+        tap("Continue")
+        // Pro owned: straight to the toolkit.
+        XCTAssertFalse(app.buttons["Not now"].waitForExistence(timeout: 2))
+        tap("Go to my space")
+        XCTAssertTrue(app.tabBars.firstMatch.waitForExistence(timeout: 8))
+        tap("Settings")
+        tapStarting("Show onboarding with the Pro step")
+        sleep(1)
+        shot("tester section")
+        app.terminate()
+        app.launch()
+        tap("Get started")
+        tap("Skip the questions")
+        tap("Continue")
+        tap("Continue")
+        XCTAssertTrue(app.buttons["Not now"].waitForExistence(timeout: 5), "the Pro step should show")
+        shot("pro step while owned")
+        tap("Not now")
+        tap("Go to my space")
+        // One time only: a later Show welcome skips the step again.
+        XCTAssertTrue(app.tabBars.firstMatch.waitForExistence(timeout: 8))
+        tap("Settings")
+        tapStarting("Show the welcome screens")
+        sleep(1)
+        app.terminate()
+        app.launch()
+        tap("Get started")
+        tap("Skip the questions")
+        tap("Continue")
+        tap("Continue")
+        XCTAssertTrue(app.buttons["Go to my space"].waitForExistence(timeout: 5))
+        XCTAssertFalse(app.buttons["Not now"].exists)
+    }
+
     /// With sharing turned on at the privacy step, the queue is read after
     /// this test (see `scripts`): nothing from before consent, step numbers only.
     /// The endpoint goes nowhere, so events stay queued on the device.

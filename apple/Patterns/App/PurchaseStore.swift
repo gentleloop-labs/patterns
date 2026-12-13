@@ -39,6 +39,10 @@ final class PurchaseStore {
     /// was bought with another Apple Account. Settings then points to
     /// Restore purchases.
     private(set) var showsRestoreHint = false
+    /// True only in TestFlight and Xcode builds (the store-signed app
+    /// transaction says so). Settings then shows the tester tools, which an
+    /// App Store install never sees.
+    private(set) var testerToolsAvailable = false
 
     private let prefs: FlutterPreferences
     private let keychain: ProUnlockKeychain
@@ -99,6 +103,10 @@ final class PurchaseStore {
                 await self?.handle(update)
             }
         }
+        Task { [weak self] in
+            let available = await Self.isTestBuild()
+            self?.testerToolsAvailable = available
+        }
         let check = Task { [weak self] in
             for await unfinished in Transaction.unfinished {
                 await self?.handle(unfinished)
@@ -107,6 +115,28 @@ final class PurchaseStore {
         }
         launchCheck = check
         return check
+    }
+
+    /// TestFlight installs run in the sandbox and Xcode installs in the Xcode
+    /// environment; an App Store install is production. Only a verified app
+    /// transaction counts, and anything unknown is treated as the App Store.
+    private static func isTestBuild() async -> Bool {
+        #if DEBUG
+        return true
+        #else
+        guard case let .verified(app)? = try? await AppTransaction.shared else { return false }
+        return app.environment == .sandbox || app.environment == .xcode
+        #endif
+    }
+
+    /// Tester tools only: forgets the Pro unlock this device has cached, so a
+    /// test account whose purchases were cleared can buy again. If the
+    /// signed-in account still owns Pro, the next launch unlocks it again.
+    func forgetProOnThisDevice() {
+        guard testerToolsAvailable else { return }
+        keychain.remove()
+        prefs.set(false, for: PreferenceKey.proUnlocked)
+        proUnlocked = false
     }
 
     /// Stops listening for transactions. The app never calls it (the store

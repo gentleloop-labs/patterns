@@ -123,6 +123,32 @@ struct SettingsScreen: View {
             }
             .listRowBackground(AppColors.card)
 
+            if model.store.testerToolsAvailable {
+                // TestFlight and Xcode builds only; never on the App Store, so
+                // these lines are not translated.
+                Section {
+                    Button {
+                        model.prefs.set(false, for: PreferenceKey.hasStarted)
+                        OnboardingProgress(model.prefs).restart()
+                        model.prefs.set(true, for: TesterKeys.showProStep)
+                        navigation.showToast(strings.settingsText(key: "welcomeScheduled"), kind: .info)
+                    } label: {
+                        RowLabel("Show onboarding with the Pro step",
+                                 subtitle: "Next launch, even if this Apple Account owns Pro", icon: "hammer")
+                    }
+                    Button {
+                        model.store.forgetProOnThisDevice()
+                        navigation.showToast("Pro forgotten on this device. If this Apple Account owns Pro, it comes back at the next launch.", kind: .info)
+                    } label: {
+                        RowLabel("Forget Pro on this device",
+                                 subtitle: "For buying again after a test account's purchases were cleared", icon: "arrow.uturn.backward")
+                    }
+                } header: {
+                    Text(verbatim: "Tester")
+                }
+                .listRowBackground(AppColors.card)
+            }
+
             Section(strings.settingsHelpSection) {
                 Button {
                     model.prefs.set(false, for: PreferenceKey.tabTourSeen)

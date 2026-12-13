@@ -118,6 +118,9 @@ struct ConversationOnboarding: View {
         answers = health.answers()
         skipped = progress.skippedPersonalisation
         paywallAvailable = AppStore.canMakePayments && !model.proUnlocked
+        // Settings › Tester (TestFlight and Xcode builds only) can ask for the
+        // Pro step even when Pro is owned, so it can be checked.
+        if model.prefs.bool(TesterKeys.showProStep) == true { paywallAvailable = true }
         #if DEBUG
         // UI tests can't make payments; this shows the step (in its
         // "purchases aren't available" state) so it can be checked.
@@ -180,7 +183,10 @@ struct ConversationOnboarding: View {
             break
         }
         // Immediate access completes only once a choice is made there; Back returns here.
-        if exit != .immediateAccess { progress.completed = true }
+        if exit != .immediateAccess {
+            progress.completed = true
+            model.prefs.remove(TesterKeys.showProStep)
+        }
         progress.screen = nil
         onExit(exit)
     }
@@ -396,4 +402,10 @@ private struct ToolkitPage: View {
             PrimaryAction(title: s.ot("goToSpace"), action: onHome)
         }
     }
+}
+
+/// Preferences behind Settings › Tester, which only TestFlight and Xcode
+/// builds show.
+enum TesterKeys {
+    static let showProStep = "tester_showProStep"
 }
