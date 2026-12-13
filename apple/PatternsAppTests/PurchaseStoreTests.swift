@@ -21,11 +21,22 @@ final class PurchaseStoreTests: XCTestCase {
     }
 
     override func tearDown() async throws {
+        // Stores from this test must not keep handling (and finishing)
+        // transactions while the next test runs.
+        for store in stores { store.stop() }
+        stores = []
+        // Refund before clearing: clearing reaches StoreKit's entitlement
+        // list late, but a refunded purchase never counts, so whatever is
+        // still listed cannot unlock Pro in the next test.
+        for transaction in session.allTransactions() where transaction.cancelDate == nil {
+            try? session.refundTransaction(identifier: transaction.identifier)
+        }
         session.clearTransactions()
         defaults.removePersistentDomain(forName: suiteName)
     }
 
     private var keychain: FakeProUnlockKeychain!
+    private var stores: [PurchaseStore] = []
 
     /// `cached` is the legacy UserDefaults flag; `keychain` the device-only
     /// cache. Each test gets its own in-memory Keychain.
@@ -37,7 +48,9 @@ final class PurchaseStoreTests: XCTestCase {
         let prefs = FlutterPreferences(defaults: defaults)
         if let cached { prefs.set(cached, for: PreferenceKey.proUnlocked) }
         keychain = FakeProUnlockKeychain(state)
-        return (PurchaseStore(prefs: prefs, keychain: keychain, trustsLegacyFlag: trustsLegacyFlag), prefs)
+        let store = PurchaseStore(prefs: prefs, keychain: keychain, trustsLegacyFlag: trustsLegacyFlag)
+        stores.append(store)
+        return (store, prefs)
     }
 
     /// `SKTestSession` can only simulate purchases when StoreKit testing is
@@ -45,12 +58,24 @@ final class PurchaseStoreTests: XCTestCase {
     /// call fails with SKInternalErrorDomain 3. Tests that need it skip
     /// rather than hang on a real store sheet. Run them from Xcode.
     private func requireTestSession() async throws {
+        // Loading the product proves the session works without creating a
+        // purchase that would then have to be cleared.
         do {
-            try await session.buyProduct(identifier: PurchaseStore.proProductID)
-            session.clearTransactions()
+            let products = try await Product.products(for: [PurchaseStore.proProductID])
+            if products.isEmpty { throw XCTSkip("StoreKit test session returned no products here") }
+        } catch let skip as XCTSkip {
+            throw skip
         } catch {
             throw XCTSkip("StoreKit test session unavailable here: \(error)")
         }
+        // Every test starts with no valid Pro purchase. Earlier tests refund
+        // theirs on the way out; wait until StoreKit reflects that.
+        let deadline = ContinuousClock.now + .seconds(10)
+        while await hasEntitlement(), ContinuousClock.now < deadline {
+            try? await Task.sleep(for: .milliseconds(100))
+        }
+        let leftover = await hasEntitlement()
+        XCTAssertFalse(leftover, "StoreKit still lists a cleared purchase")
     }
 
     private func waitUntil(_ condition: @MainActor () -> Bool, timeout: Duration = .seconds(10)) async {
@@ -140,7 +165,9 @@ final class PurchaseStoreTests: XCTestCase {
     func testOutsidePurchaseUnlocksAndRefundRevokes() async throws {
         try await requireTestSession()
         let (store, prefs) = makeStore()
-        store.start()
+        // Let the launch check finish first, so the purchase below arrives
+        // as an update (an outside unlock), not through that check.
+        await store.start().value
         XCTAssertFalse(store.proUnlocked)
 
         try await session.buyProduct(identifier: PurchaseStore.proProductID)
@@ -152,7 +179,8 @@ final class PurchaseStoreTests: XCTestCase {
 
         let transaction = try XCTUnwrap(session.allTransactions().first { $0.productIdentifier == PurchaseStore.proProductID })
         try session.refundTransaction(identifier: transaction.identifier)
-        await waitUntil { !store.proUnlocked }
+        await waitUntil({ !store.proUnlocked }, timeout: .seconds(30))
+        if store.proUnlocked { try await requireRefundDelivered(transaction.identifier, wait: .zero) }
         XCTAssertFalse(store.proUnlocked)
         XCTAssertEqual(prefs.bool(PreferenceKey.proUnlocked), false)
         XCTAssertEqual(keychain.state, .absent)
@@ -168,20 +196,13 @@ final class PurchaseStoreTests: XCTestCase {
         try session.refundTransaction(identifier: transaction.identifier)
         // The test session applies the refund asynchronously; on a real
         // device it is already in StoreKit's local copy by the next launch.
-        var refunded = false
-        let deadline = ContinuousClock.now + .seconds(10)
-        while !refunded, ContinuousClock.now < deadline {
-            if case let .verified(latest)? = await Transaction.latest(for: PurchaseStore.proProductID) {
-                refunded = latest.revocationDate != nil
-            }
-            if !refunded { try? await Task.sleep(for: .milliseconds(100)) }
-        }
-        XCTAssertTrue(refunded, "StoreKit never reported the refund")
+        try await requireRefundDelivered(transaction.identifier)
 
         let (store, prefs) = makeStore(cached: true, keychain: .unlocked)
         XCTAssertTrue(store.proUnlocked)
         await store.reconcile(force: true)
-        XCTAssertFalse(store.proUnlocked)
+        let state = store.proUnlocked ? await storeKitState(refunded: transaction.identifier) : ""
+        XCTAssertFalse(store.proUnlocked, state)
         XCTAssertEqual(prefs.bool(PreferenceKey.proUnlocked), false)
         XCTAssertEqual(keychain.state, .absent)
     }
@@ -212,6 +233,43 @@ final class PurchaseStoreTests: XCTestCase {
         await store.reconcile(force: true)
         XCTAssertTrue(store.proUnlocked)
         XCTAssertEqual(keychain.state, .unlocked)
+    }
+
+    /// Waits for StoreKit to report the refund of test transaction `id`.
+    /// Test mode occasionally never delivers it (the session marks the
+    /// purchase cancelled while StoreKit still reports it valid, seen about
+    /// once in 60 runs). The app cannot act on a refund it never receives,
+    /// so the test is skipped then rather than failed: it could not judge
+    /// the app.
+    private func requireRefundDelivered(_ id: UInt, wait: Duration = .seconds(30)) async throws {
+        let deadline = ContinuousClock.now + wait
+        while true {
+            if case let .verified(latest)? = await Transaction.latest(for: PurchaseStore.proProductID),
+               latest.revocationDate != nil {
+                return
+            }
+            if ContinuousClock.now >= deadline { break }
+            try? await Task.sleep(for: .milliseconds(100))
+        }
+        throw XCTSkip("StoreKit test mode did not deliver the refund: \(await storeKitState(refunded: id))")
+    }
+
+    /// What StoreKit lists, for failure messages: the refunded test
+    /// transaction, the latest Pro transaction and every current entitlement.
+    private func storeKitState(refunded: UInt) async -> String {
+        var lines = ["refunded test transaction \(refunded)"]
+        if case let .verified(t)? = await Transaction.latest(for: PurchaseStore.proProductID) {
+            lines.append("latest \(t.id) original \(t.originalID) revoked \(t.revocationDate != nil)")
+        } else {
+            lines.append("latest: none or unverified")
+        }
+        for await result in Transaction.currentEntitlements {
+            if case let .verified(t) = result {
+                lines.append("entitlement \(t.id) original \(t.originalID) revoked \(t.revocationDate != nil)")
+            }
+        }
+        lines.append("session: " + session.allTransactions().map { "\($0.identifier) cancelled \($0.cancelDate != nil)" }.joined(separator: ", "))
+        return lines.joined(separator: "; ")
     }
 
     private func hasEntitlement() async -> Bool {

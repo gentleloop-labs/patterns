@@ -44,6 +44,7 @@ final class PurchaseStore {
     private let keychain: ProUnlockKeychain
     private let trustsLegacyFlag: Bool
     private var updatesTask: Task<Void, Never>?
+    private var launchCheck: Task<Void, Never>?
     private var lastReconciliation: Date?
 
     init(
@@ -87,19 +88,35 @@ final class PurchaseStore {
     /// Call once at launch: finishes transactions left over from earlier
     /// sessions (including ones the Flutter build never completed), listens
     /// for new ones, and checks the current entitlements.
-    func start() {
-        guard updatesTask == nil else { return }
+    ///
+    /// Returns the launch check (leftover transactions, then the entitlement
+    /// reconciliation) so tests can wait for it before acting.
+    @discardableResult
+    func start() -> Task<Void, Never> {
+        if let launchCheck { return launchCheck }
         updatesTask = Task { [weak self] in
             for await update in Transaction.updates {
                 await self?.handle(update)
             }
         }
-        Task { [weak self] in
+        let check = Task { [weak self] in
             for await unfinished in Transaction.unfinished {
                 await self?.handle(unfinished)
             }
             await self?.reconcile(force: true)
         }
+        launchCheck = check
+        return check
+    }
+
+    /// Stops listening for transactions. The app never calls it (the store
+    /// lives as long as the app); tests do, so stores from earlier tests do
+    /// not keep finishing transactions in later ones.
+    func stop() {
+        updatesTask?.cancel()
+        launchCheck?.cancel()
+        updatesTask = nil
+        launchCheck = nil
     }
 
     /// Grants Pro if the device holds a valid store-signed entitlement, and
@@ -117,9 +134,12 @@ final class PurchaseStore {
         let now = Date()
         if !force, let last = lastReconciliation, now.timeIntervalSince(last) < 15 * 60 { return }
         lastReconciliation = now
-        if await hasProEntitlement() {
+        // A refunded purchase never counts, even while StoreKit still lists
+        // it among current entitlements (that list can lag the refund).
+        let refunded = await refundedProPurchase()
+        if await hasProEntitlement(excluding: refunded) {
             setUnlocked(true)
-        } else if await isProRevoked() {
+        } else if refunded != nil {
             setUnlocked(false)
         } else if case .absent = keychain.read(), !trustsLegacyFlag, proUnlocked {
             // Only the editable UserDefaults flag said Pro.
@@ -196,8 +216,11 @@ final class PurchaseStore {
         case let .verified(transaction):
             if transaction.productID == Self.proProductID {
                 if transaction.revocationDate != nil {
-                    // A refund. Keep Pro if another valid entitlement exists.
-                    if await !hasProEntitlement() { setUnlocked(false) }
+                    // A refund. Keep Pro only if another valid entitlement
+                    // exists. The refunded purchase itself is left out: StoreKit
+                    // can still list it among current entitlements for a moment
+                    // after delivering the refund, which kept Pro on.
+                    if await !hasProEntitlement(excluding: transaction.originalID) { setUnlocked(false) }
                 } else {
                     let wasUnlocked = proUnlocked
                     setUnlocked(true)
@@ -211,25 +234,29 @@ final class PurchaseStore {
         }
     }
 
-    private func hasProEntitlement() async -> Bool {
+    /// Whether a valid, unrefunded Pro entitlement exists, other than the
+    /// purchase `excluded` (an original transaction id) when given.
+    private func hasProEntitlement(excluding excluded: UInt64? = nil) async -> Bool {
         for await result in Transaction.currentEntitlements {
             if case let .verified(transaction) = result,
                transaction.productID == Self.proProductID,
-               transaction.revocationDate == nil {
+               transaction.revocationDate == nil,
+               transaction.originalID != excluded {
                 return true
             }
         }
         return false
     }
 
-    /// True only when the latest store-signed Pro transaction carries a
-    /// revocation date. No transaction, or an unverified one, is not proof
-    /// of a refund.
-    private func isProRevoked() async -> Bool {
-        guard case let .verified(transaction)? = await Transaction.latest(for: Self.proProductID) else {
-            return false
+    /// The original transaction id of the Pro purchase, when the latest
+    /// store-signed Pro transaction carries a revocation date (a refund).
+    /// No transaction, or an unverified one, is not proof of a refund.
+    private func refundedProPurchase() async -> UInt64? {
+        guard case let .verified(transaction)? = await Transaction.latest(for: Self.proProductID),
+              transaction.revocationDate != nil else {
+            return nil
         }
-        return transaction.revocationDate != nil
+        return transaction.originalID
     }
 
     /// Persists every store-backed decision, even when the visible state is
