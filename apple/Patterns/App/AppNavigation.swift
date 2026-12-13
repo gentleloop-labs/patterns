@@ -99,6 +99,9 @@ final class AppNavigation {
     var paywall: ProEntryPoint?
     /// Set when onboarding finishes; the home routes into it once.
     var pendingFirstRun: FirstRunPath?
+    /// Set when onboarding ends on a toolkit card or the support link; the
+    /// home opens that tool once (a locked Pro tool opens its paywall).
+    var pendingTool: PatternsTool?
     /// Bumped by Settings to replay the tab tour on the home screen.
     private(set) var tourRequest = 0
 
