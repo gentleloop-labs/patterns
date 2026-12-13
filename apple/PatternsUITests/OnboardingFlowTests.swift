@@ -208,4 +208,60 @@ final class OnboardingFlowTests: XCTestCase {
         sleep(2)
         app.terminate()
     }
+
+    /// A paced tour for a screen recording: the whole onboarding, then every
+    /// tab, a Pro tool's paywall and Your preferences. Runs only when asked
+    /// (`TEST_RUNNER_PATTERNS_TOUR=1`), so normal runs stay quick.
+    func testTour() throws {
+        guard ProcessInfo.processInfo.environment["PATTERNS_TOUR"] == "1" else {
+            throw XCTSkip("Recording tour; set TEST_RUNNER_PATTERNS_TOUR=1")
+        }
+        executionTimeAllowance = 900
+        func look(_ seconds: UInt32 = 2) { sleep(seconds) }
+        func next() { look(); tap("Continue") }
+        try requireFreshInstall()
+        look(3)
+        tap("Get started")
+
+        look(); tap("I want to practise ERP."); next()
+        look(3); next()                                   // response with the Guided ERP example
+        look(); tap("No, I’m completely new to it."); next()
+        look(3); next()
+        look(); tap("No, but I suspect I have OCD."); next()
+        look(3); next()
+        look(); tap("Checking"); tap("Harm-related fears"); next()
+        look(3); next()
+        look(); tap("Spending time with people I love"); tap("Enjoying the little things"); next()
+        look(3); next()
+        look(4); next()                                   // founder note
+        look(3); app.swipeUp(); look(2); next()           // privacy
+        look(3); app.swipeUp(); look(2); app.swipeDown()  // Pro step
+        look(); tap("Not now")
+        look(4)
+        tap("Go to my space")
+
+        XCTAssertTrue(app.tabBars.firstMatch.waitForExistence(timeout: 8))
+        look(4)
+        app.swipeUp(); look(2); app.swipeDown(); look()
+        for tab in ["Journal", "Track", "Practice"] {
+            app.tabBars.buttons[tab].tap()
+            look(3)
+        }
+        app.swipeUp(); look(2); app.swipeDown(); look()
+        tapStarting("Exposure Hierarchy")                 // a Pro tool: the paywall
+        look(4)
+        app.swipeUp(); look(2)
+        if app.buttons["Close"].exists { app.buttons["Close"].tap() } else { app.swipeDown(velocity: .fast) }
+        look()
+        app.tabBars.buttons["Insights"].tap()
+        look(3)
+        app.tabBars.buttons["Today"].tap()
+        look()
+        app.buttons["Settings"].firstMatch.tap()
+        look(3)
+        tapStarting("Your preferences")
+        look(4)
+        app.navigationBars.buttons.element(boundBy: 0).tap()
+        look(2)
+    }
 }
