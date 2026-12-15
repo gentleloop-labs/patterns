@@ -39,9 +39,9 @@ final class PurchaseStore {
     /// was bought with another Apple Account. Settings then points to
     /// Restore purchases.
     private(set) var showsRestoreHint = false
-    /// True only in TestFlight and Xcode builds (the store-signed app
-    /// transaction says so). Settings then shows the tester tools, which an
-    /// App Store install never sees.
+    /// True only in builds compiled with TESTER_TOOLS (Debug, and TestFlight
+    /// builds archived with it) that also run in TestFlight or Xcode. Builds
+    /// for App Review leave the flag out, so reviewers never see the tools.
     private(set) var testerToolsAvailable = false
 
     private let prefs: FlutterPreferences
@@ -121,7 +121,9 @@ final class PurchaseStore {
     /// environment; an App Store install is production. Only a verified app
     /// transaction counts, and anything unknown is treated as the App Store.
     private static func isTestBuild() async -> Bool {
-        #if DEBUG
+        #if !TESTER_TOOLS
+        return false
+        #elseif DEBUG
         return true
         #else
         guard case let .verified(app)? = try? await AppTransaction.shared else { return false }
@@ -132,12 +134,14 @@ final class PurchaseStore {
     /// Tester tools only: forgets the Pro unlock this device has cached, so a
     /// test account whose purchases were cleared can buy again. If the
     /// signed-in account still owns Pro, the next launch unlocks it again.
+    #if TESTER_TOOLS
     func forgetProOnThisDevice() {
         guard testerToolsAvailable else { return }
         keychain.remove()
         prefs.set(false, for: PreferenceKey.proUnlocked)
         proUnlocked = false
     }
+    #endif
 
     /// Stops listening for transactions. The app never calls it (the store
     /// lives as long as the app); tests do, so stores from earlier tests do

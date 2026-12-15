@@ -123,6 +123,7 @@ struct SettingsScreen: View {
             }
             .listRowBackground(AppColors.card)
 
+            #if TESTER_TOOLS
             if model.store.testerToolsAvailable {
                 // TestFlight and Xcode builds only; never on the App Store, so
                 // these lines are not translated.
@@ -148,6 +149,8 @@ struct SettingsScreen: View {
                 }
                 .listRowBackground(AppColors.card)
             }
+
+            #endif
 
             Section(strings.settingsHelpSection) {
                 Button {
