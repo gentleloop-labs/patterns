@@ -79,7 +79,11 @@ struct OcdTrackerScreen: View {
             .overlay {
                 if filtered.isEmpty {
                     ContentUnavailableView {
-                        Label(strings.trackerEmptyTitle, systemImage: "scope")
+                        VStack(spacing: 12) {
+                            MascotView(.thinking, height: 96)
+                            Text(strings.trackerEmptyTitle)
+                                .font(.title2.bold())
+                        }
                     } description: {
                         Text(strings.trackerEmptyBody)
                     } actions: {

@@ -52,6 +52,11 @@ enum Route: Hashable {
     case firstRunActivity(FirstRunPath)
     /// `FirstRunResultScreen`.
     case firstRunResult(FirstRunPath)
+    /// "Make Patterns yours": the onboarding questions on their own.
+    case personalise
+    /// Settings › Your preferences, and one answer edited from there.
+    case yourPreferences
+    case editPreference(QuestionID)
 }
 
 /// What `showQuietCompletion` says after an activity is saved.
@@ -99,6 +104,9 @@ final class AppNavigation {
     var paywall: ProEntryPoint?
     /// Set when onboarding finishes; the home routes into it once.
     var pendingFirstRun: FirstRunPath?
+    /// Set when onboarding ends on a toolkit card or the support link; the
+    /// home opens that tool once (a locked Pro tool opens its paywall).
+    var pendingTool: PatternsTool?
     /// Bumped by Settings to replay the tab tour on the home screen.
     private(set) var tourRequest = 0
 

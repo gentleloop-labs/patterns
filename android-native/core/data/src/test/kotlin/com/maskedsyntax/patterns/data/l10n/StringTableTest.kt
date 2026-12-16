@@ -27,7 +27,7 @@ class StringTableTest {
 
     @Test fun everyMessageMatchesFlutterInEveryLanguage() {
         val cases = DartJson.parse(File(System.getProperty("fixturesDir"), "l10n.json").readText()).jsonArray
-        assertEquals(14280, cases.size)
+        assertEquals(15846, cases.size)
         val tables = LocaleResolver.SUPPORTED.associateWith(::table)
         val mismatches = mutableListOf<String>()
         val zeroFixed = sortedSetOf<String>()
@@ -67,7 +67,7 @@ class StringTableTest {
 
     @Test fun everyLanguageHasEveryEnglishKey() {
         val english = table("en").keys
-        assertEquals(745, english.size)
+        assertEquals(756, english.size)
         for (locale in LocaleResolver.SUPPORTED) assertEquals(locale, english, table(locale).keys)
     }
 

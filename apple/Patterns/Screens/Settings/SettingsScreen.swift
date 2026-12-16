@@ -42,6 +42,10 @@ struct SettingsScreen: View {
                     Label(strings.languageTitle, systemImage: "character.bubble")
                 }
                 .pickerStyle(.navigationLink)
+                NavigationLink(value: Route.yourPreferences) {
+                    RowLabel(strings.onboardingText(key: "preferencesTitle"),
+                             subtitle: strings.onboardingText(key: "preferencesSubtitle"), icon: "sparkles")
+                }
                 Toggle(isOn: Binding(get: { model.calmInsightsEnabled }, set: { model.setCalmInsights($0) })) {
                     RowLabel(strings.calmInsightsTitle, subtitle: strings.calmInsightsSubtitle, icon: "leaf")
                 }
@@ -92,7 +96,7 @@ struct SettingsScreen: View {
             }
             .listRowBackground(AppColors.card)
 
-            Section(strings.settingsProSection) {
+            Section {
                 if model.proUnlocked {
                     RowLabel(strings.settingsProActiveTitle, subtitle: strings.settingsProActiveSubtitle, icon: "checkmark.seal.fill")
                 } else {
@@ -110,8 +114,43 @@ struct SettingsScreen: View {
                     RowLabel(strings.settingsRestorePurchasesTitle, subtitle: strings.settingsRestorePurchasesSubtitle,
                              icon: "arrow.clockwise")
                 }
+            } header: {
+                Text(strings.settingsProSection)
+            } footer: {
+                if !model.proUnlocked && model.store.showsRestoreHint {
+                    Text(strings.settingsRestoreHint)
+                }
             }
             .listRowBackground(AppColors.card)
+
+            #if TESTER_TOOLS
+            if model.store.testerToolsAvailable {
+                // TestFlight and Xcode builds only; never on the App Store, so
+                // these lines are not translated.
+                Section {
+                    Button {
+                        model.prefs.set(false, for: PreferenceKey.hasStarted)
+                        OnboardingProgress(model.prefs).restart()
+                        model.prefs.set(true, for: TesterKeys.showProStep)
+                        navigation.showToast(strings.settingsText(key: "welcomeScheduled"), kind: .info)
+                    } label: {
+                        RowLabel("Show onboarding with the Pro step",
+                                 subtitle: "Next launch, even if this Apple Account owns Pro", icon: "hammer")
+                    }
+                    Button {
+                        model.store.forgetProOnThisDevice()
+                        navigation.showToast("Pro forgotten on this device. If this Apple Account owns Pro, it comes back at the next launch.", kind: .info)
+                    } label: {
+                        RowLabel("Forget Pro on this device",
+                                 subtitle: "For buying again after a test account's purchases were cleared", icon: "arrow.uturn.backward")
+                    }
+                } header: {
+                    Text(verbatim: "Tester")
+                }
+                .listRowBackground(AppColors.card)
+            }
+
+            #endif
 
             Section(strings.settingsHelpSection) {
                 Button {
@@ -123,6 +162,9 @@ struct SettingsScreen: View {
                 Button {
                     // Next launch, as in Flutter: the current session carries on.
                     model.prefs.set(false, for: PreferenceKey.hasStarted)
+                    // The conversation starts again from its welcome, questions
+                    // included even if they were skipped; answers are kept (as Android).
+                    OnboardingProgress(model.prefs).restart()
                     navigation.showToast(strings.settingsText(key: "welcomeScheduled"), kind: .info)
                 } label: {
                     RowLabel(strings.settingsShowWelcomeTitle, subtitle: strings.settingsShowWelcomeSubtitle, icon: "sparkles")
@@ -158,6 +200,7 @@ struct SettingsScreen: View {
             case .paywall: PaywallSheet(entryPoint: .settings)
             case .privacy: PrivacySheet(onPolicy: openPrivacyPolicy)
             case .report: ExportReportSheet()
+            case .feedback: FeedbackSheet()
             }
         }
         .alert(prompt.map { title(for: $0, strings) } ?? "",
@@ -415,7 +458,6 @@ struct SettingsScreen: View {
     // MARK: Links
 
     private static let appStoreID = "6762611172"
-    private static let supportEmail = "aftaab@aftaab.dev"
 
     private func openStoreReview() {
         guard let url = URL(string: "https://apps.apple.com/app/id\(Self.appStoreID)?action=write-review") else { return }
@@ -425,19 +467,9 @@ struct SettingsScreen: View {
         }
     }
 
+    /// The in-app form; `backend/feedback` emails it to the developer.
     private func sendFeedback() {
-        var components = URLComponents()
-        components.scheme = "mailto"
-        components.path = Self.supportEmail
-        components.queryItems = [
-            URLQueryItem(name: "subject", value: "Patterns feedback"),
-            URLQueryItem(name: "body", value: "Hi,\n\nMy feedback about Patterns:\n\n"),
-        ]
-        guard let url = components.url else { return }
-        openURL(url) { opened in
-            if opened { model.events.feedbackStarted() }
-            else { navigation.showToast(model.strings.settingsEmailOpenFailed(email: Self.supportEmail), kind: .error) }
-        }
+        sheet = .feedback
     }
 
     private func openPrivacyPolicy() {
@@ -459,7 +491,7 @@ struct SettingsScreen: View {
 // MARK: - Sheets and prompts
 
 private enum SettingsSheet: String, Identifiable {
-    case paywall, privacy, report
+    case paywall, privacy, report, feedback
     var id: String { rawValue }
 }
 

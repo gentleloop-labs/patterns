@@ -103,6 +103,44 @@ class AppLocalizationsFr extends AppLocalizations {
       'Restaurer un déverrouillage antérieur de Patterns Pro';
 
   @override
+  String get settingsRestoreHint =>
+      'Vous avez déjà acheté Pro ? Connectez-vous à l\'App Store avec le compte Apple utilisé, puis touchez « Restaurer les achats ».';
+
+  @override
+  String get feedbackMessagePlaceholder => 'Votre message';
+
+  @override
+  String get feedbackEmailLabel =>
+      'Votre e-mail (facultatif, pour une réponse)';
+
+  @override
+  String get feedbackPrivacyNote =>
+      'Envoyé au développeur par e-mail. N\'incluez rien que vous préférez garder privé.';
+
+  @override
+  String get feedbackSendAction => 'Envoyer';
+
+  @override
+  String get feedbackSent => 'Merci ! Votre message a été envoyé.';
+
+  @override
+  String get feedbackOffline =>
+      'Vous êtes hors ligne. Votre message est enregistré.';
+
+  @override
+  String get feedbackConnectionFailed =>
+      'Échec de l\'envoi. Vérifiez votre connexion.';
+
+  @override
+  String get feedbackRateLimited => 'Patientez quelques minutes.';
+
+  @override
+  String get feedbackServerFailed => 'Échec de l\'envoi. Réessayez plus tard.';
+
+  @override
+  String get feedbackEmailInvalid => 'Vérifiez l\'adresse e-mail.';
+
+  @override
   String get settingsRedeemCodeTitle => 'Utiliser un code';
 
   @override
@@ -948,6 +986,42 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get proPaywallLoadingLabel => 'Chargement de Patterns Pro';
+
+  @override
+  String get proPaywallHeroTitle => 'Tous les outils, débloqués une fois';
+
+  @override
+  String proPaywallOneTimePrice(String price) {
+    return '$price · paiement unique';
+  }
+
+  @override
+  String get proPaywallEveryToolTitle => 'Tous les outils Pro';
+
+  @override
+  String get proPaywallEveryToolBody =>
+      'Échelles d’exposition, surf de l’envie, programmes et plus.';
+
+  @override
+  String get proPaywallPayOnceTitle => 'Un seul paiement';
+
+  @override
+  String get proPaywallPayOnceBody =>
+      'Pas d’abonnement, pas de renouvellement, rien de plus à payer.';
+
+  @override
+  String get proPaywallNewPhoneTitle => 'Sur un nouveau téléphone';
+
+  @override
+  String get proPaywallNewPhoneBodyApple =>
+      'Restaurez Pro gratuitement avec le même compte Apple.';
+
+  @override
+  String get proPaywallNewPhoneBodyGoogle =>
+      'Restaurez Pro gratuitement avec le même compte Google.';
+
+  @override
+  String get proPaywallSeeAllTools => 'Voir tous les outils Pro';
 
   @override
   String get proHeadlineSettings => 'Passer du suivi à la pratique';
@@ -4532,40 +4606,4 @@ class AppLocalizationsFr extends AppLocalizations {
     });
     return '$_temp0';
   }
-
-  @override
-  String proPaywallOneTimePrice(String price) {
-    return '$price · paiement unique';
-  }
-
-  @override
-  String get proPaywallHeroTitle => 'Tous les outils, débloqués une fois';
-
-  @override
-  String get proPaywallEveryToolTitle => 'Tous les outils Pro';
-
-  @override
-  String get proPaywallEveryToolBody =>
-      'Échelles d’exposition, surf de l’envie, programmes et plus.';
-
-  @override
-  String get proPaywallPayOnceTitle => 'Payez une fois';
-
-  @override
-  String get proPaywallPayOnceBody =>
-      'Pas d’abonnement, pas de renouvellement, rien d’autre à payer.';
-
-  @override
-  String get proPaywallNewPhoneTitle => 'Sur un nouveau téléphone';
-
-  @override
-  String get proPaywallNewPhoneBodyApple =>
-      'Restaurez Pro gratuitement avec le même compte Apple.';
-
-  @override
-  String get proPaywallNewPhoneBodyGoogle =>
-      'Restaurez Pro gratuitement avec le même compte Google.';
-
-  @override
-  String get proPaywallSeeAllTools => 'Voir tous les outils Pro';
 }

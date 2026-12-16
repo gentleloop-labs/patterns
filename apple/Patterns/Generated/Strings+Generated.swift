@@ -58,6 +58,28 @@ extension Strings {
     var settingsRestorePurchasesTitle: String { string("settingsRestorePurchasesTitle") }
     /// Restore a previous Patterns Pro unlock
     var settingsRestorePurchasesSubtitle: String { string("settingsRestorePurchasesSubtitle") }
+    /// Bought Pro before? Sign in to the App Store with the Apple Account you used, then tap Restore purchases.
+    var settingsRestoreHint: String { string("settingsRestoreHint") }
+    /// Your message
+    var feedbackMessagePlaceholder: String { string("feedbackMessagePlaceholder") }
+    /// Your email (optional, for a reply)
+    var feedbackEmailLabel: String { string("feedbackEmailLabel") }
+    /// Sent to the developer by email. Leave out anything you'd rather keep private.
+    var feedbackPrivacyNote: String { string("feedbackPrivacyNote") }
+    /// Send
+    var feedbackSendAction: String { string("feedbackSendAction") }
+    /// Thank you! Your message was sent.
+    var feedbackSent: String { string("feedbackSent") }
+    /// You're offline. Your message is saved.
+    var feedbackOffline: String { string("feedbackOffline") }
+    /// Couldn't send. Check your connection.
+    var feedbackConnectionFailed: String { string("feedbackConnectionFailed") }
+    /// Please wait a few minutes.
+    var feedbackRateLimited: String { string("feedbackRateLimited") }
+    /// Couldn't send. Try again later.
+    var feedbackServerFailed: String { string("feedbackServerFailed") }
+    /// Check the email address.
+    var feedbackEmailInvalid: String { string("feedbackEmailInvalid") }
     /// Redeem a code
     var settingsRedeemCodeTitle: String { string("settingsRedeemCodeTitle") }
     /// Unlock Patterns Pro with an offer code
@@ -346,7 +368,7 @@ extension Strings {
     var onboardingHeadline: String { string("onboardingHeadline") }
     /// Log the intrusive thought, delay the compulsion, and practise responding differently, one small step at a t...
     var onboardingIntroduction: String { string("onboardingIntroduction") }
-    /// Your OCD data stays on this device. No account. No cloud sync.
+    /// Your OCD data is stored on your device. No account. Nothing syncs to our servers.
     var onboardingPrivacy: String { string("onboardingPrivacy") }
     /// Get started
     var getStartedAction: String { string("getStartedAction") }
@@ -398,6 +420,28 @@ extension Strings {
     var whatsNew20PhotosBody: String { string("whatsNew20PhotosBody") }
     /// Explore Patterns 2.0
     var whatsNew20ExploreAction: String { string("whatsNew20ExploreAction") }
+    /// Rebuilt for Android
+    var whatsNew20AndroidTitle: String { string("whatsNew20AndroidTitle") }
+    /// Patterns 2.0 is now a native Android app. Everything you saved is still here.
+    var whatsNew20AndroidBody: String { string("whatsNew20AndroidBody") }
+    /// Looks and feels like Android
+    var whatsNew20AndroidNativeTitle: String { string("whatsNew20AndroidNativeTitle") }
+    /// Material design throughout, with the back gesture preview and layouts that use the space on larger screens.
+    var whatsNew20AndroidNativeBody: String { string("whatsNew20AndroidNativeBody") }
+    /// Works with your phone settings
+    var whatsNew20AndroidSettingsTitle: String { string("whatsNew20AndroidSettingsTitle") }
+    /// Font size, TalkBack, dark theme and Remove animations all apply automatically.
+    var whatsNew20AndroidSettingsBody: String { string("whatsNew20AndroidSettingsBody") }
+    /// Make Patterns yours
+    var whatsNew20AndroidPersonaliseTitle: String { string("whatsNew20AndroidPersonaliseTitle") }
+    /// Answer a few short questions in Settings › Your preferences to see suggested places to start.
+    var whatsNew20AndroidPersonaliseBody: String { string("whatsNew20AndroidPersonaliseBody") }
+    /// Your entries, plans and settings stay as they were. Nothing was uploaded during the update.
+    var whatsNew20AndroidNote: String { string("whatsNew20AndroidNote") }
+    /// Patterns 2.0 is here
+    var whatsNew20AndroidAnnouncementTitle: String { string("whatsNew20AndroidAnnouncementTitle") }
+    /// Patterns is now a native Android app. Your entries are all still here.
+    var whatsNew20AndroidAnnouncementBody: String { string("whatsNew20AndroidAnnouncementBody") }
     /// Practice without pressure
     var whatsNewTitle: String { string("whatsNewTitle") }
     /// Patterns 1.10 brings calmer insights, quieter session endings, accessibility improvements, and optional lan...
@@ -494,6 +538,26 @@ extension Strings {
     var proPaywallContinueAction: String { string("proPaywallContinueAction") }
     /// Loading Patterns Pro
     var proPaywallLoadingLabel: String { string("proPaywallLoadingLabel") }
+    /// Every tool, unlocked once
+    var proPaywallHeroTitle: String { string("proPaywallHeroTitle") }
+    /// {price} · one time
+    func proPaywallOneTimePrice(price: String) -> String { string("proPaywallOneTimePrice", ["price": .string(price)]) }
+    /// Every Pro tool
+    var proPaywallEveryToolTitle: String { string("proPaywallEveryToolTitle") }
+    /// Exposure ladders, urge surfing, programs and more.
+    var proPaywallEveryToolBody: String { string("proPaywallEveryToolBody") }
+    /// Pay once
+    var proPaywallPayOnceTitle: String { string("proPaywallPayOnceTitle") }
+    /// No subscription, no renewal, nothing more to pay.
+    var proPaywallPayOnceBody: String { string("proPaywallPayOnceBody") }
+    /// On a new phone
+    var proPaywallNewPhoneTitle: String { string("proPaywallNewPhoneTitle") }
+    /// Restore Pro for free with the same Apple Account.
+    var proPaywallNewPhoneBodyApple: String { string("proPaywallNewPhoneBodyApple") }
+    /// Restore Pro for free with the same Google account.
+    var proPaywallNewPhoneBodyGoogle: String { string("proPaywallNewPhoneBodyGoogle") }
+    /// See every Pro tool
+    var proPaywallSeeAllTools: String { string("proPaywallSeeAllTools") }
     /// Move beyond tracking and practise
     var proHeadlineSettings: String { string("proHeadlineSettings") }
     /// Build on today’s practice
@@ -1428,4 +1492,28 @@ extension Strings {
     func settingsEmailOpenFailed(email: String) -> String { string("settingsEmailOpenFailed", ["email": .string(email)]) }
     /// Your entry could not be saved. Please try again.
     var journalSaveError: String { string("journalSaveError") }
+    /// {key, select, welcomeHeadline{Make more room for life beyond OCD.} welcomeBody{A private space to practise ...
+    func onboardingText(key: String) -> String { string("onboardingText", ["key": .string(key)]) }
+    /// {key, select, bringsYouTitle{What brings you to Patterns?} bringsYouHint{Let’s find a good place for you to...
+    func onboardingQuestionText(key: String) -> String { string("onboardingQuestionText", ["key": .string(key)]) }
+    /// {key, select, bringsYou_compulsions{I want to manage my compulsions.} bringsYou_understand{I want to unders...
+    func onboardingOptionText(key: String) -> String { string("onboardingOptionText", ["key": .string(key)]) }
+    /// {key, select, brings_compulsionsTitle{Space between an urge and a response} brings_compulsionsBody{Patterns...
+    func onboardingResponseText(key: String) -> String { string("onboardingResponseText", ["key": .string(key)]) }
+    /// {value, select, people{time with people you love} hobbies{your hobbies} present{being present} newExperienc...
+    func onboardingValueShort(value: String) -> String { string("onboardingValueShort", ["value": .string(value)]) }
+    /// You’re making room for {value}.
+    func onboardingValuesLine(value: String) -> String { string("onboardingValuesLine", ["value": .string(value)]) }
+    /// {tool, select, journal{Journal} ocdTracker{OCD Tracker} other{}}
+    func onboardingToolName(tool: String) -> String { string("onboardingToolName", ["tool": .string(tool)]) }
+    /// {key, select, standardHeadline{Explore everything Patterns offers.} standardBody{Patterns Pro unlocks every...
+    func onboardingPaywallText(key: String) -> String { string("onboardingPaywallText", ["key": .string(key)]) }
+    /// Step {current} of {total}
+    func onboardingStepProgress(current: Int, total: Int) -> String { string("onboardingStepProgress", ["current": .int(current), "total": .int(total)]) }
+    /// Example of {tool}
+    func onboardingPreviewLabel(tool: String) -> String { string("onboardingPreviewLabel", ["tool": .string(tool)]) }
+    /// Unlock Pro for {price}
+    func onboardingPaywallBuy(price: String) -> String { string("onboardingPaywallBuy", ["price": .string(price)]) }
+    /// {key, select, delayTask{Waiting before checking the lock again} delayTimer{Wait 5 minutes} delayNote{Notice...
+    func onboardingPreviewText(key: String) -> String { string("onboardingPreviewText", ["key": .string(key)]) }
 }

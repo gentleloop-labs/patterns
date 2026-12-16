@@ -7,6 +7,7 @@ struct RootView: View {
     @Environment(AppModel.self) private var model
     @Environment(AppNavigation.self) private var navigation
     @Environment(\.scenePhase) private var scenePhase
+    @State private var immediateAccess = false
 
     var body: some View {
         @Bindable var navigation = navigation
@@ -17,21 +18,17 @@ struct RootView: View {
                                    onContinue: { model.markReleaseSeen(showHome: false) })
                 } else if model.hasStarted {
                     MainShell()
-                } else {
-                    WelcomeScreen(
-                        onChoosePath: { path in
+                } else if immediateAccess {
+                    ImmediateAccessScreen(
+                        onBack: { immediateAccess = false },
+                        onChoose: { path in
                             model.completeOnboarding(path: path)
                             model.events.onboardingCompleted(path: path)
                             navigation.pendingFirstRun = path
-                        },
-                        onImport: {
-                            // Returning users with a backup land on a normal
-                            // home and go straight to Settings to import.
-                            model.completeOnboarding(path: .explore)
-                            navigation.push(.settings)
                         }
                     )
-                    .onAppear { model.events.onboardingStarted() }
+                } else {
+                    ConversationOnboarding(onExit: finishOnboarding)
                 }
             }
             .background(AppColors.surface.ignoresSafeArea())
@@ -55,6 +52,35 @@ struct RootView: View {
             if phase == .active { Task { await model.store.reconcile() } }
             // Upload queued analytics as the app leaves the screen.
             if phase == .background { Task { await model.events.flush() } }
+        }
+    }
+}
+
+extension RootView {
+    /// Where each way out of the conversational onboarding leads.
+    private func finishOnboarding(_ exit: OnboardingExit) {
+        switch exit {
+        case .home:
+            model.completeOnboarding(path: .explore)
+        case .immediateAccess:
+            immediateAccess = true
+        case .importData:
+            // Returning users with a backup land on a normal home and go
+            // straight to Settings to import.
+            model.completeOnboarding(path: .explore)
+            navigation.push(.settings)
+        case .support:
+            navigation.pendingTool = .emergencyToolkit
+            model.completeOnboarding(path: .explore)
+        case let .tool(tool):
+            // The four first-run tools keep their result screen and gentle reminder.
+            if let path = tool.firstRunPath {
+                navigation.pendingFirstRun = path
+                model.completeOnboarding(path: path)
+            } else {
+                navigation.pendingTool = tool
+                model.completeOnboarding(path: .explore)
+            }
         }
     }
 }
@@ -158,6 +184,9 @@ struct MainShell: View {
         case let .recoveryTool(tool): PlaceholderScreen(title: tool.title(model.strings))
         case let .firstRunActivity(path): firstRunActivity(path)
         case let .firstRunResult(path): FirstRunResultScreen(kind: path)
+        case .personalise: PersonaliseScreen()
+        case .yourPreferences: YourPreferencesScreen()
+        case let .editPreference(id): EditPreferenceScreen(id: id)
         }
     }
 
@@ -188,6 +217,11 @@ struct MainShell: View {
                 model.events.firstRunActivityStarted(path)
                 navigation.push(.firstRunActivity(path))
             }
+            return
+        }
+        if let tool = navigation.pendingTool {
+            navigation.pendingTool = nil
+            navigation.open(tool, proUnlocked: model.proUnlocked)
             return
         }
         // Eligibility is captured once per launch, so an action recorded

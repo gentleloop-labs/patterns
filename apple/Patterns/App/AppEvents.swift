@@ -59,6 +59,54 @@ final class AppEvents {
         track(.onboardingCompleted)
     }
 
+    // Conversational onboarding: local counters always, remote events only
+    // with consent (none before the privacy step, by design). Step numbers
+    // only; no answer ever reaches either sink.
+
+    func onboardingStepViewed(_ step: Int) {
+        telemetry.log("onboarding.step_viewed", ["step": .int(step)])
+        track(.onboardingStepViewed, context: .step(step))
+    }
+
+    func onboardingStepCompleted(_ step: Int) {
+        telemetry.log("onboarding.step_completed", ["step": .int(step)])
+        track(.onboardingStepCompleted, context: .step(step))
+    }
+
+    func onboardingSkipped(atStep step: Int) {
+        telemetry.log("onboarding.skipped", ["step": .int(step)])
+        track(.onboardingSkipped)
+    }
+
+    func onboardingImmediateAccess() {
+        telemetry.log("onboarding.immediate_access")
+        track(.onboardingImmediateAccess)
+    }
+
+    func onboardingResumed(atStep step: Int) {
+        telemetry.log("onboarding.resumed", ["step": .int(step)])
+        track(.onboardingResumed, context: .step(step))
+    }
+
+    func firstToolLaunched() {
+        telemetry.logOnce("first_tool_launched")
+        track(.firstToolLaunched)
+    }
+
+    /// Consent given on the privacy step. Only what happens from here on is
+    /// sent: the consent itself and, if the questions were skipped, that one
+    /// fact. No history.
+    func onboardingConsentGranted(skippedPersonalisation: Bool) {
+        track(.analyticsConsentGranted, context: .onboarding)
+        if skippedPersonalisation { track(.onboardingSkipped) }
+    }
+
+    /// The conversation reached its end (Go to my space or a toolkit card).
+    func onboardingCompletedInConversation() {
+        telemetry.logOnce("onboarding_completed", ["path": .string("conversation")])
+        track(.onboardingCompleted)
+    }
+
     func firstRunActivityStarted(_ path: FirstRunPath) {
         telemetry.log("activity.started", ["kind": .string(path.rawValue)])
         if path == .selfcheck { telemetry.log("selfcheck.started") }
@@ -116,7 +164,8 @@ final class AppEvents {
     /// The paywall appeared.
     func paywallShown(_ source: ProEntryPoint) {
         telemetry.log("paywall.shown", ["source": .string(source.wireName)])
-        track(.proFeatureTapped, context: source.analyticsContext)
+        // Onboarding's Pro step shows itself; nobody tapped a Pro feature.
+        if source != .onboarding { track(.proFeatureTapped, context: source.analyticsContext) }
         telemetry.log("supporter_screen_viewed", ["source": .string(source.wireName)])
         track(.paywallViewed, context: source.analyticsContext)
     }
@@ -237,6 +286,7 @@ extension ProEntryPoint {
         case .uncertaintyTraining: .uncertaintyTraining
         case .behavioralExperiments: .behavioralExperiments
         case .reflectionJournal: .reflectionJournal
+        case .onboarding: .onboarding
         }
     }
 }

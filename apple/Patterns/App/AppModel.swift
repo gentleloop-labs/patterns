@@ -97,6 +97,20 @@ final class AppModel {
         }
     }
 
+    /// The analytics choice from onboarding's privacy step. Saying yes sends
+    /// only the consent (and whether the questions were skipped), nothing
+    /// from before it.
+    func setUsageAnalyticsFromOnboarding(_ enabled: Bool, skippedPersonalisation: Bool) {
+        prefs.set(enabled ? "granted" : "declined", for: PreferenceKey.analyticsConsentDecision)
+        prefs.set(enabled, for: PreferenceKey.usageAnalyticsEnabled)
+        usageAnalyticsEnabled = enabled
+        events.setCollectionEnabled(enabled)
+        if enabled {
+            events.onboardingConsentGranted(skippedPersonalisation: skippedPersonalisation)
+            Task { await events.flush() }
+        }
+    }
+
     /// `Timer.periodic(5 minutes)`: uploads queued events while the app runs.
     func startAnalyticsFlushing() {
         Task { [events] in
@@ -156,6 +170,9 @@ final class AppModel {
         prefs.set(true, for: PreferenceKey.hasStarted)
         prefs.set(path.rawValue, for: PreferenceKey.firstRunPath)
         prefs.set(AppRelease.currentID, for: PreferenceKey.lastSeenReleaseId)
+        // Finishing first run by any route finishes onboarding, so the new
+        // questions never appear after the fact.
+        OnboardingProgress(prefs).completed = true
         hasStarted = true
         hasSeenCurrentRelease = true
     }

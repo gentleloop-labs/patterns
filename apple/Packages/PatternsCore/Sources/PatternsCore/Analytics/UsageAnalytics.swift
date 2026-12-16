@@ -33,6 +33,14 @@ public enum UsageAnalyticsEvent: String, CaseIterable, Sendable {
     case restoreCompleted = "restore_completed"
     case restoreNotFound = "restore_not_found"
     case restoreFailed = "restore_failed"
+    // Conversational onboarding. Step events carry only the logical step
+    // number; nothing about any answer is ever sent.
+    case onboardingStepViewed = "onboarding_step_viewed"
+    case onboardingStepCompleted = "onboarding_step_completed"
+    case onboardingSkipped = "onboarding_skipped"
+    case onboardingImmediateAccess = "onboarding_immediate_access"
+    case onboardingResumed = "onboarding_resumed"
+    case firstToolLaunched = "first_tool_launched"
 }
 
 public enum UsageAnalyticsContext: String, CaseIterable, Sendable {
@@ -56,6 +64,15 @@ public enum UsageAnalyticsContext: String, CaseIterable, Sendable {
     case uncertaintyTraining = "uncertainty_training"
     case behavioralExperiments = "behavioral_experiments"
     case reflectionJournal = "reflection_journal"
+    /// The Pro step in the conversational onboarding (and consent given there).
+    case onboarding
+    /// Logical onboarding steps, the only context onboarding step events carry.
+    case step1 = "step_1", step2 = "step_2", step3 = "step_3", step4 = "step_4", step5 = "step_5"
+    case step6 = "step_6", step7 = "step_7", step8 = "step_8", step9 = "step_9", step10 = "step_10"
+    case step11 = "step_11"
+
+    /// The context for logical onboarding step `step` (1 to 11), or nil outside that range.
+    public static func step(_ step: Int) -> UsageAnalyticsContext? { UsageAnalyticsContext(rawValue: "step_\(step)") }
 }
 
 /// `QueuedAnalyticsEvent`: one queued event, stored as the exact JSON text

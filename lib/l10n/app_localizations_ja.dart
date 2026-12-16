@@ -93,6 +93,40 @@ class AppLocalizationsJa extends AppLocalizations {
   String get settingsRestorePurchasesSubtitle => '以前購入したPatterns Proを復元します';
 
   @override
+  String get settingsRestoreHint =>
+      'Proを購入済みですか？購入時のAppleアカウントでApp Storeにサインインし、「購入を復元」をタップしてください。';
+
+  @override
+  String get feedbackMessagePlaceholder => 'メッセージ';
+
+  @override
+  String get feedbackEmailLabel => 'メールアドレス（任意、返信用）';
+
+  @override
+  String get feedbackPrivacyNote => '開発者にメールで送信されます。知られたくない内容は書かないでください。';
+
+  @override
+  String get feedbackSendAction => '送信';
+
+  @override
+  String get feedbackSent => 'ありがとうございます。メッセージを送信しました。';
+
+  @override
+  String get feedbackOffline => 'オフラインです。メッセージは保存されています。';
+
+  @override
+  String get feedbackConnectionFailed => '送信できませんでした。接続を確認してください。';
+
+  @override
+  String get feedbackRateLimited => '数分待ってからお試しください。';
+
+  @override
+  String get feedbackServerFailed => '送信できませんでした。後でもう一度お試しください。';
+
+  @override
+  String get feedbackEmailInvalid => 'メールアドレスを確認してください。';
+
+  @override
   String get settingsRedeemCodeTitle => 'コードを使用';
 
   @override
@@ -844,6 +878,38 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get proPaywallLoadingLabel => 'Patterns Proを読み込み中';
+
+  @override
+  String get proPaywallHeroTitle => 'すべてのツールを、一度の購入で';
+
+  @override
+  String proPaywallOneTimePrice(String price) {
+    return '$price・買い切り';
+  }
+
+  @override
+  String get proPaywallEveryToolTitle => 'すべてのProツール';
+
+  @override
+  String get proPaywallEveryToolBody => '曝露の階段、衝動サーフィン、プログラムなど。';
+
+  @override
+  String get proPaywallPayOnceTitle => '支払いは一度だけ';
+
+  @override
+  String get proPaywallPayOnceBody => 'サブスクリプションも自動更新もなく、追加の支払いもありません。';
+
+  @override
+  String get proPaywallNewPhoneTitle => '新しい端末では';
+
+  @override
+  String get proPaywallNewPhoneBodyApple => '同じApple Accountで、Proを無料で復元できます。';
+
+  @override
+  String get proPaywallNewPhoneBodyGoogle => '同じGoogleアカウントで、Proを無料で復元できます。';
+
+  @override
+  String get proPaywallSeeAllTools => 'すべてのProツールを見る';
 
   @override
   String get proHeadlineSettings => '記録から一歩進み、セルフヘルプを練習する';
@@ -3908,36 +3974,4 @@ class AppLocalizationsJa extends AppLocalizations {
     });
     return '$_temp0';
   }
-
-  @override
-  String proPaywallOneTimePrice(String price) {
-    return '$price・買い切り';
-  }
-
-  @override
-  String get proPaywallHeroTitle => 'すべてのツールを、一度の購入で';
-
-  @override
-  String get proPaywallEveryToolTitle => 'すべてのProツール';
-
-  @override
-  String get proPaywallEveryToolBody => '曝露の階段、衝動サーフィン、プログラムなど。';
-
-  @override
-  String get proPaywallPayOnceTitle => '支払いは一度だけ';
-
-  @override
-  String get proPaywallPayOnceBody => 'サブスクリプションも自動更新もなく、追加の支払いもありません。';
-
-  @override
-  String get proPaywallNewPhoneTitle => '新しい端末では';
-
-  @override
-  String get proPaywallNewPhoneBodyApple => '同じApple Accountで、Proを無料で復元できます。';
-
-  @override
-  String get proPaywallNewPhoneBodyGoogle => '同じGoogleアカウントで、Proを無料で復元できます。';
-
-  @override
-  String get proPaywallSeeAllTools => 'すべてのProツールを見る';
 }

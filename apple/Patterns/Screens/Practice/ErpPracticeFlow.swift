@@ -29,6 +29,8 @@ struct ErpPracticeFlow: View {
     /// First-run mode: no notification ask at the start and a save leads to
     /// the first-run result.
     var firstRun = false
+    /// What the person wants more room for, on some days (never in first run).
+    @State private var valuesLine: String?
 
     @Environment(AppModel.self) private var model
     @Environment(AppNavigation.self) private var navigation
@@ -68,6 +70,7 @@ struct ErpPracticeFlow: View {
         .sensoryFeedback(.success, trigger: finishHaptic)
         .onChange(of: scenePhase) { _, newPhase in handleScenePhase(newPhase) }
         .onDisappear { if phase == .countdown { cancelNotification() } }
+        .task { if !firstRun { valuesLine = await valuesBeforeExerciseLine(model) } }
     }
 
     // MARK: Setup
@@ -75,6 +78,7 @@ struct ErpPracticeFlow: View {
     private var setup: some View {
         let strings = model.strings
         return Form {
+            if let valuesLine { ValuesLineSection(line: valuesLine) }
             PlanReviewSection(plan: plan)
             ScaleSliderSection(label: strings.erpFlowText(key: "anxietyBefore"), value: $anxietyBefore) {
                 strings.erpIntensityValue(value: $0)

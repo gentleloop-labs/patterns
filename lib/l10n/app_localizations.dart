@@ -269,6 +269,72 @@ abstract class AppLocalizations {
   /// **'Restore a previous Patterns Pro unlock'**
   String get settingsRestorePurchasesSubtitle;
 
+  /// Settings hint under the Pro section, shown only when this iPhone once showed Pro but the App Store has no purchase for the signed-in Apple Account.
+  ///
+  /// In en, this message translates to:
+  /// **'Bought Pro before? Sign in to the App Store with the Apple Account you used, then tap Restore purchases.'**
+  String get settingsRestoreHint;
+
+  /// Feedback form: placeholder and label of the message box.
+  ///
+  /// In en, this message translates to:
+  /// **'Your message'**
+  String get feedbackMessagePlaceholder;
+
+  /// Feedback form: optional reply email field.
+  ///
+  /// In en, this message translates to:
+  /// **'Your email (optional, for a reply)'**
+  String get feedbackEmailLabel;
+
+  /// Feedback form: note under the email field saying the message is emailed to the developer.
+  ///
+  /// In en, this message translates to:
+  /// **'Sent to the developer by email. Leave out anything you\'d rather keep private.'**
+  String get feedbackPrivacyNote;
+
+  /// Feedback form: Send button.
+  ///
+  /// In en, this message translates to:
+  /// **'Send'**
+  String get feedbackSendAction;
+
+  /// Toast after feedback was sent.
+  ///
+  /// In en, this message translates to:
+  /// **'Thank you! Your message was sent.'**
+  String get feedbackSent;
+
+  /// Feedback form: shown while the device is offline; Send is disabled and the draft is kept.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re offline. Your message is saved.'**
+  String get feedbackOffline;
+
+  /// Feedback form: sending failed because the connection dropped or timed out.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t send. Check your connection.'**
+  String get feedbackConnectionFailed;
+
+  /// Feedback form: too many messages in a short time.
+  ///
+  /// In en, this message translates to:
+  /// **'Please wait a few minutes.'**
+  String get feedbackRateLimited;
+
+  /// Feedback form: the server could not deliver the message.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t send. Try again later.'**
+  String get feedbackServerFailed;
+
+  /// Feedback form: the optional email is not a valid address.
+  ///
+  /// In en, this message translates to:
+  /// **'Check the email address.'**
+  String get feedbackEmailInvalid;
+
   /// Settings row title that opens the store's offer-code redemption sheet so a person can unlock Patterns Pro with a code they were given.
   ///
   /// In en, this message translates to:
@@ -1642,6 +1708,66 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Loading Patterns Pro'**
   String get proPaywallLoadingLabel;
+
+  /// Patterns Pro paywall. Pro is a one-time purchase, never a subscription. Calm, factual, no urgency, no em dashes.
+  ///
+  /// In en, this message translates to:
+  /// **'Every tool, unlocked once'**
+  String get proPaywallHeroTitle;
+
+  /// Patterns Pro paywall. Pro is a one-time purchase, never a subscription. Calm, factual, no urgency, no em dashes.
+  ///
+  /// In en, this message translates to:
+  /// **'{price} · one time'**
+  String proPaywallOneTimePrice(String price);
+
+  /// Patterns Pro paywall. Pro is a one-time purchase, never a subscription. Calm, factual, no urgency, no em dashes.
+  ///
+  /// In en, this message translates to:
+  /// **'Every Pro tool'**
+  String get proPaywallEveryToolTitle;
+
+  /// Patterns Pro paywall. Pro is a one-time purchase, never a subscription. Calm, factual, no urgency, no em dashes.
+  ///
+  /// In en, this message translates to:
+  /// **'Exposure ladders, urge surfing, programs and more.'**
+  String get proPaywallEveryToolBody;
+
+  /// Patterns Pro paywall. Pro is a one-time purchase, never a subscription. Calm, factual, no urgency, no em dashes.
+  ///
+  /// In en, this message translates to:
+  /// **'Pay once'**
+  String get proPaywallPayOnceTitle;
+
+  /// Patterns Pro paywall. Pro is a one-time purchase, never a subscription. Calm, factual, no urgency, no em dashes.
+  ///
+  /// In en, this message translates to:
+  /// **'No subscription, no renewal, nothing more to pay.'**
+  String get proPaywallPayOnceBody;
+
+  /// Patterns Pro paywall. Pro is a one-time purchase, never a subscription. Calm, factual, no urgency, no em dashes.
+  ///
+  /// In en, this message translates to:
+  /// **'On a new phone'**
+  String get proPaywallNewPhoneTitle;
+
+  /// Patterns Pro paywall. Pro is a one-time purchase, never a subscription. Calm, factual, no urgency, no em dashes.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore Pro for free with the same Apple Account.'**
+  String get proPaywallNewPhoneBodyApple;
+
+  /// Patterns Pro paywall. Pro is a one-time purchase, never a subscription. Calm, factual, no urgency, no em dashes.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore Pro for free with the same Google account.'**
+  String get proPaywallNewPhoneBodyGoogle;
+
+  /// Patterns Pro paywall. Pro is a one-time purchase, never a subscription. Calm, factual, no urgency, no em dashes.
+  ///
+  /// In en, this message translates to:
+  /// **'See every Pro tool'**
+  String get proPaywallSeeAllTools;
 
   /// Patterns Pro benefit copy. Keep it factual, gentle, and non-judgmental; do not promise treatment outcomes or use scores and streaks.
   ///
@@ -4546,66 +4672,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{key, select, delayTask{Waiting before checking the lock again} delayTimer{Wait 5 minutes} delayNote{Notice the urge. You don’t have to act on it yet.} erpPlan{Leave the email sent} erpStep1{Notice the urge to re-read it} erpStep2{Wait two minutes without checking} erpStep3{Rate how strong the urge feels} hierarchyTitle{Touching shared surfaces} hierarchyStep1{Touch a door handle} hierarchyStep2{Use a public tap} hierarchyStep3{Eat a snack without washing again} preventionUrge{Urge to ask for reassurance} preventionInstead{What I did instead: noticed it and carried on with dinner} preventionChip{Response held} uncertaintyPrompt{Maybe the stove is off, maybe it isn’t.} uncertaintyAction{Let the maybe stay} reflectionExpected{What I expected} reflectionExpectedText{I would feel anxious all evening.} reflectionHappened{What happened} reflectionHappenedText{It peaked, then faded after about twenty minutes.} programWeek{Week 1} programTitle{Getting started with ERP} programItem1{Learn how the cycle works} programItem2{Build your first ladder} programItem3{Try a short practice} activityDays{Practice days} activitySessions{Sessions} activityWeek{This week} other{}}'**
   String onboardingPreviewText(String key);
-
-  /// The localised store price, then that it is paid once.
-  ///
-  /// In en, this message translates to:
-  /// **'{price} · one time'**
-  String proPaywallOneTimePrice(String price);
-
-  /// Patterns Pro paywall title. Pro is a one-time purchase, never a subscription. No urgency, no em dashes.
-  ///
-  /// In en, this message translates to:
-  /// **'Every tool, unlocked once'**
-  String get proPaywallHeroTitle;
-
-  /// No description provided for @proPaywallEveryToolTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Every Pro tool'**
-  String get proPaywallEveryToolTitle;
-
-  /// No description provided for @proPaywallEveryToolBody.
-  ///
-  /// In en, this message translates to:
-  /// **'Exposure ladders, urge surfing, programs and more.'**
-  String get proPaywallEveryToolBody;
-
-  /// No description provided for @proPaywallPayOnceTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Pay once'**
-  String get proPaywallPayOnceTitle;
-
-  /// No description provided for @proPaywallPayOnceBody.
-  ///
-  /// In en, this message translates to:
-  /// **'No subscription, no renewal, nothing more to pay.'**
-  String get proPaywallPayOnceBody;
-
-  /// No description provided for @proPaywallNewPhoneTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'On a new phone'**
-  String get proPaywallNewPhoneTitle;
-
-  /// No description provided for @proPaywallNewPhoneBodyApple.
-  ///
-  /// In en, this message translates to:
-  /// **'Restore Pro for free with the same Apple Account.'**
-  String get proPaywallNewPhoneBodyApple;
-
-  /// No description provided for @proPaywallNewPhoneBodyGoogle.
-  ///
-  /// In en, this message translates to:
-  /// **'Restore Pro for free with the same Google account.'**
-  String get proPaywallNewPhoneBodyGoogle;
-
-  /// No description provided for @proPaywallSeeAllTools.
-  ///
-  /// In en, this message translates to:
-  /// **'See every Pro tool'**
-  String get proPaywallSeeAllTools;
 }
 
 class _AppLocalizationsDelegate

@@ -56,9 +56,7 @@ struct ExposureMaterialsScreen: View {
             case .loaded where items.isEmpty:
                 Section {
                     VStack(alignment: .leading, spacing: 6) {
-                        Image(systemName: "folder").font(.title2).foregroundStyle(AppColors.accent).accessibilityHidden(true)
-                        Text(text("emptyTitle")).font(.headline).accessibilityAddTraits(.isHeader)
-                        Text(text("emptyBody")).font(.subheadline).foregroundStyle(AppColors.textSecondary)
+                        ToolEmptyHeader(pose: .neutral, title: text("emptyTitle"), message: text("emptyBody"))
                         addMenu(strings) {
                             Text(text("addAction"))
                         }

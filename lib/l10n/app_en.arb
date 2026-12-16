@@ -35,6 +35,17 @@
   "settingsUnlockProSubtitle": "One-time unlock for all self-help tools",
   "settingsRestorePurchasesTitle": "Restore purchases",
   "settingsRestorePurchasesSubtitle": "Restore a previous Patterns Pro unlock",
+  "settingsRestoreHint": "Bought Pro before? Sign in to the App Store with the Apple Account you used, then tap Restore purchases.",
+  "feedbackMessagePlaceholder": "Your message",
+  "feedbackEmailLabel": "Your email (optional, for a reply)",
+  "feedbackPrivacyNote": "Sent to the developer by email. Leave out anything you'd rather keep private.",
+  "feedbackSendAction": "Send",
+  "feedbackSent": "Thank you! Your message was sent.",
+  "feedbackOffline": "You're offline. Your message is saved.",
+  "feedbackConnectionFailed": "Couldn't send. Check your connection.",
+  "feedbackRateLimited": "Please wait a few minutes.",
+  "feedbackServerFailed": "Couldn't send. Try again later.",
+  "feedbackEmailInvalid": "Check the email address.",
   "settingsRedeemCodeTitle": "Redeem a code",
   "settingsRedeemCodeSubtitle": "Unlock Patterns Pro with an offer code",
   "settingsRedeemCodeFailed": "The code redemption screen could not open. Please try again.",
@@ -919,6 +930,39 @@
   "@settingsRestorePurchasesSubtitle": {
     "description": "User-facing Patterns interface copy for settings restore purchases subtitle."
   },
+  "@settingsRestoreHint": {
+    "description": "Settings hint under the Pro section, shown only when this iPhone once showed Pro but the App Store has no purchase for the signed-in Apple Account."
+  },
+  "@feedbackMessagePlaceholder": {
+    "description": "Feedback form: placeholder and label of the message box."
+  },
+  "@feedbackEmailLabel": {
+    "description": "Feedback form: optional reply email field."
+  },
+  "@feedbackPrivacyNote": {
+    "description": "Feedback form: note under the email field saying the message is emailed to the developer."
+  },
+  "@feedbackSendAction": {
+    "description": "Feedback form: Send button."
+  },
+  "@feedbackSent": {
+    "description": "Toast after feedback was sent."
+  },
+  "@feedbackOffline": {
+    "description": "Feedback form: shown while the device is offline; Send is disabled and the draft is kept."
+  },
+  "@feedbackConnectionFailed": {
+    "description": "Feedback form: sending failed because the connection dropped or timed out."
+  },
+  "@feedbackRateLimited": {
+    "description": "Feedback form: too many messages in a short time."
+  },
+  "@feedbackServerFailed": {
+    "description": "Feedback form: the server could not deliver the message."
+  },
+  "@feedbackEmailInvalid": {
+    "description": "Feedback form: the optional email is not a valid address."
+  },
   "@settingsRedeemCodeTitle": {
     "description": "Settings row title that opens the store's offer-code redemption sheet so a person can unlock Patterns Pro with a code they were given."
   },
@@ -1049,6 +1093,51 @@
   "proPaywallLoadingLabel": "Loading Patterns Pro",
   "@proPaywallLoadingLabel": {
     "description": "Patterns Pro purchase interface copy. Preserve purchase and restore meaning without pressure or treatment claims."
+  },
+  "proPaywallHeroTitle": "Every tool, unlocked once",
+  "@proPaywallHeroTitle": {
+    "description": "Patterns Pro paywall. Pro is a one-time purchase, never a subscription. Calm, factual, no urgency, no em dashes."
+  },
+  "proPaywallOneTimePrice": "{price} · one time",
+  "@proPaywallOneTimePrice": {
+    "description": "Patterns Pro paywall. Pro is a one-time purchase, never a subscription. Calm, factual, no urgency, no em dashes.",
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "proPaywallEveryToolTitle": "Every Pro tool",
+  "@proPaywallEveryToolTitle": {
+    "description": "Patterns Pro paywall. Pro is a one-time purchase, never a subscription. Calm, factual, no urgency, no em dashes."
+  },
+  "proPaywallEveryToolBody": "Exposure ladders, urge surfing, programs and more.",
+  "@proPaywallEveryToolBody": {
+    "description": "Patterns Pro paywall. Pro is a one-time purchase, never a subscription. Calm, factual, no urgency, no em dashes."
+  },
+  "proPaywallPayOnceTitle": "Pay once",
+  "@proPaywallPayOnceTitle": {
+    "description": "Patterns Pro paywall. Pro is a one-time purchase, never a subscription. Calm, factual, no urgency, no em dashes."
+  },
+  "proPaywallPayOnceBody": "No subscription, no renewal, nothing more to pay.",
+  "@proPaywallPayOnceBody": {
+    "description": "Patterns Pro paywall. Pro is a one-time purchase, never a subscription. Calm, factual, no urgency, no em dashes."
+  },
+  "proPaywallNewPhoneTitle": "On a new phone",
+  "@proPaywallNewPhoneTitle": {
+    "description": "Patterns Pro paywall. Pro is a one-time purchase, never a subscription. Calm, factual, no urgency, no em dashes."
+  },
+  "proPaywallNewPhoneBodyApple": "Restore Pro for free with the same Apple Account.",
+  "@proPaywallNewPhoneBodyApple": {
+    "description": "Patterns Pro paywall. Pro is a one-time purchase, never a subscription. Calm, factual, no urgency, no em dashes."
+  },
+  "proPaywallNewPhoneBodyGoogle": "Restore Pro for free with the same Google account.",
+  "@proPaywallNewPhoneBodyGoogle": {
+    "description": "Patterns Pro paywall. Pro is a one-time purchase, never a subscription. Calm, factual, no urgency, no em dashes."
+  },
+  "proPaywallSeeAllTools": "See every Pro tool",
+  "@proPaywallSeeAllTools": {
+    "description": "Patterns Pro paywall. Pro is a one-time purchase, never a subscription. Calm, factual, no urgency, no em dashes."
   },
   "proHeadlineSettings": "Move beyond tracking and practise",
   "@proHeadlineSettings": {
@@ -2009,17 +2098,5 @@
   "onboardingStepProgress": "Step {current} of {total}", "@onboardingStepProgress": {"placeholders": {"current": {"type": "int"}, "total": {"type": "int"}}, "description": "Onboarding progress, read by screen readers. Counts logical steps, not screens."},
   "onboardingPreviewLabel": "Example of {tool}", "@onboardingPreviewLabel": {"placeholders": {"tool": {"type": "String"}}, "description": "Screen reader summary of a small illustrative tool preview. {tool} is the tool name."},
   "onboardingPaywallBuy": "Unlock Pro for {price}", "@onboardingPaywallBuy": {"placeholders": {"price": {"type": "String"}}, "description": "Purchase button. {price} is the localized store price."},
-  "onboardingPreviewText": "{key, select, delayTask{Waiting before checking the lock again} delayTimer{Wait 5 minutes} delayNote{Notice the urge. You don’t have to act on it yet.} erpPlan{Leave the email sent} erpStep1{Notice the urge to re-read it} erpStep2{Wait two minutes without checking} erpStep3{Rate how strong the urge feels} hierarchyTitle{Touching shared surfaces} hierarchyStep1{Touch a door handle} hierarchyStep2{Use a public tap} hierarchyStep3{Eat a snack without washing again} preventionUrge{Urge to ask for reassurance} preventionInstead{What I did instead: noticed it and carried on with dinner} preventionChip{Response held} uncertaintyPrompt{Maybe the stove is off, maybe it isn’t.} uncertaintyAction{Let the maybe stay} reflectionExpected{What I expected} reflectionExpectedText{I would feel anxious all evening.} reflectionHappened{What happened} reflectionHappenedText{It peaked, then faded after about twenty minutes.} programWeek{Week 1} programTitle{Getting started with ERP} programItem1{Learn how the cycle works} programItem2{Build your first ladder} programItem3{Try a short practice} activityDays{Practice days} activitySessions{Sessions} activityWeek{This week} other{}}", "@onboardingPreviewText": {"placeholders": {"key": {"type": "String"}}, "description": "Fictional example content inside small previews of real tools, marked Example. Keep it neutral and non-graphic. Onboarding copy for a mental health app. Keep it calm, plain and non-judgemental. Do not promise recovery or less anxiety, do not reassure about thought content, do not imply a diagnosis, and do not add em dashes."},
-  "proPaywallOneTimePrice": "{price} · one time",
-  "@proPaywallOneTimePrice": {"placeholders": {"price": {"type": "String"}}, "description": "The localised store price, then that it is paid once."},
-  "proPaywallHeroTitle": "Every tool, unlocked once",
-  "proPaywallEveryToolTitle": "Every Pro tool",
-  "proPaywallEveryToolBody": "Exposure ladders, urge surfing, programs and more.",
-  "proPaywallPayOnceTitle": "Pay once",
-  "proPaywallPayOnceBody": "No subscription, no renewal, nothing more to pay.",
-  "proPaywallNewPhoneTitle": "On a new phone",
-  "proPaywallNewPhoneBodyApple": "Restore Pro for free with the same Apple Account.",
-  "proPaywallNewPhoneBodyGoogle": "Restore Pro for free with the same Google account.",
-  "proPaywallSeeAllTools": "See every Pro tool",
-  "@proPaywallHeroTitle": {"description": "Patterns Pro paywall title. Pro is a one-time purchase, never a subscription. No urgency, no em dashes."}
+  "onboardingPreviewText": "{key, select, delayTask{Waiting before checking the lock again} delayTimer{Wait 5 minutes} delayNote{Notice the urge. You don’t have to act on it yet.} erpPlan{Leave the email sent} erpStep1{Notice the urge to re-read it} erpStep2{Wait two minutes without checking} erpStep3{Rate how strong the urge feels} hierarchyTitle{Touching shared surfaces} hierarchyStep1{Touch a door handle} hierarchyStep2{Use a public tap} hierarchyStep3{Eat a snack without washing again} preventionUrge{Urge to ask for reassurance} preventionInstead{What I did instead: noticed it and carried on with dinner} preventionChip{Response held} uncertaintyPrompt{Maybe the stove is off, maybe it isn’t.} uncertaintyAction{Let the maybe stay} reflectionExpected{What I expected} reflectionExpectedText{I would feel anxious all evening.} reflectionHappened{What happened} reflectionHappenedText{It peaked, then faded after about twenty minutes.} programWeek{Week 1} programTitle{Getting started with ERP} programItem1{Learn how the cycle works} programItem2{Build your first ladder} programItem3{Try a short practice} activityDays{Practice days} activitySessions{Sessions} activityWeek{This week} other{}}", "@onboardingPreviewText": {"placeholders": {"key": {"type": "String"}}, "description": "Fictional example content inside small previews of real tools, marked Example. Keep it neutral and non-graphic. Onboarding copy for a mental health app. Keep it calm, plain and non-judgemental. Do not promise recovery or less anxiety, do not reassure about thought content, do not imply a diagnosis, and do not add em dashes."}
 }

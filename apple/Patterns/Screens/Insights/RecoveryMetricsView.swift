@@ -52,6 +52,12 @@ struct RecoveryMetricsRows: View {
         Section {
             if !metrics.hasAnyData {
                 VStack(alignment: .leading, spacing: 4) {
+                    // On its own screen (no section header) Doodle rests above the message.
+                    if header == nil {
+                        MascotView(.resting, height: 88)
+                            .padding(.leading, -MascotPose.resting.sideInset(height: 88))
+                            .padding(.bottom, 6)
+                    }
                     Text(strings.recoveryMetricsEmptyTitle).font(.headline)
                     Text(calm ? strings.recoveryMetricsCalmEmptyBody : strings.recoveryMetricsDetailedEmptyBody)
                         .font(.subheadline)

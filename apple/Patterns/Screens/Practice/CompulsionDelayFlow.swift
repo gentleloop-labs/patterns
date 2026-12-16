@@ -9,6 +9,8 @@ struct CompulsionDelayFlow: View {
     /// the start (the result screen owns that), and a save leads to the
     /// first-run result instead of the completion sheet.
     var firstRun = false
+    /// What the person wants more room for, on some days (never in first run).
+    @State private var valuesLine: String?
 
     @Environment(AppModel.self) private var model
     @Environment(AppNavigation.self) private var navigation
@@ -53,6 +55,7 @@ struct CompulsionDelayFlow: View {
         .navigationBarBackButtonHidden(phase != .setup)
         .sensoryFeedback(.success, trigger: finishHaptic)
         .onAppear { if firstRun && phase == .setup { plannedSeconds = 2 * 60 } }
+        .task { if !firstRun { valuesLine = await valuesBeforeExerciseLine(model) } }
         .onChange(of: scenePhase) { _, newPhase in handleScenePhase(newPhase) }
         .onDisappear { if phase == .countdown { cancelNotification() } }
     }
@@ -63,6 +66,7 @@ struct CompulsionDelayFlow: View {
         let strings = model.strings
         return Form {
             SectionIntroSection(id: "compulsionDelay")
+            if let valuesLine { ValuesLineSection(line: valuesLine) }
             Section(strings.delayUrgeQuestion) {
                 TextField(strings.delayUrgeQuestion, text: $compulsion, prompt: Text(strings.delayUrgeHint), axis: .vertical)
                     .lineLimit(1...3)

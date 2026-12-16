@@ -65,6 +65,9 @@ enum AppBootstrap {
             prefs.remove(PreferenceKey.usageAnalyticsQueue)
         }
         prefs.applyLaunchMigrations()
+        // Installs that finished first run before the conversational
+        // onboarding existed are marked complete, once, as on Android.
+        OnboardingProgress(prefs).applyLaunchMigration(hasStarted: prefs.bool(PreferenceKey.hasStarted) ?? false)
 
         do {
             let url = support.appendingPathComponent(PatternsSchema.databaseFileName)

@@ -129,10 +129,8 @@ struct ErpExercisesScreen: View {
                 Text(strings.erpPlanText(key: "plansError")).foregroundStyle(AppColors.textSecondary)
             case let .loaded(items) where items.isEmpty:
                 VStack(alignment: .leading, spacing: 6) {
-                    Text(strings.erpPlanText(key: "emptyTitle")).font(.headline)
-                    Text(strings.erpPlanText(key: "emptyBody"))
-                        .font(.subheadline)
-                        .foregroundStyle(AppColors.textSecondary)
+                    ToolEmptyHeader(pose: .walking, title: strings.erpPlanText(key: "emptyTitle"),
+                                    message: strings.erpPlanText(key: "emptyBody"))
                     Button(strings.erpPlanText(key: "createAction")) { editing = PlanEditorItem(plan: nil) }
                         .buttonStyle(.accentProminent)
                         .buttonBorderShape(.capsule)
@@ -251,7 +249,7 @@ private struct RecentPracticeRow: View {
                 .lineLimit(2)
             Text(session.createdAt.date().map(strings.dates.monthDayTime) ?? "")
                 .font(.footnote)
-                .foregroundStyle(Color(.tertiaryLabel))
+                .foregroundStyle(AppColors.textSecondary)
         }
         .padding(.vertical, 4)
         .accessibilityElement(children: .combine)
