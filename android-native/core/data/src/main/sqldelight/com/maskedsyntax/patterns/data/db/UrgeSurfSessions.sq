@@ -1,0 +1,42 @@
+-- Copied verbatim from lib/database/db_helper.dart (Flutter, schema v10).
+-- Do not change: the native app opens Flutter's database file in place.
+
+CREATE TABLE urge_surf_sessions (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  datetime TEXT,
+  trigger TEXT,
+  initial_urge INTEGER,
+  peak_urge INTEGER,
+  final_urge INTEGER,
+  duration_seconds INTEGER,
+  note TEXT,
+  created_at TEXT
+);
+
+count:
+SELECT count(*) FROM urge_surf_sessions;
+
+selectAll:
+SELECT * FROM urge_surf_sessions ORDER BY id;
+
+-- Repository queries (generated from the table above; ordering copied from db_helper.dart).
+
+sessions:
+SELECT * FROM urge_surf_sessions ORDER BY datetime DESC;
+
+insert:
+INSERT INTO urge_surf_sessions (datetime, "trigger", initial_urge, peak_urge, final_urge, duration_seconds, note, created_at)
+VALUES (:datetime, :trigger, :initial_urge, :peak_urge, :final_urge, :duration_seconds, :note, :created_at);
+
+update:
+UPDATE urge_surf_sessions SET datetime = :datetime, "trigger" = :trigger, initial_urge = :initial_urge, peak_urge = :peak_urge, final_urge = :final_urge, duration_seconds = :duration_seconds, note = :note, created_at = :created_at
+WHERE id = :id;
+
+deleteById:
+DELETE FROM urge_surf_sessions WHERE id = :id;
+
+deleteAll:
+DELETE FROM urge_surf_sessions;
+
+lastInsertRowId:
+SELECT last_insert_rowid();

@@ -560,7 +560,8 @@ class AppLocalizationsJa extends AppLocalizations {
   String get onboardingIntroduction => '侵入思考を記録し、強迫行為を遅らせ、少しずつ別の対応を練習します。';
 
   @override
-  String get onboardingPrivacy => '強迫症に関するデータはこの端末内に保存されます。アカウントもクラウド同期もありません。';
+  String get onboardingPrivacy =>
+      '強迫症に関するデータはお使いの端末に保存されます。アカウントは不要で、当社のサーバーと同期されることもありません。';
 
   @override
   String get getStartedAction => '始める';
@@ -642,6 +643,45 @@ class AppLocalizationsJa extends AppLocalizations {
   String get whatsNew20ExploreAction => 'Patterns 2.0を見る';
 
   @override
+  String get whatsNew20AndroidTitle => 'Android向けに作り直しました';
+
+  @override
+  String get whatsNew20AndroidBody =>
+      'Patterns 2.0はAndroidネイティブアプリになりました。保存した内容はすべてそのまま残っています。';
+
+  @override
+  String get whatsNew20AndroidNativeTitle => 'Androidらしい見た目と操作感';
+
+  @override
+  String get whatsNew20AndroidNativeBody =>
+      '全体にMaterial Designを採用。戻るジェスチャーのプレビューや、大きな画面を活かすレイアウトに対応しました。';
+
+  @override
+  String get whatsNew20AndroidSettingsTitle => '端末の設定に対応';
+
+  @override
+  String get whatsNew20AndroidSettingsBody =>
+      'フォントサイズ、TalkBack、ダークテーマ、アニメーションの削除が自動で反映されます。';
+
+  @override
+  String get whatsNew20AndroidPersonaliseTitle => 'Patternsをあなた好みに';
+
+  @override
+  String get whatsNew20AndroidPersonaliseBody =>
+      '設定 › あなたの設定でいくつかの短い質問に答えると、始めやすい場所が提案されます。';
+
+  @override
+  String get whatsNew20AndroidNote =>
+      '記録、プラン、設定は以前のままです。アップデート中に何もアップロードされていません。';
+
+  @override
+  String get whatsNew20AndroidAnnouncementTitle => 'Patterns 2.0が登場';
+
+  @override
+  String get whatsNew20AndroidAnnouncementBody =>
+      'PatternsはAndroidネイティブアプリになりました。記録はすべてそのまま残っています。';
+
+  @override
   String get whatsNewTitle => 'プレッシャーのない練習';
 
   @override
@@ -677,7 +717,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get whatsNewNotificationNote =>
-      '入力内容はそのまま保持されます。言語と穏やかな分析の設定は端末内だけに保存され、分析やバックアップには含まれません。';
+      '入力内容はそのまま保持されます。言語と穏やかな分析の設定は端末内だけに保存され、分析やエクスポートしたバックアップには含まれません。';
 
   @override
   String get formatBold => '太字';
@@ -711,7 +751,8 @@ class AppLocalizationsJa extends AppLocalizations {
   String get privacySafetyTitle => 'プライバシーと安全';
 
   @override
-  String get privacyLocalContent => '日記、強迫症の記録、苦痛度、振り返り、アプリ設定はこの端末内に保存されます。';
+  String get privacyLocalContent =>
+      '日記、強迫症の記録、苦痛度、振り返り、アプリ設定はこの端末内に保存されます。端末のバックアップ（GoogleまたはiCloud）がオンの場合は、これらが含まれることがあります。このバックアップはPatternsではなく、GoogleまたはAppleが管理します。';
 
   @override
   String get privacyPurchases =>
@@ -3587,4 +3628,316 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get journalSaveError => '記録を保存できませんでした。もう一度お試しください。';
+
+  @override
+  String onboardingText(String key) {
+    String _temp0 = intl.Intl.selectLogic(key, {
+      'welcomeHeadline': '強迫症の向こうにある暮らしに、もっと余白を。',
+      'welcomeBody':
+          'ERPを練習し、不確かさと付き合い、自分のパターンを理解し、大切なことに向かって進むためのプライベートな場所です。',
+      'immediateAccess': '今すぐツールが必要ですか？',
+      'privacyLine': '強迫症に関するデータはお使いの端末に保存されます。アカウントは不要です。',
+      'continue': '続ける',
+      'skip': 'スキップ',
+      'skipQuestions': '質問をスキップ',
+      'multiHint': 'いくつでも選べます。',
+      'whyHeadline': '強迫症の経験から生まれました。',
+      'whyBody1':
+          '私自身も強迫症とともに生きています。一日の多くが考えや疑い、強迫行為を中心に回ってしまうことがどれほど疲れるものか、よく知っています。',
+      'whyBody2':
+          'Patternsは、私自身がほしかった場所として作りました。ERPを練習し、自分の経験を理解し、大切なことのための余白を増やせる、プライベートな場所です。',
+      'whyBody3': 'Patternsが、あなたの歩みにとっても意味のある伴走者になれたらうれしいです。',
+      'whySignature': 'Patterns制作者 Aftaab',
+      'privacyHeadline': 'あなたの場所は、あなたのものです。',
+      'privacyNoAccount': 'アカウントは不要です。',
+      'privacyLocal': 'ジャーナル、強迫症の記録、練習の内容はこの端末に保存されます。',
+      'privacyAnswers': 'これらの質問への回答はこの端末に保存され、当社に送信されることはありません。',
+      'privacyNoSync':
+          '当社のサーバーとのクラウド同期はありません。ただし、端末自体のバックアップ（GoogleまたはiCloud）には、他のアプリと同様にPatternsが含まれる場合があります。',
+      'privacyControl': '設定からいつでも情報を書き出し、変更、削除できます。',
+      'analyticsTitle': 'Patternsの改善に協力する',
+      'analyticsBody':
+          'オンにすると、どのツールが開かれたかなどの匿名の利用イベントを送信し、何が役立っているかを知る手がかりにします。ジャーナル、強迫症の記録、ここでの回答が含まれることはありません。設定からいつでもオフにできます。',
+      'safetyBody':
+          'Patternsはセルフヘルプのための伴走ツールです。専門的なケアや緊急サービスの代わりにはなりません。差し迫った危険がある場合は、地域の緊急通報窓口に連絡してください。',
+      'safetyAction': 'つらい時のサポート',
+      'toolkitHeadline': 'ここから始めましょう。',
+      'toolkitBody': '教えていただいた内容をもとに、始めやすいところをいくつかご紹介します。',
+      'toolkitStandardBody': '始めやすいところをいくつかご紹介します。',
+      'goToSpace': '自分のスペースへ',
+      'trackerLine': '「記録」タブで強迫症の場面を記録します。',
+      'proTag': 'Pro',
+      'freeTag': '無料',
+      'exampleTag': '例',
+      'inviteTitle': 'Patternsを自分仕様に',
+      'inviteBody': 'いくつかの短い質問に答えて、目標に合ったツールを見つけましょう。',
+      'inviteAction': 'パーソナライズする',
+      'preferencesTitle': 'あなたの設定',
+      'preferencesSubtitle': 'はじめに答えた内容',
+      'preferencesIntro':
+          'これらの回答は、Patternsからの提案に使われます。この端末に保存され、当社に送信されることはなく、使える機能が変わることもありません。',
+      'notAnswered': '未回答',
+      'valuesRemindersTitle': '大切なことを思い出させる',
+      'valuesRemindersBody': 'ときどき「今日」や練習の前に、もっと時間を使いたいことを表示します。',
+      'resetTitle': 'パーソナライズをリセット',
+      'resetBody': '回答を削除します。ジャーナル、記録、購入には影響しません。',
+      'resetConfirm': 'リセット',
+      'resetDone': 'パーソナライズをリセットしました。',
+      'suggestedTitle': 'あなたへのおすすめ',
+      'journalLine': '書き出して、練習を振り返ります。',
+      'other': '',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String onboardingQuestionText(String key) {
+    String _temp0 = intl.Intl.selectLogic(key, {
+      'bringsYouTitle': 'Patternsを使おうと思ったきっかけは？',
+      'bringsYouHint': '始めやすいところを一緒に見つけましょう。',
+      'erpFamiliarityTitle': '曝露反応妨害法（ERP）について知っていますか？',
+      'erpFamiliarityHint': 'いちばん近いものを選んでください。',
+      'diagnosisTitle': '強迫症と診断されたことはありますか？',
+      'diagnosisHint': 'この質問への回答は任意です。',
+      'themesTitle': '強迫症はどんな場面で現れやすいですか？',
+      'themesHint': '複数選ぶことも、スキップすることもできます。',
+      'valuesTitle': '人生の中で、もっと時間を使いたいことは何ですか？',
+      'valuesHint': 'あなたにとって大切なことを思い浮かべてください。',
+      'other': '',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String onboardingOptionText(String key) {
+    String _temp0 = intl.Intl.selectLogic(key, {
+      'bringsYou_compulsions': '強迫行為とうまく付き合いたい。',
+      'bringsYou_understand': '自分の強迫症をもっと理解したい。',
+      'bringsYou_erp': 'ERPを練習したい。',
+      'bringsYou_uncertainty': '不確かさともっと楽に付き合いたい。',
+      'bringsYou_track': '考えや経験を記録したい。',
+      'bringsYou_exploring': 'まずは見てみたい。',
+      'erpFamiliarity_practise': 'はい、すでに実践しています。',
+      'erpFamiliarity_heard': '聞いたことはあるが、あまり練習していない。',
+      'erpFamiliarity_new': 'いいえ、まったく初めてです。',
+      'erpFamiliarity_unsure': 'よくわからない。',
+      'diagnosis_diagnosed': 'はい、専門家から診断を受けました。',
+      'diagnosis_suspect': 'いいえ、でも強迫症かもしれないと思っています。',
+      'diagnosis_unsure': 'よくわからない。',
+      'diagnosis_private': '答えたくない。',
+      'themes_contamination': '汚染への恐れ',
+      'themes_checking': '確認',
+      'themes_intrusive': '侵入思考',
+      'themes_rumination': '反すうと頭の中の強迫行為',
+      'themes_relationship': '人間関係にまつわる強迫観念',
+      'themes_harm': '誰かを傷つけることへの恐れ',
+      'themes_symmetry': '完璧主義と対称性',
+      'themes_moral': '道徳的・宗教的な強迫観念',
+      'themes_other': 'その他の経験',
+      'themes_unsure': 'よくわからない',
+      'themes_private': '答えたくない',
+      'values_people': '大切な人と過ごす時間',
+      'values_hobbies': '趣味を楽しむこと',
+      'values_present': '今この瞬間にいること',
+      'values_newExperiences': '新しい経験をすること',
+      'values_work': '仕事や勉強に集中すること',
+      'values_littleThings': '小さなことを楽しむこと',
+      'values_other': 'その他',
+      'values_skip': 'この質問はスキップしたい',
+      'other': '',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String onboardingResponseText(String key) {
+    String _temp0 = intl.Intl.selectLogic(key, {
+      'brings_compulsionsTitle': '衝動と反応のあいだに間を',
+      'brings_compulsionsBody':
+          'Patternsには、衝動と反応のあいだに間をつくるためのツールがあります。「強迫行為を待つ」は無料で、「反応妨害」はProで使えます。',
+      'brings_understandTitle': '理解することは、よい出発点になります',
+      'brings_understandBody':
+          '「記録」でパターンに気づき、Y-BOCSセルフチェックで症状の強さの変化を追えます。セルフチェックは診断ではありません。',
+      'brings_erpTitle': '一歩ずつ練習する',
+      'brings_erpBody':
+          '「ガイド付きERP」が練習の始めから終わりまで案内します。Proでは、曝露を整理したり、気づいたことを振り返ったりもできます。',
+      'brings_uncertaintyTitle': '「かもしれない」に場所をあける',
+      'brings_uncertaintyBody':
+          'Patternsは、不確かさに気づき、振り返るための場所です。Proでは「不確かさの練習」も使えます。',
+      'brings_trackTitle': '気づいたことを置いておく場所',
+      'brings_trackBody': 'ジャーナルと「記録」で経験を書き留められます。構造化された振り返りツールはProで使えます。',
+      'brings_exploringTitle': 'ゆっくりどうぞ',
+      'brings_exploringBody': 'Patternsに決まった使い方はありません。途中でいくつかのツールをご紹介します。',
+      'erp_practiseTitle': 'これまでの経験を生かしましょう',
+      'erp_practiseBody':
+          '「ガイド付きERP」はいつでも始められます。Proでは、曝露の段階表の整理、反応妨害の練習、活動の振り返りのためのツールが加わります。',
+      'erp_heardTitle': '無理のない始め方',
+      'erp_heardBody': 'まずは「ガイド付きERP」と各ツールの短い紹介から始め、慣れてきたら、より構造化された練習を試せます。',
+      'erp_newTitle': 'ERPとは',
+      'erp_newBody':
+          'ERPでは、怖いことに少しずつ向き合いながら、強迫行為をしない練習をします。「ガイド付きERP」で、短い練習を一つずつ試しながらこの方法を知ることができます。',
+      'erp_unsureTitle': 'まずは見てみる',
+      'erp_unsureBody':
+          '各ツールには短い紹介があり、「ガイド付きERP」には用意された練習があります。試したいものを決める前に、自由に見てみてください。',
+      'diagnosis_diagnosedTitle': 'あなたの経験は、あなたのもの',
+      'diagnosis_diagnosedBody':
+          '強迫症の経験は人それぞれです。Patternsは、経験を記録し、自分のペースで練習を続けるための場所です。',
+      'diagnosis_suspectTitle': '気づいたことを探る',
+      'diagnosis_suspectBody':
+          'PatternsにはY-BOCSセルフチェックがあり、症状の強さを探り、記録できます。これは診断ではありません。強迫症かどうかは、資格のある専門家が判断する手助けをしてくれます。',
+      'diagnosis_unsureTitle': '診断がなくても始められます',
+      'diagnosis_unsureBody':
+          '診断がなくてもPatternsを使えます。自分の経験についてもっと知りたいときに、ツールはいつでもここにあります。',
+      'diagnosis_privateTitle': '話すかどうかは、あなた次第',
+      'diagnosis_privateBody':
+          '何を伝えるかはあなたが決めることです。この回答がなくても、Patternsのすべての機能が使えます。',
+      'themes_someTitle': '強迫症の現れ方はさまざまです。',
+      'themes_someBody': 'Patternsは、言葉にしにくいものも含め、さまざまな経験を支えられるように作られています。',
+      'themes_unsureTitle': 'まだ探っている途中',
+      'themes_unsureBody':
+          '強迫症はつかみにくいこともあります。ジャーナルや「記録」で浮かんだことを書き留めていくと、自分の言葉で表しやすくなるかもしれません。',
+      'themes_privateTitle': '自分の中にしまっておく',
+      'themes_privateBody': 'ここで何かを挙げる必要はありません。どちらでもPatternsは同じように使えます。',
+      'values_chosenTitle': 'あなたは強迫症だけではありません。',
+      'values_chosenBody':
+          'あなたが大切にしていることには意味があります。Patternsを使う中で、もっと時間を使いたいことをそっと思い出せるようにします。設定からオフにできます。',
+      'values_skippedTitle': 'いつでもどうぞ',
+      'values_skippedBody':
+          '大切なことは、あとから設定で追加することも、空けておくこともできます。どちらでもPatternsは同じように使えます。',
+      'other': '',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String onboardingValueShort(String value) {
+    String _temp0 = intl.Intl.selectLogic(value, {
+      'people': '大切な人と過ごす時間',
+      'hobbies': '趣味',
+      'present': '今この瞬間',
+      'newExperiences': '新しい経験',
+      'work': '仕事や勉強',
+      'littleThings': '小さな楽しみ',
+      'other': '',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String onboardingValuesLine(String value) {
+    return '$valueのための余白をつくっています。';
+  }
+
+  @override
+  String onboardingToolName(String tool) {
+    String _temp0 = intl.Intl.selectLogic(tool, {
+      'journal': 'ジャーナル',
+      'ocdTracker': '強迫症の記録',
+      'other': '',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String onboardingPaywallText(String key) {
+    String _temp0 = intl.Intl.selectLogic(key, {
+      'standardHeadline': 'Patternsのすべてを使ってみる。',
+      'standardBody':
+          'Patterns Proは一度の購入ですべてのツールを解除します。無料のツールは、Proの有無にかかわらず無料のままです。',
+      'oneTime': '買い切り。ずっと使えます。サブスクリプションではありません。',
+      'everything': 'Proに含まれるもの',
+      'restore': '購入を復元',
+      'notNow': '今はしない',
+      'loading': '価格を読み込んでいます…',
+      'unavailable': '現在、購入をご利用いただけません。Proはあとから設定で解除できます。',
+      'pending': '購入は承認待ちです。完了しだいProが解除されます。',
+      'failed': '購入は完了しませんでした。料金は請求されていません。もう一度お試しください。',
+      'freeStaysFree': '無料のツールは、Proがあってもなくても無料のままです。',
+      'other': '',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String onboardingStepProgress(int current, int total) {
+    return 'ステップ $current/$total';
+  }
+
+  @override
+  String onboardingPreviewLabel(String tool) {
+    return '$toolの例';
+  }
+
+  @override
+  String onboardingPaywallBuy(String price) {
+    return '$priceでProを解除';
+  }
+
+  @override
+  String onboardingPreviewText(String key) {
+    String _temp0 = intl.Intl.selectLogic(key, {
+      'delayTask': '鍵をもう一度確認する前に待つ',
+      'delayTimer': '5分待つ',
+      'delayNote': '衝動に気づきましょう。まだ行動しなくて大丈夫です。',
+      'erpPlan': '送ったメールをそのままにする',
+      'erpStep1': '読み返したい衝動に気づく',
+      'erpStep2': '確認せずに2分待つ',
+      'erpStep3': '衝動の強さを評価する',
+      'hierarchyTitle': '共用の場所に触れる',
+      'hierarchyStep1': 'ドアノブに触れる',
+      'hierarchyStep2': '公共の蛇口を使う',
+      'hierarchyStep3': '手を洗い直さずに軽食を食べる',
+      'preventionUrge': '安心させてほしいと頼みたい衝動',
+      'preventionInstead': '代わりにしたこと：気づいて、そのまま夕食を続けた',
+      'preventionChip': '反応を控えた',
+      'uncertaintyPrompt': 'コンロは消えているかもしれないし、そうでないかもしれない。',
+      'uncertaintyAction': '「かもしれない」をそのままにする',
+      'reflectionExpected': '予想していたこと',
+      'reflectionExpectedText': '一晩じゅう不安が続くと思っていた。',
+      'reflectionHappened': '実際に起きたこと',
+      'reflectionHappenedText': '不安はピークに達し、20分ほどで和らいだ。',
+      'programWeek': '1週目',
+      'programTitle': 'ERPを始める',
+      'programItem1': '悪循環のしくみを知る',
+      'programItem2': '最初の段階表をつくる',
+      'programItem3': '短い練習を試す',
+      'activityDays': '練習した日',
+      'activitySessions': 'セッション',
+      'activityWeek': '今週',
+      'other': '',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String proPaywallOneTimePrice(String price) {
+    return '$price・買い切り';
+  }
+
+  @override
+  String get proPaywallHeroTitle => 'すべてのツールを、一度の購入で';
+
+  @override
+  String get proPaywallEveryToolTitle => 'すべてのProツール';
+
+  @override
+  String get proPaywallEveryToolBody => '曝露の階段、衝動サーフィン、プログラムなど。';
+
+  @override
+  String get proPaywallPayOnceTitle => '支払いは一度だけ';
+
+  @override
+  String get proPaywallPayOnceBody => 'サブスクリプションも自動更新もなく、追加の支払いもありません。';
+
+  @override
+  String get proPaywallNewPhoneTitle => '新しい端末では';
+
+  @override
+  String get proPaywallNewPhoneBodyApple => '同じApple Accountで、Proを無料で復元できます。';
+
+  @override
+  String get proPaywallNewPhoneBodyGoogle => '同じGoogleアカウントで、Proを無料で復元できます。';
+
+  @override
+  String get proPaywallSeeAllTools => 'すべてのProツールを見る';
 }

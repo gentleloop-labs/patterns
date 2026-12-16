@@ -1,0 +1,13 @@
+-- Flutter _onUpgrade step: v1 -> v2
+CREATE TABLE IF NOT EXISTS delay_sessions (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  compulsion TEXT,
+  planned_seconds INTEGER,
+  actual_seconds INTEGER,
+  completed INTEGER,
+  urge_before INTEGER,
+  urge_after INTEGER,
+  outcome INTEGER,
+  note TEXT,
+  created_at TEXT
+);

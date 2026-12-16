@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Patterns</string>
+    <string name="newer_data_title">Please update Patterns</string>
+    <string name="newer_data_body">Your data was saved by a newer version of Patterns. Update the app to see it. Nothing has been changed or lost.</string>
+    <string name="unreadable_data_title">Patterns can\'t read your data</string>
+    <string name="unreadable_data_body">Your data file is still on this device and has not been changed. Please contact support before reinstalling.</string>
+</resources>

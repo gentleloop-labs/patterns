@@ -1,0 +1,13 @@
+-- Flutter _onUpgrade step: v9 -> v10
+CREATE TABLE IF NOT EXISTS ybocs_assessments (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  datetime TEXT,
+  obsession_score INTEGER,
+  compulsion_score INTEGER,
+  total_score INTEGER,
+  severity INTEGER,
+  item_scores TEXT,
+  themes TEXT,
+  symptoms TEXT,
+  created_at TEXT
+);

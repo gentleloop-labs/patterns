@@ -644,7 +644,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get onboardingPrivacy =>
-      'Vos données liées au TOC restent sur cet appareil. Aucun compte. Aucune synchronisation cloud.';
+      'Vos données liées au TOC sont stockées sur votre appareil. Aucun compte. Rien n’est synchronisé avec nos serveurs.';
 
   @override
   String get getStartedAction => 'Commencer';
@@ -736,6 +736,48 @@ class AppLocalizationsFr extends AppLocalizations {
   String get whatsNew20ExploreAction => 'Découvrir Patterns 2.0';
 
   @override
+  String get whatsNew20AndroidTitle => 'Reconstruite pour Android';
+
+  @override
+  String get whatsNew20AndroidBody =>
+      'Patterns 2.0 est désormais une app Android native. Tout ce que vous avez enregistré est toujours là.';
+
+  @override
+  String get whatsNew20AndroidNativeTitle =>
+      'L\'apparence et le confort d\'Android';
+
+  @override
+  String get whatsNew20AndroidNativeBody =>
+      'Material Design partout, avec l\'aperçu du geste Retour et des mises en page qui profitent des grands écrans.';
+
+  @override
+  String get whatsNew20AndroidSettingsTitle =>
+      'Fonctionne avec les réglages de votre téléphone';
+
+  @override
+  String get whatsNew20AndroidSettingsBody =>
+      'Taille de police, TalkBack, thème sombre et Supprimer les animations s\'appliquent automatiquement.';
+
+  @override
+  String get whatsNew20AndroidPersonaliseTitle =>
+      'Faites de Patterns votre espace';
+
+  @override
+  String get whatsNew20AndroidPersonaliseBody =>
+      'Répondez à quelques questions dans Réglages › Vos préférences pour voir des suggestions pour commencer.';
+
+  @override
+  String get whatsNew20AndroidNote =>
+      'Vos entrées, plans et réglages restent tels quels. Rien n\'a été envoyé pendant la mise à jour.';
+
+  @override
+  String get whatsNew20AndroidAnnouncementTitle => 'Patterns 2.0 est là';
+
+  @override
+  String get whatsNew20AndroidAnnouncementBody =>
+      'Patterns est désormais une app Android native. Toutes vos entrées sont toujours là.';
+
+  @override
   String get whatsNewTitle => 'Pratiquer sans pression';
 
   @override
@@ -771,7 +813,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get whatsNewNotificationNote =>
-      'Vos entrées restent inchangées. La langue et les Analyses sans pression restent sur cet appareil et ne figurent ni dans les analyses ni dans les sauvegardes.';
+      'Vos entrées restent inchangées. La langue et les Analyses sans pression restent sur cet appareil et ne figurent ni dans les analyses ni dans les sauvegardes exportées.';
 
   @override
   String get formatBold => 'Gras';
@@ -808,7 +850,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get privacyLocalContent =>
-      'Les entrées de journal, les événements liés au TOC, les niveaux de détresse, les réflexions et les préférences sont stockés localement sur cet appareil.';
+      'Les entrées de journal, les événements liés au TOC, les niveaux de détresse, les réflexions et les préférences sont stockés localement sur cet appareil. Si la sauvegarde de votre téléphone (Google ou iCloud) est activée, elle peut les inclure. Ces sauvegardes sont gérées par Google ou Apple, pas par Patterns.';
 
   @override
   String get privacyPurchases =>
@@ -4185,4 +4227,345 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get journalSaveError =>
       'Impossible d’enregistrer votre entrée. Veuillez réessayer.';
+
+  @override
+  String onboardingText(String key) {
+    String _temp0 = intl.Intl.selectLogic(key, {
+      'welcomeHeadline': 'Faire plus de place à la vie, au-delà du TOC.',
+      'welcomeBody':
+          'Un espace privé pour pratiquer l’EPR, apprivoiser l’incertitude, comprendre vos schémas et avancer vers ce qui compte pour vous.',
+      'immediateAccess': 'Besoin d’un outil tout de suite ?',
+      'privacyLine':
+          'Vos données liées au TOC sont stockées sur votre appareil. Aucun compte nécessaire.',
+      'continue': 'Continuer',
+      'skip': 'Passer',
+      'skipQuestions': 'Passer les questions',
+      'multiHint': 'Choisissez-en autant que vous le souhaitez.',
+      'whyHeadline': 'Conçu à partir d’une expérience du TOC.',
+      'whyBody1':
+          'Je vis moi-même avec un TOC, et je sais à quel point il peut être épuisant de voir une si grande partie de la journée tourner autour de pensées, de doutes et de compulsions.',
+      'whyBody2':
+          'J’ai créé Patterns pour avoir l’espace que je voulais pour moi : un endroit privé pour pratiquer l’EPR, comprendre mes expériences et faire plus de place à ce qui compte.',
+      'whyBody3':
+          'J’espère que Patterns pourra aussi vous accompagner sur votre chemin.',
+      'whySignature': 'Aftaab, à l’origine de Patterns',
+      'privacyHeadline': 'Votre espace reste le vôtre.',
+      'privacyNoAccount': 'Aucun compte requis.',
+      'privacyLocal':
+          'Votre journal, vos suivis du TOC et votre pratique sont enregistrés sur cet appareil.',
+      'privacyAnswers':
+          'Vos réponses à ces questions sont enregistrées sur cet appareil et ne nous sont jamais envoyées.',
+      'privacyNoSync':
+          'Il n’y a pas de synchronisation cloud avec nos serveurs. La sauvegarde de votre téléphone (Google ou iCloud) peut inclure Patterns, comme vos autres applis.',
+      'privacyControl':
+          'Vous pouvez exporter, modifier ou supprimer vos informations à tout moment dans les Réglages.',
+      'analyticsTitle': 'Aider à améliorer Patterns',
+      'analyticsBody':
+          'Si vous l’activez, Patterns envoie des événements d’utilisation anonymes, par exemple les outils ouverts, pour nous aider à voir ce qui fonctionne. Votre journal, vos suivis du TOC et vos réponses ici ne sont jamais inclus. Vous pouvez le désactiver à tout moment dans les Réglages.',
+      'safetyBody':
+          'Patterns est un compagnon d’auto-assistance. Il ne remplace ni un suivi professionnel ni les services d’urgence. En cas de danger immédiat, contactez les services d’urgence locaux.',
+      'safetyAction': 'Soutien pour un moment difficile',
+      'toolkitHeadline': 'Votre chemin commence ici.',
+      'toolkitBody':
+          'D’après ce que vous avez partagé, voici quelques points de départ possibles.',
+      'toolkitStandardBody': 'Voici quelques points de départ possibles.',
+      'goToSpace': 'Aller à mon espace',
+      'trackerLine': 'Notez les moments de TOC dans l’onglet Suivi.',
+      'proTag': 'Pro',
+      'freeTag': 'Gratuit',
+      'exampleTag': 'Exemple',
+      'inviteTitle': 'Faites de Patterns votre espace',
+      'inviteBody':
+          'Répondez à quelques questions courtes pour découvrir des outils adaptés à vos objectifs.',
+      'inviteAction': 'Personnaliser mon expérience',
+      'preferencesTitle': 'Vos préférences',
+      'preferencesSubtitle': 'Vos réponses de l’introduction',
+      'preferencesIntro':
+          'Ces réponses orientent ce que Patterns suggère. Elles sont enregistrées sur cet appareil, ne nous sont jamais envoyées et ne changent jamais ce que vous pouvez utiliser.',
+      'notAnswered': 'Sans réponse',
+      'valuesRemindersTitle': 'Me rappeler ce qui compte',
+      'valuesRemindersBody':
+          'De temps en temps, afficher sur Aujourd’hui et avant un exercice ce à quoi vous voulez faire plus de place.',
+      'resetTitle': 'Réinitialiser la personnalisation',
+      'resetBody':
+          'Supprimer vos réponses. Votre journal, vos suivis et vos achats ne sont pas touchés.',
+      'resetConfirm': 'Réinitialiser',
+      'resetDone': 'Votre personnalisation a été réinitialisée.',
+      'suggestedTitle': 'Suggestions pour vous',
+      'journalLine': 'Écrire ce qui se passe et réfléchir à votre pratique.',
+      'other': '',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String onboardingQuestionText(String key) {
+    String _temp0 = intl.Intl.selectLogic(key, {
+      'bringsYouTitle': 'Qu’est-ce qui vous amène à Patterns ?',
+      'bringsYouHint': 'Trouvons un bon point de départ pour vous.',
+      'erpFamiliarityTitle':
+          'Connaissez-vous l’exposition avec prévention de la réponse (EPR) ?',
+      'erpFamiliarityHint': 'Choisissez la réponse la plus proche.',
+      'diagnosisTitle': 'Avez-vous reçu un diagnostic de TOC ?',
+      'diagnosisHint': 'Cette question est facultative.',
+      'themesTitle': 'Où le TOC se manifeste-t-il le plus souvent pour vous ?',
+      'themesHint':
+          'Vous pouvez en choisir plusieurs ou passer cette question.',
+      'valuesTitle':
+          'À quoi aimeriez-vous faire plus de place dans votre vie ?',
+      'valuesHint': 'Pensez à ce qui compte pour vous.',
+      'other': '',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String onboardingOptionText(String key) {
+    String _temp0 = intl.Intl.selectLogic(key, {
+      'bringsYou_compulsions': 'Je veux gérer mes compulsions.',
+      'bringsYou_understand': 'Je veux mieux comprendre mon TOC.',
+      'bringsYou_erp': 'Je veux pratiquer l’EPR.',
+      'bringsYou_uncertainty': 'Je veux mieux vivre avec l’incertitude.',
+      'bringsYou_track': 'Je veux noter mes pensées et mes expériences.',
+      'bringsYou_exploring': 'Je découvre, simplement.',
+      'erpFamiliarity_practise': 'Oui, je la pratique déjà.',
+      'erpFamiliarity_heard':
+          'J’en ai entendu parler, sans l’avoir beaucoup pratiquée.',
+      'erpFamiliarity_new': 'Non, c’est tout nouveau pour moi.',
+      'erpFamiliarity_unsure': 'Je ne sais pas trop.',
+      'diagnosis_diagnosed': 'Oui, par un professionnel.',
+      'diagnosis_suspect': 'Non, mais je pense avoir un TOC.',
+      'diagnosis_unsure': 'Je ne sais pas trop.',
+      'diagnosis_private': 'Je préfère ne pas le dire.',
+      'themes_contamination': 'Peur de la contamination',
+      'themes_checking': 'Vérifications',
+      'themes_intrusive': 'Pensées intrusives',
+      'themes_rumination': 'Ruminations et compulsions mentales',
+      'themes_relationship': 'Obsessions liées aux relations',
+      'themes_harm': 'Peur de faire du mal',
+      'themes_symmetry': 'Perfectionnisme et symétrie',
+      'themes_moral': 'Obsessions morales ou religieuses',
+      'themes_other': 'Autres expériences',
+      'themes_unsure': 'Je ne sais pas trop',
+      'themes_private': 'Je préfère ne pas le dire',
+      'values_people': 'Passer du temps avec les personnes que j’aime',
+      'values_hobbies': 'Profiter de mes loisirs',
+      'values_present': 'Être davantage dans le moment présent',
+      'values_newExperiences': 'Vivre de nouvelles expériences',
+      'values_work': 'Me concentrer sur mon travail ou mes études',
+      'values_littleThings': 'Profiter des petites choses',
+      'values_other': 'Autre chose',
+      'values_skip': 'Je préfère passer',
+      'other': '',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String onboardingResponseText(String key) {
+    String _temp0 = intl.Intl.selectLogic(key, {
+      'brings_compulsionsTitle': 'De l’espace entre une envie et une réponse',
+      'brings_compulsionsBody':
+          'Patterns vous offre des outils pour créer de l’espace entre une envie et votre réponse. Vous pouvez essayer Reporter la compulsion gratuitement, ou utiliser Prévention de la réponse avec Pro.',
+      'brings_understandTitle': 'Comprendre peut être un bon début',
+      'brings_understandBody':
+          'L’onglet Suivi aide à repérer des schémas au moment où ils se produisent, et l’auto-évaluation Y-BOCS suit l’intensité des symptômes dans le temps. L’auto-évaluation n’est pas un diagnostic.',
+      'brings_erpTitle': 'Pratiquer, un pas après l’autre',
+      'brings_erpBody':
+          'L’EPR guidée vous accompagne du début à la fin d’une pratique. Avec Pro, vous pouvez aussi organiser vos expositions et revenir sur ce que vous avez remarqué.',
+      'brings_uncertaintyTitle': 'Laisser de la place au peut-être',
+      'brings_uncertaintyBody':
+          'Patterns vous donne de l’espace pour remarquer l’incertitude et y réfléchir. Avec Pro, vous pouvez aussi essayer les exercices d’Entraînement à l’incertitude.',
+      'brings_trackTitle': 'Un endroit pour ce que vous remarquez',
+      'brings_trackBody':
+          'Vous pouvez noter vos expériences dans le Journal et dans Suivi, avec des outils de réflexion structurée dans Pro.',
+      'brings_exploringTitle': 'Prenez votre temps',
+      'brings_exploringBody':
+          'Il n’y a pas de manière particulière d’utiliser Patterns. Nous vous présenterons quelques outils en chemin.',
+      'erp_practiseTitle': 'Partons de ce que vous savez déjà',
+      'erp_practiseBody':
+          'L’EPR guidée est prête quand vous l’êtes. Pro ajoute des outils pour organiser votre hiérarchie d’exposition, pratiquer la prévention de la réponse et revoir votre activité.',
+      'erp_heardTitle': 'Un début en douceur',
+      'erp_heardBody':
+          'Vous pouvez commencer par l’EPR guidée et la courte introduction de chaque outil, puis explorer une pratique plus structurée à mesure que les outils vous deviennent familiers.',
+      'erp_newTitle': 'Ce que recouvre l’EPR',
+      'erp_newBody':
+          'L’EPR consiste à faire face progressivement à ses peurs tout en s’entraînant à ne pas faire la compulsion. L’EPR guidée peut vous aider à découvrir cette approche, une courte pratique à la fois.',
+      'erp_unsureTitle': 'Regarder d’abord',
+      'erp_unsureBody':
+          'Chaque outil commence par une courte introduction, et l’EPR guidée propose des pratiques prêtes à l’emploi. Vous pouvez explorer avant de décider ce que vous aimeriez essayer.',
+      'diagnosis_diagnosedTitle': 'Votre expérience vous appartient',
+      'diagnosis_diagnosedBody':
+          'Chaque expérience du TOC est différente. Patterns vous offre un espace pour noter vos expériences et soutenir votre pratique à votre rythme.',
+      'diagnosis_suspectTitle': 'Explorer ce que vous remarquez',
+      'diagnosis_suspectBody':
+          'Patterns comprend une auto-évaluation Y-BOCS pour vous aider à explorer et suivre l’intensité des symptômes. Ce n’est pas un diagnostic. Un professionnel de santé mentale qualifié peut vous aider à déterminer s’il s’agit d’un TOC.',
+      'diagnosis_unsureTitle': 'Pas besoin de diagnostic pour commencer',
+      'diagnosis_unsureBody':
+          'Vous pouvez explorer Patterns sans diagnostic. Les outils sont là quand vous voulez en apprendre davantage sur vos expériences.',
+      'diagnosis_privateTitle': 'À vous de choisir',
+      'diagnosis_privateBody':
+          'Ce que vous partagez ne dépend que de vous. Tout dans Patterns fonctionne sans cette réponse.',
+      'themes_someTitle': 'Le TOC peut se manifester de bien des façons.',
+      'themes_someBody':
+          'Patterns est conçu pour accompagner des expériences différentes, y compris celles qui sont difficiles à mettre en mots.',
+      'themes_unsureTitle': 'Encore en train de le découvrir',
+      'themes_unsureBody':
+          'Le TOC peut être difficile à cerner. Noter ce qui apparaît au fil du temps, dans le Journal ou dans Suivi, peut vous aider à le décrire avec vos propres mots.',
+      'themes_privateTitle': 'Rien à préciser',
+      'themes_privateBody':
+          'Vous n’avez rien à nommer ici. Patterns fonctionne de la même façon dans tous les cas.',
+      'values_chosenTitle': 'Votre vie ne se résume pas au TOC.',
+      'values_chosenBody':
+          'Ce qui compte pour vous a de l’importance. Au fil de votre utilisation, Patterns peut vous rappeler en douceur ce à quoi vous voulez faire plus de place. Vous pouvez le désactiver dans les Réglages.',
+      'values_skippedTitle': 'Quand vous voulez',
+      'values_skippedBody':
+          'Vous pourrez ajouter ce qui compte pour vous plus tard dans les Réglages, ou laisser vide. Patterns fonctionne de la même façon dans tous les cas.',
+      'other': '',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String onboardingValueShort(String value) {
+    String _temp0 = intl.Intl.selectLogic(value, {
+      'people': 'le temps avec les personnes que vous aimez',
+      'hobbies': 'vos loisirs',
+      'present': 'le moment présent',
+      'newExperiences': 'de nouvelles expériences',
+      'work': 'votre travail ou vos études',
+      'littleThings': 'les petites choses',
+      'other': '',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String onboardingValuesLine(String value) {
+    return 'Vous faites de la place pour $value.';
+  }
+
+  @override
+  String onboardingToolName(String tool) {
+    String _temp0 = intl.Intl.selectLogic(tool, {
+      'journal': 'Journal',
+      'ocdTracker': 'Suivi du TOC',
+      'other': '',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String onboardingPaywallText(String key) {
+    String _temp0 = intl.Intl.selectLogic(key, {
+      'standardHeadline': 'Découvrez tout ce que propose Patterns.',
+      'standardBody':
+          'Patterns Pro débloque tous les outils en un seul achat. Les outils gratuits restent gratuits, avec ou sans Pro.',
+      'oneTime': 'Achat unique. Accès à vie. Aucun abonnement.',
+      'everything': 'Tout ce que comprend Pro',
+      'restore': 'Restaurer l’achat',
+      'notNow': 'Pas maintenant',
+      'loading': 'Chargement du prix…',
+      'unavailable':
+          'Les achats ne sont pas disponibles pour le moment. Vous pourrez débloquer Pro plus tard dans les Réglages.',
+      'pending':
+          'Votre achat est en attente d’approbation. Pro sera débloqué dès qu’il sera validé.',
+      'failed':
+          'L’achat n’a pas abouti. Rien ne vous a été facturé. Veuillez réessayer.',
+      'freeStaysFree':
+          'Les outils gratuits restent gratuits, avec ou sans Pro.',
+      'other': '',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String onboardingStepProgress(int current, int total) {
+    return 'Étape $current sur $total';
+  }
+
+  @override
+  String onboardingPreviewLabel(String tool) {
+    return 'Exemple : $tool';
+  }
+
+  @override
+  String onboardingPaywallBuy(String price) {
+    return 'Débloquer Pro pour $price';
+  }
+
+  @override
+  String onboardingPreviewText(String key) {
+    String _temp0 = intl.Intl.selectLogic(key, {
+      'delayTask': 'Attendre avant de revérifier la serrure',
+      'delayTimer': 'Attendre 5 minutes',
+      'delayNote': 'Remarquez l’envie. Vous n’avez pas encore à agir.',
+      'erpPlan': 'Laisser l’e-mail envoyé',
+      'erpStep1': 'Remarquer l’envie de le relire',
+      'erpStep2': 'Attendre deux minutes sans vérifier',
+      'erpStep3': 'Évaluer la force de l’envie',
+      'hierarchyTitle': 'Toucher des surfaces partagées',
+      'hierarchyStep1': 'Toucher une poignée de porte',
+      'hierarchyStep2': 'Utiliser un robinet public',
+      'hierarchyStep3': 'Manger un en-cas sans me relaver les mains',
+      'preventionUrge': 'Envie de chercher à me rassurer auprès de quelqu’un',
+      'preventionInstead':
+          'Ce que j’ai fait à la place : je l’ai remarqué et j’ai continué à dîner',
+      'preventionChip': 'Réponse retenue',
+      'uncertaintyPrompt':
+          'Peut-être que la cuisinière est éteinte, peut-être pas.',
+      'uncertaintyAction': 'Laisser le peut-être en place',
+      'reflectionExpected': 'Ce que j’attendais',
+      'reflectionExpectedText': 'Une soirée entière d’anxiété.',
+      'reflectionHappened': 'Ce qui s’est passé',
+      'reflectionHappenedText':
+          'L’anxiété a culminé, puis s’est apaisée au bout d’une vingtaine de minutes.',
+      'programWeek': 'Semaine 1',
+      'programTitle': 'Débuter avec l’EPR',
+      'programItem1': 'Comprendre comment fonctionne le cycle',
+      'programItem2': 'Construire votre première hiérarchie',
+      'programItem3': 'Essayer une courte pratique',
+      'activityDays': 'Jours de pratique',
+      'activitySessions': 'Séances',
+      'activityWeek': 'Cette semaine',
+      'other': '',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String proPaywallOneTimePrice(String price) {
+    return '$price · paiement unique';
+  }
+
+  @override
+  String get proPaywallHeroTitle => 'Tous les outils, débloqués une fois';
+
+  @override
+  String get proPaywallEveryToolTitle => 'Tous les outils Pro';
+
+  @override
+  String get proPaywallEveryToolBody =>
+      'Échelles d’exposition, surf de l’envie, programmes et plus.';
+
+  @override
+  String get proPaywallPayOnceTitle => 'Payez une fois';
+
+  @override
+  String get proPaywallPayOnceBody =>
+      'Pas d’abonnement, pas de renouvellement, rien d’autre à payer.';
+
+  @override
+  String get proPaywallNewPhoneTitle => 'Sur un nouveau téléphone';
+
+  @override
+  String get proPaywallNewPhoneBodyApple =>
+      'Restaurez Pro gratuitement avec le même compte Apple.';
+
+  @override
+  String get proPaywallNewPhoneBodyGoogle =>
+      'Restaurez Pro gratuitement avec le même compte Google.';
+
+  @override
+  String get proPaywallSeeAllTools => 'Voir tous les outils Pro';
 }

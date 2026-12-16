@@ -1,0 +1,29 @@
+<?xml version='1.0' encoding='utf-8' standalone='yes' ?>
+<map>
+    <long name="flutter.tel_count_first_open" value="1" />
+    <string name="flutter.appLanguage">system</string>
+    <long name="flutter.rating_first_seen_ts" value="1796408941170" />
+    <long name="flutter.tel_count_onboarding_started" value="1" />
+    <long name="flutter.tel_count_session.start" value="3" />
+    <boolean name="flutter.hasStarted" value="true" />
+    <long name="flutter.meaningfulActionCount" value="0" />
+    <boolean name="flutter.tel_once_onboarding_started" value="true" />
+    <long name="flutter.tel_count_session.start.day:0" value="2" />
+    <long name="flutter.tel_count_session.start.day:1" value="1" />
+    <string name="flutter.rating_last_day_key">2026-12-05</string>
+    <long name="flutter.rating_distinct_days" value="2" />
+    <string name="flutter.tel_returned_days">VGhpcyBpcyB0aGUgcHJlZml4IGZvciBhIGxpc3Qu![&quot;1&quot;]</string>
+    <string name="flutter.rating_request_attempt_timestamps">VGhpcyBpcyB0aGUgcHJlZml4IGZvciBhIGxpc3Qu![]</string>
+    <string name="flutter.analyticsConsentDecision">undecided</string>
+    <boolean name="flutter.debugSeedEnabled" value="true" />
+    <long name="flutter.tel_count_retention.day.n:1" value="1" />
+    <string name="flutter.appearance">system</string>
+    <long name="flutter.tel_count_onboarding.s1_shown" value="1" />
+    <long name="flutter.tel_count_retention.day" value="1" />
+    <long name="flutter.tel_install_day" value="20790" />
+    <string name="flutter.lastSeenReleaseId">patterns_1_10</string>
+    <boolean name="flutter.calmInsightsEnabled" value="true" />
+    <boolean name="flutter.tel_once_first_open" value="true" />
+    <boolean name="flutter.appearanceMigrationV1" value="true" />
+    <string name="flutter.tel_log">VGhpcyBpcyB0aGUgcHJlZml4IGZvciBhIGxpc3Qu![&quot;{\&quot;t\&quot;:\&quot;2026-12-04T23:59:01.118909\&quot;,\&quot;e\&quot;:\&quot;session.start\&quot;,\&quot;p\&quot;:{\&quot;day\&quot;:0}}&quot;,&quot;{\&quot;t\&quot;:\&quot;2026-12-04T23:59:01.124773\&quot;,\&quot;e\&quot;:\&quot;first_open\&quot;}&quot;,&quot;{\&quot;t\&quot;:\&quot;2026-12-04T23:59:01.978360\&quot;,\&quot;e\&quot;:\&quot;onboarding.s1_shown\&quot;}&quot;,&quot;{\&quot;t\&quot;:\&quot;2026-12-04T23:59:01.980871\&quot;,\&quot;e\&quot;:\&quot;onboarding_started\&quot;}&quot;,&quot;{\&quot;t\&quot;:\&quot;2026-12-04T23:59:28.428919\&quot;,\&quot;e\&quot;:\&quot;session.start\&quot;,\&quot;p\&quot;:{\&quot;day\&quot;:0}}&quot;,&quot;{\&quot;t\&quot;:\&quot;2026-12-05T00:00:01.558742\&quot;,\&quot;e\&quot;:\&quot;session.start\&quot;,\&quot;p\&quot;:{\&quot;day\&quot;:1}}&quot;,&quot;{\&quot;t\&quot;:\&quot;2026-12-05T00:00:01.666706\&quot;,\&quot;e\&quot;:\&quot;retention.day\&quot;,\&quot;p\&quot;:{\&quot;n\&quot;:1}}&quot;]</string>
+</map>
