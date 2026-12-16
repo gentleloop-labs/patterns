@@ -95,12 +95,12 @@ describe('pricing claims', () => {
     expect(pricingAnswer.toLowerCase()).not.toContain('free to download and use, with no');
   });
 
-  // Pro came back down to $19.99 on 31 August 2026, confirmed against the App
-  // Store Connect price schedule. The FAQ answers are rendered into FAQPage
+  // Pro is $14.99 from 16 December 2026 to 31 December 2026 (Christmas price),
+  // then $19.99 again, confirmed against the App Store Connect price schedule. The FAQ answers are rendered into FAQPage
   // JSON-LD, so a stale figure here is a structured-data claim search engines
   // repeat as the current price.
   it('quotes the price people are charged today', () => {
-    expect(pricingAnswer).toContain('$19.99');
+    expect(pricingAnswer).toContain('$14.99');
   });
 
   // $39.99 is now only ever the "was" half of the drop. It may still appear,
@@ -133,14 +133,13 @@ describe('pricing claims', () => {
     expect(blogPosts.length).toBeGreaterThan(0);
   });
 
-  // $14.99 is retired everywhere, not merely demoted from "future price" to
-  // "current price". Leaving it anywhere quotable is how the site ends up
-  // advertising less than the store actually charges.
-  it('does not leave the retired $14.99 figure anywhere', () => {
-    expect(pricingAnswer, 'FAQ pricing answer').not.toContain('$14.99');
-    expect(roadmapSource, 'roadmap').not.toContain('$14.99');
-    for (const post of blogPosts) {
-      expect(post.body, `blog post: ${post.name}`).not.toContain('$14.99');
+  // $14.99 is back, but only as the one-time Christmas price, never as a
+  // yearly figure (the subscription guard above covers that), and never
+  // without its end date, because the store goes back to $19.99 on 1 January.
+  it('only quotes $14.99 with its end date', () => {
+    for (const source of [pricingAnswer, roadmapSource]) {
+      expect(source).toContain('$14.99');
+      expect(source).toContain('31 December');
     }
   });
 
@@ -149,8 +148,8 @@ describe('pricing claims', () => {
   // swapping the number.
   it('shows the drop rather than just the new number', () => {
     for (const source of [pricingAnswer, roadmapSource]) {
-      expect(source).toContain('$39.99');
       expect(source).toContain('$19.99');
+      expect(source).toContain('$14.99');
     }
   });
 

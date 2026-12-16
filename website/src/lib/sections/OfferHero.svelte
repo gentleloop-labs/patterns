@@ -7,7 +7,7 @@
   import { logEvent } from '$lib/utils/analytics';
 
   function seePro(e: MouseEvent) {
-    logEvent('offer_hero_click', { offer: 'pro_50_off' });
+    logEvent('offer_hero_click', { offer: 'pro_christmas_25_off' });
     const el = document.getElementById('pricing');
     if (!el) return;
     e.preventDefault();
@@ -25,7 +25,7 @@
   <ContentContainer>
     <div class="grid">
       <div class="copy">
-        <h2 id="offer-title" class="headline serif">Patterns Pro is half price until the end of the year.</h2>
+        <h2 id="offer-title" class="headline serif">Patterns Pro is 25% off for Christmas, until the end of the year.</h2>
 
         <p class="price">
           <Mascot size={60} class="offer-mascot" />

@@ -84,15 +84,15 @@
     href="/#pricing"
     class="offer-bar"
     onclick={(e) => {
-      logEvent('offer_bar_click', { offer: 'pro_50_off' });
+      logEvent('offer_bar_click', { offer: 'pro_christmas_25_off' });
       if ($page.url.pathname === '/') {
         e.preventDefault();
         scrollToSection('pricing');
       }
     }}
   >
-    <span class="offer-full">Patterns Pro is 50% off until {proPricing.offerEnds}: {proPricing.currentUsd}, down from {proPricing.previousUsd}</span>
-    <span class="offer-short">Pro is 50% off until {proPricing.offerEnds}</span>
+    <span class="offer-full">Patterns Pro is 25% off until {proPricing.offerEnds}: {proPricing.currentUsd}, down from {proPricing.previousUsd}</span>
+    <span class="offer-short">Pro is 25% off until {proPricing.offerEnds}</span>
     <span aria-hidden="true">→</span>
   </a>
   <ContentContainer>
